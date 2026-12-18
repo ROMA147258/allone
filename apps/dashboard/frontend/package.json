@@ -1,0 +1,11 @@
+{
+  "name": "comando-c3-frontend",
+  "version": "2.0.0",
+  "description": "Frontend UI Dashboard Comando C3",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "start": "node dev-server.js"
+  },
+  "author": "Ricardo Alonso Rodriguez Malaver",
+  "homepage": "https://github.com/ROMA147258"
+}

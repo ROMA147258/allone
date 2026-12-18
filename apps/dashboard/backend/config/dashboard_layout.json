@@ -1,0 +1,2179 @@
+{
+  "chartAreaType": "area",
+  "chartSedeType": "doughnut",
+  "chartCargoType": "comboLineBarHoriz",
+  "orderDashboard": [
+    "container-sede",
+    "custom-chart-1793119932754",
+    "container-area",
+    "container-capacity",
+    "container-activity",
+    "custom-chart-1793139739884"
+  ],
+  "orderAnaliticas": [
+    "container-cargo",
+    "container-heatmap"
+  ],
+  "sizes": {
+    "container-area": {
+      "w": "100%",
+      "flexBasis": "100%",
+      "h": "400px"
+    },
+    "container-sede": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "400px"
+    },
+    "container-capacity": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "400px"
+    },
+    "container-activity": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "400px"
+    },
+    "container-loc-tipo": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "400px"
+    },
+    "container-loc-meses": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "400px"
+    },
+    "container-cargo": {
+      "w": "98.06%",
+      "flexBasis": "98.06%",
+      "h": "450px"
+    },
+    "container-heatmap": {
+      "w": "98.06%",
+      "flexBasis": "98.06%",
+      "h": "655px"
+    },
+    "container-log-tipo": {
+      "w": "47.49%",
+      "flexBasis": "47.49%",
+      "h": "368px"
+    },
+    "container-log-montos": {
+      "w": "49.31%",
+      "flexBasis": "49.31%",
+      "h": "368px"
+    },
+    "container-prov-tipo": {
+      "w": "21.45%",
+      "flexBasis": "21.45%",
+      "h": "370px"
+    },
+    "container-prov-giros": {
+      "w": "77.34%",
+      "flexBasis": "77.34%",
+      "h": "370px"
+    },
+    "container-patri-cat": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "auto",
+      "h": "555px"
+    },
+    "container-patri-areas": {
+      "w": "49.31%",
+      "flexBasis": "49.31%",
+      "h": "555px"
+    },
+    "container-pres-tipo": {
+      "w": "48.99%",
+      "flexBasis": "48.99%",
+      "h": "343px"
+    },
+    "container-pres-unidad": {
+      "w": "48.99%",
+      "flexBasis": "48.99%",
+      "h": "344px"
+    },
+    "container-fin-ejecucion": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "391px"
+    },
+    "container-fin-tendencia": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "391px"
+    },
+    "container-siaf-fases": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "409px"
+    },
+    "container-siaf-ratio": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "409px"
+    },
+    "container-audit-modulos": {
+      "w": "49.31%",
+      "flexBasis": "49.31%",
+      "h": "340px"
+    },
+    "container-audit-actividad": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "340px"
+    },
+    "chart-area": {
+      "w": "100%",
+      "flexBasis": "100%",
+      "h": "400px"
+    },
+    "chart-sede": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "400px"
+    },
+    "chart-loc-tipo": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "400px"
+    },
+    "chart-loc-meses": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "400px"
+    },
+    "chart-cargo": {
+      "w": "98.06%",
+      "flexBasis": "98.06%",
+      "h": "450px"
+    },
+    "chart-log-tipo": {
+      "w": "47.49%",
+      "flexBasis": "47.49%",
+      "h": "368px"
+    },
+    "chart-log-montos": {
+      "w": "49.31%",
+      "flexBasis": "49.31%",
+      "h": "368px"
+    },
+    "chart-prov-tipo": {
+      "w": "21.45%",
+      "flexBasis": "21.45%",
+      "h": "370px"
+    },
+    "chart-prov-giros": {
+      "w": "77.34%",
+      "flexBasis": "77.34%",
+      "h": "370px"
+    },
+    "chart-patri-cat": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "auto",
+      "h": "555px"
+    },
+    "chart-patri-areas": {
+      "w": "49.31%",
+      "flexBasis": "49.31%",
+      "h": "555px"
+    },
+    "chart-pres-tipo": {
+      "w": "48.99%",
+      "flexBasis": "48.99%",
+      "h": "343px"
+    },
+    "chart-pres-unidad": {
+      "w": "48.99%",
+      "flexBasis": "48.99%",
+      "h": "344px"
+    },
+    "chart-fin-ejecucion": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "391px"
+    },
+    "chart-fin-tendencia": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "391px"
+    },
+    "chart-siaf-fases": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "409px"
+    },
+    "chart-siaf-ratio": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "409px"
+    },
+    "chart-audit-modulos": {
+      "w": "49.31%",
+      "flexBasis": "49.31%",
+      "h": "340px"
+    },
+    "chart-audit-actividad": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "340px"
+    },
+    "custom-chart-1793119932754": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "400px"
+    },
+    "canvas-custom-chart-1793119932754": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "400px"
+    },
+    "container-tes-conceptos": {
+      "w": "32.66%",
+      "flexBasis": "32.66%",
+      "h": "355px"
+    },
+    "chart-tes-conceptos": {
+      "w": "32.66%",
+      "flexBasis": "32.66%",
+      "h": "355px"
+    },
+    "container-tes-tendencia": {
+      "w": "32.08%",
+      "flexBasis": "32.08%",
+      "h": "357px"
+    },
+    "chart-tes-tendencia": {
+      "w": "32.08%",
+      "flexBasis": "32.08%",
+      "h": "357px"
+    },
+    "container-tes-medios": {
+      "w": "32.66%",
+      "flexBasis": "32.66%",
+      "h": "358px"
+    },
+    "chart-tes-medios": {
+      "w": "32.66%",
+      "flexBasis": "32.66%",
+      "h": "358px"
+    },
+    "container-osce-objetos": {
+      "w": "32.66%",
+      "flexBasis": "32.66%",
+      "h": "335px"
+    },
+    "chart-osce-objetos": {
+      "w": "32.66%",
+      "flexBasis": "32.66%",
+      "h": "335px"
+    },
+    "container-osce-estados": {
+      "w": "32.66%",
+      "flexBasis": "32.66%",
+      "h": "339px"
+    },
+    "chart-osce-estados": {
+      "w": "32.66%",
+      "flexBasis": "32.66%",
+      "h": "339px"
+    },
+    "container-osce-anios": {
+      "w": "32.66%",
+      "flexBasis": "32.66%",
+      "h": "338px"
+    },
+    "chart-osce-anios": {
+      "w": "32.66%",
+      "flexBasis": "32.66%",
+      "h": "338px"
+    },
+    "custom-chart-1793139739884": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": null
+    },
+    "container-area-multianual": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "432px"
+    },
+    "chart-area-multianual": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": "432px"
+    },
+    "container-area-mensual": {
+      "w": "48.99%",
+      "flexBasis": "48.99%",
+      "h": "432px"
+    },
+    "chart-area-mensual": {
+      "w": "48.99%",
+      "flexBasis": "48.99%",
+      "h": "432px"
+    },
+    "canvas-custom-chart-1793139739884": {
+      "w": "calc(50% - 12px)",
+      "flexBasis": "calc(50% - 12px)",
+      "h": null
+    }
+  },
+  "chartAreaTitle": "Recuento de Registros por Área Orgánica",
+  "chartSedeTitle": "Recuento de Personal por Sede Operativa",
+  "chartCargoTitle": "Distribución de Cargos (Top 10)",
+  "chartTitles": {
+    "chart-sede": "Recuento de Personal por Sede Operativa",
+    "chart-area": "Recuento de Registros por Área Orgánica",
+    "container-area": "Recuento de Registros por Área Orgánica",
+    "container-sede": "Recuento de Personal por Sede Operativa",
+    "container-capacity": "Capacidad Ocupada por Sede",
+    "container-activity": "Actividad Reciente",
+    "chart-loc-tipo": "Distribución de Personal por Régimen / Modalidad",
+    "container-loc-tipo": "Distribución de Personal por Régimen / Modalidad",
+    "chart-loc-meses": "Comparativa Mensual de Contrataciones y Honorarios",
+    "container-loc-meses": "Comparativa Mensual de Contrataciones y Honorarios",
+    "chart-cargo": "Distribución de Cargos (Top 10)",
+    "container-cargo": "Distribución de Cargos (Top 10)",
+    "container-heatmap": "Mapa de Calor: Concentración por Sede y Área (Top 10)",
+    "chart-log-tipo": "Distribución de Órdenes: Compra (OC) vs Servicio (OS)",
+    "container-log-tipo": "Distribución de Órdenes: Compra (OC) vs Servicio (OS)",
+    "chart-log-montos": "Monto Global Comprometido Mensual (S/.)",
+    "container-log-montos": "Monto Global Comprometido Mensual (S/.)",
+    "chart-prov-tipo": "Distribución por Naturaleza (Jurídica vs Natural)",
+    "container-prov-tipo": "Distribución por Naturaleza (Jurídica vs Natural)",
+    "chart-prov-giros": "Top Giros Comerciales & Especialidades de Proveedor",
+    "container-prov-giros": "Top Giros Comerciales & Especialidades de Proveedor",
+    "chart-patri-cat": "Distribución de Activos por Categoría de Bien",
+    "container-patri-cat": "Distribución de Activos por Categoría de Bien",
+    "chart-patri-areas": "Asignación de Bienes por Área / Custodio",
+    "container-patri-areas": "Asignación de Bienes por Área / Custodio",
+    "chart-pres-tipo": "Requerimientos por Clasificador (2.3 Corrientes vs 2.6 Capital)",
+    "container-pres-tipo": "Requerimientos por Clasificador (2.3 Corrientes vs 2.6 Capital)",
+    "chart-pres-unidad": "Distribución por Unidad de Medida Requerida",
+    "container-pres-unidad": "Distribución por Unidad de Medida Requerida",
+    "chart-fin-ejecucion": "Ejecución Presupuestal por Rubro de Gasto (PIM vs Devengado)",
+    "container-fin-ejecucion": "Ejecución Presupuestal por Rubro de Gasto (PIM vs Devengado)",
+    "chart-fin-tendencia": "Tendencia Trimestral de Ejecución Financiera",
+    "container-fin-tendencia": "Tendencia Trimestral de Ejecución Financiera",
+    "chart-siaf-fases": "Ciclo de Ejecución del Gasto (Certificación → Compromiso → Devengado → Girado)",
+    "container-siaf-fases": "Ciclo de Ejecución del Gasto (Certificación → Compromiso → Devengado → Girado)",
+    "chart-siaf-ratio": "Eficacia de Ejecución (Devengado vs Certificado)",
+    "container-siaf-ratio": "Eficacia de Ejecución (Devengado vs Certificado)",
+    "chart-audit-modulos": "Eventos Registrados por Módulo",
+    "container-audit-modulos": "Eventos Registrados por Módulo",
+    "chart-audit-actividad": "Actividad Diaria de Auditoría & Trazabilidad",
+    "container-audit-actividad": "Actividad Diaria de Auditoría & Trazabilidad",
+    "canvas-custom-chart-1793119932754": "Nueva Gráfica",
+    "custom-chart-1793119932754": "Nueva Gráfica",
+    "chart-tes-conceptos": "Ingresos por Concepto (Desmonte, Lozas, TUPA)",
+    "container-tes-conceptos": "Ingresos por Concepto (Desmonte, Lozas, TUPA)",
+    "chart-tes-tendencia": "Evolución Mensual de Recaudación en Caja",
+    "container-tes-tendencia": "Evolución Mensual de Recaudación en Caja",
+    "chart-tes-medios": "Distribución por Medios de Pago",
+    "container-tes-medios": "Distribución por Medios de Pago",
+    "chart-osce-objetos": "Inversión por Objeto (Obras, Servicios, Bienes)",
+    "container-osce-objetos": "Inversión por Objeto (Obras, Servicios, Bienes)",
+    "chart-osce-estados": "Estado de Convocatorias SEACE 3.0",
+    "container-osce-estados": "Estado de Convocatorias SEACE 3.0",
+    "chart-osce-anios": "Evolución Histórica Multianual (2023 - 2026)",
+    "container-osce-anios": "Evolución Histórica Multianual (2023 - 2026)",
+    "canvas-custom-chart-1793139739884": "Estado Operativo por Recuento de Registros",
+    "custom-chart-1793139739884": "Estado Operativo por Recuento de Registros",
+    "chart-area-multianual": "Presupuesto por Gerencia · Multianual (2024 vs 2025 vs 2026)",
+    "container-area-multianual": "Presupuesto por Gerencia · Multianual (2024 vs 2025 vs 2026)",
+    "chart-area-mensual": "Estacionalidad Mensual · Consolidado Gerencias",
+    "container-area-mensual": "Estacionalidad Mensual · Consolidado Gerencias"
+  },
+  "labelPositions": {
+    "chart-sede": "inside",
+    "container-sede": "inside",
+    "chart-area": "none",
+    "container-area": "none",
+    "chart-loc-tipo": "inside",
+    "container-loc-tipo": "inside",
+    "chart-loc-meses": "outside",
+    "container-loc-meses": "outside",
+    "chart-cargo": "none",
+    "container-cargo": "none",
+    "chart-log-tipo": "outside",
+    "container-log-tipo": "outside",
+    "chart-log-montos": "outside",
+    "container-log-montos": "outside",
+    "chart-prov-tipo": "inside",
+    "container-prov-tipo": "inside",
+    "chart-prov-giros": "none",
+    "container-prov-giros": "none",
+    "chart-patri-cat": "none",
+    "container-patri-cat": "none",
+    "chart-patri-areas": "none",
+    "container-patri-areas": "none",
+    "chart-pres-tipo": "outside",
+    "container-pres-tipo": "outside",
+    "chart-pres-unidad": "none",
+    "container-pres-unidad": "none",
+    "chart-fin-ejecucion": "none",
+    "container-fin-ejecucion": "none",
+    "chart-fin-tendencia": "none",
+    "container-fin-tendencia": "none",
+    "chart-siaf-fases": "none",
+    "container-siaf-fases": "none",
+    "chart-siaf-ratio": "none",
+    "container-siaf-ratio": "none",
+    "chart-audit-modulos": "none",
+    "container-audit-modulos": "none",
+    "chart-audit-actividad": "none",
+    "container-audit-actividad": "none",
+    "canvas-custom-chart-1793119932754": "none",
+    "custom-chart-1793119932754": "none",
+    "chart-tes-conceptos": "inside",
+    "container-tes-conceptos": "inside",
+    "chart-tes-tendencia": "none",
+    "container-tes-tendencia": "none",
+    "chart-tes-medios": "none",
+    "container-tes-medios": "none",
+    "chart-osce-objetos": "inside",
+    "container-osce-objetos": "inside",
+    "chart-osce-estados": "none",
+    "container-osce-estados": "none",
+    "chart-osce-anios": "none",
+    "container-osce-anios": "none",
+    "canvas-custom-chart-1793139739884": "none",
+    "custom-chart-1793139739884": "none",
+    "chart-area-multianual": "none",
+    "container-area-multianual": "none",
+    "chart-area-mensual": "none",
+    "container-area-mensual": "none"
+  },
+  "chart-sedeLabelPos": "inside",
+  "sedeLabelPos": "inside",
+  "container-sedeLabelPos": "inside",
+  "chart-sedeTitle": "Recuento de Personal por Sede Operativa",
+  "legendPositions": {
+    "chart-sede": "none",
+    "container-sede": "none",
+    "chart-area": "none",
+    "container-area": "none",
+    "chart-loc-tipo": "none",
+    "container-loc-tipo": "none",
+    "chart-loc-meses": "none",
+    "container-loc-meses": "none",
+    "chart-cargo": "none",
+    "container-cargo": "none",
+    "chart-log-tipo": "none",
+    "container-log-tipo": "none",
+    "chart-log-montos": "none",
+    "container-log-montos": "none",
+    "chart-prov-tipo": "none",
+    "container-prov-tipo": "none",
+    "chart-prov-giros": "top",
+    "container-prov-giros": "top",
+    "chart-patri-cat": "top",
+    "container-patri-cat": "top",
+    "chart-patri-areas": "top",
+    "container-patri-areas": "top",
+    "chart-pres-tipo": "none",
+    "container-pres-tipo": "none",
+    "chart-pres-unidad": "top",
+    "container-pres-unidad": "top",
+    "chart-fin-ejecucion": "top",
+    "container-fin-ejecucion": "top",
+    "chart-fin-tendencia": "top",
+    "container-fin-tendencia": "top",
+    "chart-siaf-fases": "top",
+    "container-siaf-fases": "top",
+    "chart-siaf-ratio": "top",
+    "container-siaf-ratio": "top",
+    "chart-audit-modulos": "top",
+    "container-audit-modulos": "top",
+    "chart-audit-actividad": "top",
+    "container-audit-actividad": "top",
+    "canvas-custom-chart-1793119932754": "none",
+    "custom-chart-1793119932754": "none",
+    "chart-tes-conceptos": "none",
+    "container-tes-conceptos": "none",
+    "chart-tes-tendencia": "top",
+    "container-tes-tendencia": "top",
+    "chart-tes-medios": "none",
+    "container-tes-medios": "none",
+    "chart-osce-objetos": "none",
+    "container-osce-objetos": "none",
+    "chart-osce-estados": "top",
+    "container-osce-estados": "top",
+    "chart-osce-anios": "top",
+    "container-osce-anios": "top",
+    "canvas-custom-chart-1793139739884": "top",
+    "custom-chart-1793139739884": "top",
+    "chart-area-multianual": "top",
+    "container-area-multianual": "top",
+    "chart-area-mensual": "top",
+    "container-area-mensual": "top"
+  },
+  "sedeLegendPosition": "none",
+  "chartSedeLegendPosition": "none",
+  "chart-sedeLegendPosition": "none",
+  "chartSedeLabelPos": "inside",
+  "chartPalettes": {
+    "chart-area": [
+      "#2563eb",
+      "#0284c7",
+      "#0ea5e9",
+      "#38bdf8",
+      "#1d4ed8",
+      "#4338ca",
+      "#60a5fa",
+      "#93c5fd",
+      "#1e40af",
+      "#3b82f6"
+    ],
+    "container-area": [
+      "#2563eb",
+      "#0284c7",
+      "#0ea5e9",
+      "#38bdf8",
+      "#1d4ed8",
+      "#4338ca",
+      "#60a5fa",
+      "#93c5fd",
+      "#1e40af",
+      "#3b82f6"
+    ],
+    "chart-sede": [
+      "#118dff",
+      "#12239e",
+      "#e66c37",
+      "#6b007b",
+      "#e64449",
+      "#8b5cf6",
+      "#059669",
+      "#f59e0b",
+      "#00b0ad",
+      "#34495e"
+    ],
+    "container-sede": [
+      "#118dff",
+      "#12239e",
+      "#e66c37",
+      "#6b007b",
+      "#e64449",
+      "#8b5cf6",
+      "#059669",
+      "#f59e0b",
+      "#00b0ad",
+      "#34495e"
+    ],
+    "chart-log-montos": [
+      "#2563eb",
+      "#0284c7",
+      "#0ea5e9",
+      "#38bdf8",
+      "#1d4ed8",
+      "#4338ca",
+      "#60a5fa",
+      "#93c5fd",
+      "#1e40af",
+      "#3b82f6"
+    ],
+    "container-log-montos": [
+      "#2563eb",
+      "#0284c7",
+      "#0ea5e9",
+      "#38bdf8",
+      "#1d4ed8",
+      "#4338ca",
+      "#60a5fa",
+      "#93c5fd",
+      "#1e40af",
+      "#3b82f6"
+    ],
+    "chart-prov-tipo": [
+      "#2563eb",
+      "#0284c7",
+      "#0ea5e9",
+      "#38bdf8",
+      "#1d4ed8",
+      "#4338ca",
+      "#60a5fa",
+      "#93c5fd",
+      "#1e40af",
+      "#3b82f6"
+    ],
+    "container-prov-tipo": [
+      "#2563eb",
+      "#0284c7",
+      "#0ea5e9",
+      "#38bdf8",
+      "#1d4ed8",
+      "#4338ca",
+      "#60a5fa",
+      "#93c5fd",
+      "#1e40af",
+      "#3b82f6"
+    ],
+    "chart-loc-tipo": [
+      "#118dff",
+      "#12239e",
+      "#e66c37",
+      "#6b007b",
+      "#e64449",
+      "#8b5cf6",
+      "#059669",
+      "#f59e0b",
+      "#00b0ad",
+      "#34495e"
+    ],
+    "container-loc-tipo": [
+      "#118dff",
+      "#12239e",
+      "#e66c37",
+      "#6b007b",
+      "#e64449",
+      "#8b5cf6",
+      "#059669",
+      "#f59e0b",
+      "#00b0ad",
+      "#34495e"
+    ],
+    "chart-osce-estados": [
+      "#118dff",
+      "#12239e",
+      "#e66c37",
+      "#6b007b",
+      "#e64449",
+      "#8b5cf6",
+      "#059669",
+      "#f59e0b",
+      "#00b0ad",
+      "#34495e"
+    ],
+    "container-osce-estados": [
+      "#118dff",
+      "#12239e",
+      "#e66c37",
+      "#6b007b",
+      "#e64449",
+      "#8b5cf6",
+      "#059669",
+      "#f59e0b",
+      "#00b0ad",
+      "#34495e"
+    ]
+  },
+  "chart-areaPalette": [
+    "#2563eb",
+    "#0284c7",
+    "#0ea5e9",
+    "#38bdf8",
+    "#1d4ed8",
+    "#4338ca",
+    "#60a5fa",
+    "#93c5fd",
+    "#1e40af",
+    "#3b82f6"
+  ],
+  "areaPalette": [
+    "#2563eb",
+    "#0284c7",
+    "#0ea5e9",
+    "#38bdf8",
+    "#1d4ed8",
+    "#4338ca",
+    "#60a5fa",
+    "#93c5fd",
+    "#1e40af",
+    "#3b82f6"
+  ],
+  "chart-sedePalette": [
+    "#118dff",
+    "#12239e",
+    "#e66c37",
+    "#6b007b",
+    "#e64449",
+    "#8b5cf6",
+    "#059669",
+    "#f59e0b",
+    "#00b0ad",
+    "#34495e"
+  ],
+  "sedePalette": [
+    "#118dff",
+    "#12239e",
+    "#e66c37",
+    "#6b007b",
+    "#e64449",
+    "#8b5cf6",
+    "#059669",
+    "#f59e0b",
+    "#00b0ad",
+    "#34495e"
+  ],
+  "chartLocMesesType": "area",
+  "chartLogMontosType": "comboLineBarHoriz",
+  "chart-areaLabelPos": "none",
+  "areaLabelPos": "none",
+  "container-areaLabelPos": "none",
+  "chartAreaLabelPos": "none",
+  "chart-loc-tipoLabelPos": "inside",
+  "locTipoLabelPos": "inside",
+  "container-loc-tipoLabelPos": "inside",
+  "chartLocTipoLabelPos": "inside",
+  "chart-loc-mesesLabelPos": "outside",
+  "locMesesLabelPos": "outside",
+  "container-loc-mesesLabelPos": "outside",
+  "chartLocMesesLabelPos": "outside",
+  "chartLocTipoType": "doughnut",
+  "chartProvGirosType": "comboLineStackedColumn",
+  "chart-prov-girosPalette": [
+    "#2563eb",
+    "#0284c7",
+    "#0ea5e9",
+    "#38bdf8",
+    "#1d4ed8",
+    "#4338ca",
+    "#60a5fa",
+    "#93c5fd",
+    "#1e40af",
+    "#3b82f6"
+  ],
+  "provGirosPalette": [
+    "#2563eb",
+    "#0284c7",
+    "#0ea5e9",
+    "#38bdf8",
+    "#1d4ed8",
+    "#4338ca",
+    "#60a5fa",
+    "#93c5fd",
+    "#1e40af",
+    "#3b82f6"
+  ],
+  "chart-pres-tipoLabelPos": "outside",
+  "presTipoLabelPos": "outside",
+  "container-pres-tipoLabelPos": "outside",
+  "chartPresTipoLabelPos": "outside",
+  "container-loc-tipoType": "doughnut",
+  "container-log-montosType": "comboLineBarHoriz",
+  "container-prov-girosType": "comboLineStackedColumn",
+  "chartLogTipoType": "doughnut",
+  "chart-log-tipoLabelPos": "outside",
+  "logTipoLabelPos": "outside",
+  "container-log-tipoLabelPos": "outside",
+  "chartLogTipoLabelPos": "outside",
+  "chart-log-tipoTitle": "Distribución de Órdenes: Compra (OC) vs Servicio (OS)",
+  "locTipoLegendPosition": "none",
+  "chartLocTipoLegendPosition": "none",
+  "chart-loc-tipoLegendPosition": "none",
+  "logTipoLegendPosition": "none",
+  "chartLogTipoLegendPosition": "none",
+  "chart-log-tipoLegendPosition": "none",
+  "areaLegendPosition": "none",
+  "chartAreaLegendPosition": "none",
+  "chart-areaLegendPosition": "none",
+  "container-sedeLegendPosition": "none",
+  "container-log-tipoType": "doughnut",
+  "container-areaLegendPosition": "none",
+  "container-loc-tipoLegendPosition": "none",
+  "locMesesLegendPosition": "none",
+  "chartLocMesesLegendPosition": "none",
+  "chart-loc-mesesLegendPosition": "none",
+  "container-loc-mesesLegendPosition": "none",
+  "testField": "verified_save",
+  "chartTypes": {
+    "chart-area": "area",
+    "container-area": "area",
+    "chart-sede": "doughnut",
+    "container-sede": "doughnut",
+    "chart-loc-tipo": "doughnut",
+    "container-loc-tipo": "doughnut",
+    "chart-loc-meses": "area",
+    "container-loc-meses": "area",
+    "chart-cargo": "comboLineBarHoriz",
+    "container-cargo": "comboLineBarHoriz",
+    "chart-log-tipo": "doughnut",
+    "container-log-tipo": "doughnut",
+    "chart-log-montos": "comboLineBarHoriz",
+    "container-log-montos": "comboLineBarHoriz",
+    "chart-prov-tipo": "doughnut",
+    "container-prov-tipo": "doughnut",
+    "chart-prov-giros": "comboLineStackedColumn",
+    "container-prov-giros": "comboLineStackedColumn",
+    "chart-patri-cat": "area",
+    "container-patri-cat": "area",
+    "chart-patri-areas": "stackedBar",
+    "container-patri-areas": "stackedBar",
+    "chart-pres-tipo": "comboLineBar",
+    "container-pres-tipo": "comboLineBar",
+    "chart-pres-unidad": "stacked100Column",
+    "container-pres-unidad": "stacked100Column",
+    "chart-fin-ejecucion": "stackedBar",
+    "container-fin-ejecucion": "stackedBar",
+    "chart-fin-tendencia": "line",
+    "container-fin-tendencia": "line",
+    "chart-siaf-fases": "stackedBar",
+    "container-siaf-fases": "stackedBar",
+    "chart-siaf-ratio": "doughnut",
+    "container-siaf-ratio": "doughnut",
+    "chart-audit-modulos": "stackedBar",
+    "container-audit-modulos": "stackedBar",
+    "chart-audit-actividad": "line",
+    "container-audit-actividad": "line",
+    "locMeses": "area",
+    "sede": "doughnut",
+    "cargo": "comboLineBarHoriz",
+    "logMontos": "comboLineBarHoriz",
+    "logTipo": "doughnut",
+    "provGiros": "comboLineStackedColumn",
+    "locTipo": "doughnut",
+    "patriAreas": "stackedBar",
+    "presUnidad": "stacked100Column",
+    "finEjecucion": "stackedBar",
+    "siafFases": "stackedBar",
+    "container-capacity": "bar",
+    "container-activity": "bar",
+    "container-heatmap": "bar",
+    "area": "area",
+    "canvas-custom-chart-1793119932754": "bar",
+    "custom-chart-1793119932754": "bar",
+    "patriCat": "area",
+    "presTipo": "comboLineBar",
+    "chart-tes-medios": "treemap",
+    "container-tes-medios": "treemap",
+    "tesMedios": "treemap",
+    "chart-tes-conceptos": "doughnut",
+    "container-tes-conceptos": "doughnut",
+    "chart-tes-tendencia": "bar",
+    "container-tes-tendencia": "bar",
+    "chart-osce-objetos": "doughnut",
+    "container-osce-objetos": "doughnut",
+    "chart-osce-estados": "bar",
+    "container-osce-estados": "bar",
+    "chart-osce-anios": "line",
+    "container-osce-anios": "line",
+    "auditModulos": "stackedBar",
+    "canvas-custom-chart-1793139739884": "comboLineBarHoriz",
+    "custom-chart-1793139739884": "comboLineBarHoriz",
+    "custom-1793139739884": "comboLineBarHoriz",
+    "chart-area-multianual": "bar",
+    "container-area-multianual": "bar",
+    "chart-area-mensual": "line",
+    "container-area-mensual": "line"
+  },
+  "chartTitleIcons": {
+    "chart-sede": true,
+    "container-sede": true,
+    "chart-osce-estados": true,
+    "container-osce-estados": true,
+    "canvas-custom-chart-1793119932754": true,
+    "custom-chart-1793119932754": true,
+    "chart-area": true,
+    "container-area": true
+  },
+  "customCharts": {
+    "custom-chart-1793119932754": {
+      "column": [
+        "cargo"
+      ],
+      "legend": "",
+      "yFields": [
+        "ID"
+      ],
+      "title": "Nueva Gráfica",
+      "type": "bar",
+      "isEmpty": false,
+      "legendPosition": "none",
+      "labelPosition": "none"
+    },
+    "custom-chart-1793139739884": {
+      "column": [
+        "ID"
+      ],
+      "legend": "",
+      "yFields": [
+        "estado"
+      ],
+      "title": "Estado Operativo por Recuento de Registros",
+      "type": "comboLineBarHoriz",
+      "isEmpty": false,
+      "legendPosition": "top",
+      "labelPosition": "none"
+    }
+  },
+  "fieldMetadata": {
+    "chart-area": {
+      "x": "ÁREA ORGÁNICA",
+      "y": "Σ Personal (Recuento)",
+      "legend": "Sede Operativa",
+      "fields": [
+        "area",
+        "ID"
+      ],
+      "fieldX": "area",
+      "fieldY": "ID"
+    },
+    "chart-sede": {
+      "x": "SEDE OPERATIVA",
+      "y": "Σ Personal (Recuento)",
+      "legend": "Estado Operativo",
+      "fields": [
+        "sede",
+        "ID"
+      ],
+      "fieldX": "sede",
+      "fieldY": "ID"
+    },
+    "chart-loc-tipo": {
+      "x": "RÉGIMEN / MODALIDAD",
+      "y": "Σ Personal (Recuento)",
+      "legend": "Estado Operativo",
+      "fields": [
+        "modalidad",
+        "ID"
+      ],
+      "fieldX": "modalidad",
+      "fieldY": "ID"
+    },
+    "chart-loc-meses": {
+      "x": "MES DE CONTRATACIÓN",
+      "y": "Σ Monto Mensual (S/.)",
+      "legend": "Régimen / Modalidad",
+      "fields": [
+        "mes_personal",
+        "monto",
+        "modalidad"
+      ],
+      "fieldX": "mes_personal",
+      "fieldY": "monto",
+      "fieldLegend": "modalidad"
+    },
+    "chart-cargo": {
+      "x": "CARGO / FUNCIÓN (Top 10)",
+      "y": "Σ Personal (Recuento)",
+      "legend": "Área Orgánica",
+      "fields": [
+        "cargo",
+        "ID"
+      ],
+      "fieldX": "cargo",
+      "fieldY": "ID"
+    },
+    "chart-log-tipo": {
+      "x": "TIPO DE ORDEN (OC/OS)",
+      "y": "Σ Total Órdenes (OC/OS)",
+      "legend": "Σ Monto Comprometido (S/.)",
+      "tooltips": "Σ Monto Comprometido (S/.)",
+      "fields": [
+        "tipo_orden",
+        "total_ordenes",
+        "monto_orden"
+      ],
+      "fieldX": "tipo_orden",
+      "fieldY": "total_ordenes",
+      "fieldTooltips": "monto_orden"
+    },
+    "chart-log-montos": {
+      "x": "MES DE EMISIÓN",
+      "y": "Σ Monto Comprometido (S/.)",
+      "legend": "Tipo de Orden (OC/OS)",
+      "fields": [
+        "mes",
+        "monto_orden",
+        "tipo_orden"
+      ],
+      "fieldX": "mes",
+      "fieldY": "monto_orden",
+      "fieldLegend": "tipo_orden"
+    },
+    "chart-prov-tipo": {
+      "x": "TIPO DE PERSONA",
+      "y": "Σ Total Proveedores",
+      "legend": "Distrito / Ubicación",
+      "fields": [
+        "tipo_persona",
+        "ruc",
+        "distrito"
+      ],
+      "fieldX": "tipo_persona",
+      "fieldY": "ruc",
+      "fieldLegend": "distrito"
+    },
+    "chart-prov-giros": {
+      "x": "GIRO COMERCIAL / RUBRO",
+      "y": "Σ Total Proveedores",
+      "legend": "Tipo de Persona",
+      "fields": [
+        "giro",
+        "ruc",
+        "tipo_persona"
+      ],
+      "fieldX": "giro",
+      "fieldY": "ruc",
+      "fieldLegend": "tipo_persona"
+    },
+    "chart-patri-cat": {
+      "x": "CATEGORÍA DE BIEN",
+      "y": "Σ Valor en Libros (S/.)",
+      "legend": "Estado Conservación",
+      "fields": [
+        "categoria_bien",
+        "valor_libro",
+        "estado_conservacion"
+      ],
+      "fieldX": "categoria_bien",
+      "fieldY": "valor_libro",
+      "fieldLegend": "estado_conservacion"
+    },
+    "chart-patri-areas": {
+      "x": "ÁREA / CUSTODIO ASIGNADO",
+      "y": "Σ Total Bienes Asignados",
+      "legend": "Σ Valor en Libros (S/.)",
+      "tooltips": "Σ Valor en Libros (S/.)",
+      "fields": [
+        "area_custodia",
+        "total_bienes",
+        "valor_libro"
+      ],
+      "fieldX": "area_custodia",
+      "fieldY": "total_bienes",
+      "fieldTooltips": "valor_libro"
+    },
+    "chart-pres-tipo": {
+      "x": "TIPO DE GASTO (BIENES/SERVICIOS)",
+      "y": "Σ Importe Estimado (S/.)",
+      "legend": "Unidad de Medida",
+      "fields": [
+        "tipo_gasto_cmn",
+        "importe_estimado",
+        "unidad_medida"
+      ],
+      "fieldX": "tipo_gasto_cmn",
+      "fieldY": "importe_estimado",
+      "fieldLegend": "unidad_medida"
+    },
+    "chart-pres-unidad": {
+      "x": "CENTRO DE COSTO SOLICITANTE",
+      "y": "Σ Total Ítems Programados",
+      "legend": "Σ Importe Estimado (S/.)",
+      "tooltips": "Σ Importe Estimado (S/.)",
+      "fields": [
+        "centro_costo_cmn",
+        "total_items_cmn",
+        "importe_estimado"
+      ],
+      "fieldX": "centro_costo_cmn",
+      "fieldY": "total_items_cmn",
+      "fieldTooltips": "importe_estimado"
+    },
+    "chart-fin-ejecucion": {
+      "x": "RUBRO DE GASTO",
+      "y": "Σ Monto Devengado (S/.)",
+      "legend": "Σ Monto Certificado / PIM (S/.)",
+      "fields": [
+        "rubro_gasto",
+        "monto_devengado",
+        "monto_pim"
+      ],
+      "fieldX": "rubro_gasto",
+      "fieldY": "monto_devengado",
+      "fieldLegend": "monto_pim"
+    },
+    "chart-fin-tendencia": {
+      "x": "TRIMESTRE / PERIODO FISCAL",
+      "y": "Σ Monto Devengado (S/.)",
+      "legend": "Fase del Gasto",
+      "fields": [
+        "trimestre_siaf",
+        "monto_devengado",
+        "fase_gasto"
+      ],
+      "fieldX": "trimestre_siaf",
+      "fieldY": "monto_devengado",
+      "fieldLegend": "fase_gasto"
+    },
+    "chart-siaf-fases": {
+      "x": "FASE DEL GASTO",
+      "y": "Σ Monto Devengado (S/.)",
+      "legend": "Rubro de Gasto",
+      "fields": [
+        "fase_gasto",
+        "monto_devengado",
+        "rubro_gasto"
+      ],
+      "fieldX": "fase_gasto",
+      "fieldY": "monto_devengado",
+      "fieldLegend": "rubro_gasto"
+    },
+    "chart-siaf-ratio": {
+      "x": "FASE DEL GASTO",
+      "y": "Σ Monto Certificado / PIM (S/.)",
+      "legend": "Σ Monto Devengado (S/.)",
+      "fields": [
+        "fase_gasto",
+        "monto_pim",
+        "monto_devengado"
+      ],
+      "fieldX": "fase_gasto",
+      "fieldY": "monto_pim",
+      "fieldLegend": "monto_devengado"
+    },
+    "chart-audit-modulos": {
+      "x": "MÓDULO AUDITADO",
+      "y": "Σ Eventos Registrados",
+      "legend": "Tipo de Operación",
+      "fields": [
+        "modulo_auditado",
+        "eventos_registrados",
+        "tipo_operacion_audit"
+      ],
+      "fieldX": "modulo_auditado",
+      "fieldY": "eventos_registrados",
+      "fieldLegend": "tipo_operacion_audit"
+    },
+    "chart-audit-actividad": {
+      "x": "FECHA / PERIODO DE AUDITORÍA",
+      "y": "Σ Eventos Registrados",
+      "legend": "Módulo Auditado",
+      "fields": [
+        "fecha_auditoria",
+        "eventos_registrados",
+        "modulo_auditado"
+      ],
+      "fieldX": "fecha_auditoria",
+      "fieldY": "eventos_registrados",
+      "fieldLegend": "modulo_auditado"
+    },
+    "canvas-custom-chart-1793119932754": {
+      "fieldX": "cargo",
+      "x": "cargo",
+      "fieldY": "ID",
+      "y": "ID",
+      "fieldLegend": null,
+      "legend": "",
+      "fields": [
+        "cargo",
+        "ID"
+      ]
+    },
+    "chart-area-multianual": {
+      "x": "GERENCIA / ÁREA MACRO",
+      "y": "Σ Presupuesto Asignado (S/.)",
+      "legend": "Año Fiscal (2024-2026)",
+      "details": "Subgerencia / Centro Costo",
+      "tooltips": "Σ Pedidos Programados",
+      "fields": [
+        "gerencia_area",
+        "subgerencia_cc",
+        "anio_presupuesto",
+        "monto_asignado_area",
+        "pedidos_area"
+      ],
+      "fieldX": "gerencia_area",
+      "fieldY": "monto_asignado_area",
+      "fieldLegend": "anio_presupuesto",
+      "fieldDetails": "subgerencia_cc",
+      "fieldTooltips": "pedidos_area"
+    },
+    "chart-area-mensual": {
+      "x": "MES DE PROGRAMACIÓN",
+      "y": "Σ Presupuesto Asignado (S/.)",
+      "legend": "Año Fiscal (2024-2026)",
+      "tooltips": "Σ Pedidos Programados",
+      "fields": [
+        "mes_ejecucion",
+        "monto_asignado_area",
+        "anio_presupuesto",
+        "pedidos_area"
+      ],
+      "fieldX": "mes_ejecucion",
+      "fieldY": "monto_asignado_area",
+      "fieldLegend": "anio_presupuesto",
+      "fieldTooltips": "pedidos_area"
+    },
+    "container-capacity": {
+      "x": "SEDE OPERATIVA",
+      "y": "Σ Personal (Recuento)",
+      "legend": "Estado Operativo",
+      "fields": [
+        "sede",
+        "ID",
+        "estado"
+      ],
+      "fieldX": "sede",
+      "fieldY": "ID",
+      "fieldLegend": "estado"
+    },
+    "capacity-container": {
+      "x": "SEDE OPERATIVA",
+      "y": "Σ Personal (Recuento)",
+      "legend": "Estado Operativo",
+      "fields": [
+        "sede",
+        "ID",
+        "estado"
+      ],
+      "fieldX": "sede",
+      "fieldY": "ID",
+      "fieldLegend": "estado"
+    },
+    "container-activity": {
+      "x": "ESTADO OPERATIVO",
+      "y": "Σ Personal (Recuento)",
+      "legend": "Área Orgánica",
+      "fields": [
+        "estado",
+        "ID",
+        "area"
+      ],
+      "fieldX": "estado",
+      "fieldY": "ID",
+      "fieldLegend": "area"
+    },
+    "activity-feed-container": {
+      "x": "ESTADO OPERATIVO",
+      "y": "Σ Personal (Recuento)",
+      "legend": "Área Orgánica",
+      "fields": [
+        "estado",
+        "ID",
+        "area"
+      ],
+      "fieldX": "estado",
+      "fieldY": "ID",
+      "fieldLegend": "area"
+    },
+    "container-heatmap": {
+      "x": "SEDE OPERATIVA",
+      "y": "Σ Personal (Recuento)",
+      "legend": "Área Orgánica",
+      "fields": [
+        "sede",
+        "area",
+        "ID"
+      ],
+      "fieldX": "sede",
+      "fieldY": "ID",
+      "fieldLegend": "area"
+    },
+    "heatmap-container": {
+      "x": "SEDE OPERATIVA",
+      "y": "Σ Personal (Recuento)",
+      "legend": "Área Orgánica",
+      "fields": [
+        "sede",
+        "area",
+        "ID"
+      ],
+      "fieldX": "sede",
+      "fieldY": "ID",
+      "fieldLegend": "area"
+    },
+    "chart-tes-conceptos": {
+      "x": "CONCEPTO DE INGRESO",
+      "y": "Σ Monto Recaudado (S/.)",
+      "legend": "Medio de Pago",
+      "tooltips": "Σ Total Recibos",
+      "fields": [
+        "concepto_ingreso",
+        "monto_recaudado",
+        "recibo_caja"
+      ],
+      "fieldX": "concepto_ingreso",
+      "fieldY": "monto_recaudado",
+      "fieldTooltips": "recibo_caja"
+    },
+    "chart-tes-tendencia": {
+      "x": "MES DE RECAUDACIÓN",
+      "y": "Σ Monto Recaudado (S/.)",
+      "legend": "Concepto de Ingreso",
+      "tooltips": "Σ Total Recibos",
+      "fields": [
+        "mes_recaudacion",
+        "monto_recaudado",
+        "concepto_ingreso"
+      ],
+      "fieldX": "mes_recaudacion",
+      "fieldY": "monto_recaudado",
+      "fieldLegend": "concepto_ingreso"
+    },
+    "chart-tes-medios": {
+      "x": "MEDIO DE PAGO",
+      "y": "Σ Total Recibos",
+      "legend": "Concepto de Ingreso",
+      "tooltips": "Σ Monto Recaudado (S/.)",
+      "fields": [
+        "medio_pago",
+        "recibo_caja",
+        "monto_recaudado"
+      ],
+      "fieldX": "medio_pago",
+      "fieldY": "recibo_caja",
+      "fieldTooltips": "monto_recaudado"
+    },
+    "chart-osce-objetos": {
+      "x": "OBJETO DE CONTRATACIÓN",
+      "y": "Σ Valor Referencial (S/.)",
+      "legend": "Estado del Proceso",
+      "tooltips": "Σ Total Convocatorias",
+      "fields": [
+        "objeto_contratacion",
+        "monto_referencial",
+        "proceso_seace"
+      ],
+      "fieldX": "objeto_contratacion",
+      "fieldY": "monto_referencial",
+      "fieldTooltips": "proceso_seace"
+    },
+    "chart-osce-estados": {
+      "x": "ESTADO DEL PROCESO",
+      "y": "Σ Total Convocatorias",
+      "legend": "Objeto de Contratación",
+      "tooltips": "Σ Valor Referencial (S/.)",
+      "fields": [
+        "estado_proceso",
+        "proceso_seace",
+        "monto_referencial"
+      ],
+      "fieldX": "estado_proceso",
+      "fieldY": "proceso_seace",
+      "fieldTooltips": "monto_referencial"
+    },
+    "chart-osce-anios": {
+      "x": "AÑO DE CONVOCATORIA (2023-2026)",
+      "y": "Σ Valor Referencial (S/.)",
+      "legend": "Objeto de Contratación",
+      "tooltips": "Σ Total Convocatorias",
+      "fields": [
+        "anio_convocatoria",
+        "monto_referencial",
+        "objeto_contratacion",
+        "proceso_seace"
+      ],
+      "fieldX": "anio_convocatoria",
+      "fieldY": "monto_referencial",
+      "fieldLegend": "objeto_contratacion",
+      "fieldTooltips": "proceso_seace"
+    },
+    "container-area": {
+      "x": "ÁREA ORGÁNICA",
+      "y": "Σ Personal (Recuento)",
+      "legend": "Sede Operativa",
+      "fields": [
+        "area",
+        "ID"
+      ],
+      "fieldX": "area",
+      "fieldY": "ID"
+    },
+    "container-sede": {
+      "x": "SEDE OPERATIVA",
+      "y": "Σ Personal (Recuento)",
+      "legend": "Estado Operativo",
+      "fields": [
+        "sede",
+        "ID"
+      ],
+      "fieldX": "sede",
+      "fieldY": "ID"
+    },
+    "container-cargo": {
+      "x": "CARGO / FUNCIÓN (Top 10)",
+      "y": "Σ Personal (Recuento)",
+      "legend": "Área Orgánica",
+      "fields": [
+        "cargo",
+        "ID"
+      ],
+      "fieldX": "cargo",
+      "fieldY": "ID"
+    },
+    "container-loc-tipo": {
+      "x": "RÉGIMEN / MODALIDAD",
+      "y": "Σ Personal (Recuento)",
+      "legend": "Estado Operativo",
+      "fields": [
+        "modalidad",
+        "ID"
+      ],
+      "fieldX": "modalidad",
+      "fieldY": "ID"
+    },
+    "container-loc-meses": {
+      "x": "MES DE CONTRATACIÓN",
+      "y": "Σ Monto Mensual (S/.)",
+      "legend": "Régimen / Modalidad",
+      "fields": [
+        "mes_personal",
+        "monto",
+        "modalidad"
+      ],
+      "fieldX": "mes_personal",
+      "fieldY": "monto",
+      "fieldLegend": "modalidad"
+    },
+    "container-log-tipo": {
+      "x": "TIPO DE ORDEN (OC/OS)",
+      "y": "Σ Total Órdenes (OC/OS)",
+      "legend": "Σ Monto Comprometido (S/.)",
+      "tooltips": "Σ Monto Comprometido (S/.)",
+      "fields": [
+        "tipo_orden",
+        "total_ordenes",
+        "monto_orden"
+      ],
+      "fieldX": "tipo_orden",
+      "fieldY": "total_ordenes",
+      "fieldTooltips": "monto_orden"
+    },
+    "container-log-montos": {
+      "x": "MES DE EMISIÓN",
+      "y": "Σ Monto Comprometido (S/.)",
+      "legend": "Tipo de Orden (OC/OS)",
+      "fields": [
+        "mes",
+        "monto_orden",
+        "tipo_orden"
+      ],
+      "fieldX": "mes",
+      "fieldY": "monto_orden",
+      "fieldLegend": "tipo_orden"
+    },
+    "container-prov-tipo": {
+      "x": "TIPO DE PERSONA",
+      "y": "Σ Total Proveedores",
+      "legend": "Distrito / Ubicación",
+      "fields": [
+        "tipo_persona",
+        "ruc",
+        "distrito"
+      ],
+      "fieldX": "tipo_persona",
+      "fieldY": "ruc",
+      "fieldLegend": "distrito"
+    },
+    "container-prov-giros": {
+      "x": "GIRO COMERCIAL / RUBRO",
+      "y": "Σ Total Proveedores",
+      "legend": "Tipo de Persona",
+      "fields": [
+        "giro",
+        "ruc",
+        "tipo_persona"
+      ],
+      "fieldX": "giro",
+      "fieldY": "ruc",
+      "fieldLegend": "tipo_persona"
+    },
+    "container-patri-cat": {
+      "x": "CATEGORÍA DE BIEN",
+      "y": "Σ Valor en Libros (S/.)",
+      "legend": "Estado Conservación",
+      "fields": [
+        "categoria_bien",
+        "valor_libro",
+        "estado_conservacion"
+      ],
+      "fieldX": "categoria_bien",
+      "fieldY": "valor_libro",
+      "fieldLegend": "estado_conservacion"
+    },
+    "container-patri-areas": {
+      "x": "ÁREA / CUSTODIO ASIGNADO",
+      "y": "Σ Total Bienes Asignados",
+      "legend": "Σ Valor en Libros (S/.)",
+      "tooltips": "Σ Valor en Libros (S/.)",
+      "fields": [
+        "area_custodia",
+        "total_bienes",
+        "valor_libro"
+      ],
+      "fieldX": "area_custodia",
+      "fieldY": "total_bienes",
+      "fieldTooltips": "valor_libro"
+    },
+    "container-pres-tipo": {
+      "x": "TIPO DE GASTO (BIENES/SERVICIOS)",
+      "y": "Σ Importe Estimado (S/.)",
+      "legend": "Unidad de Medida",
+      "fields": [
+        "tipo_gasto_cmn",
+        "importe_estimado",
+        "unidad_medida"
+      ],
+      "fieldX": "tipo_gasto_cmn",
+      "fieldY": "importe_estimado",
+      "fieldLegend": "unidad_medida"
+    },
+    "container-pres-unidad": {
+      "x": "CENTRO DE COSTO SOLICITANTE",
+      "y": "Σ Total Ítems Programados",
+      "legend": "Σ Importe Estimado (S/.)",
+      "tooltips": "Σ Importe Estimado (S/.)",
+      "fields": [
+        "centro_costo_cmn",
+        "total_items_cmn",
+        "importe_estimado"
+      ],
+      "fieldX": "centro_costo_cmn",
+      "fieldY": "total_items_cmn",
+      "fieldTooltips": "importe_estimado"
+    },
+    "container-area-multianual": {
+      "x": "GERENCIA / ÁREA MACRO",
+      "y": "Σ Presupuesto Asignado (S/.)",
+      "legend": "Año Fiscal (2024-2026)",
+      "details": "Subgerencia / Centro Costo",
+      "tooltips": "Σ Pedidos Programados",
+      "fields": [
+        "gerencia_area",
+        "subgerencia_cc",
+        "anio_presupuesto",
+        "monto_asignado_area",
+        "pedidos_area"
+      ],
+      "fieldX": "gerencia_area",
+      "fieldY": "monto_asignado_area",
+      "fieldLegend": "anio_presupuesto",
+      "fieldDetails": "subgerencia_cc",
+      "fieldTooltips": "pedidos_area"
+    },
+    "container-area-mensual": {
+      "x": "MES DE PROGRAMACIÓN",
+      "y": "Σ Presupuesto Asignado (S/.)",
+      "legend": "Año Fiscal (2024-2026)",
+      "tooltips": "Σ Pedidos Programados",
+      "fields": [
+        "mes_ejecucion",
+        "monto_asignado_area",
+        "anio_presupuesto",
+        "pedidos_area"
+      ],
+      "fieldX": "mes_ejecucion",
+      "fieldY": "monto_asignado_area",
+      "fieldLegend": "anio_presupuesto",
+      "fieldTooltips": "pedidos_area"
+    },
+    "container-fin-ejecucion": {
+      "x": "RUBRO DE GASTO",
+      "y": "Σ Monto Devengado (S/.)",
+      "legend": "Σ Monto Certificado / PIM (S/.)",
+      "fields": [
+        "rubro_gasto",
+        "monto_devengado",
+        "monto_pim"
+      ],
+      "fieldX": "rubro_gasto",
+      "fieldY": "monto_devengado",
+      "fieldLegend": "monto_pim"
+    },
+    "container-fin-tendencia": {
+      "x": "TRIMESTRE / PERIODO FISCAL",
+      "y": "Σ Monto Devengado (S/.)",
+      "legend": "Fase del Gasto",
+      "fields": [
+        "trimestre_siaf",
+        "monto_devengado",
+        "fase_gasto"
+      ],
+      "fieldX": "trimestre_siaf",
+      "fieldY": "monto_devengado",
+      "fieldLegend": "fase_gasto"
+    },
+    "container-siaf-fases": {
+      "x": "FASE DEL GASTO",
+      "y": "Σ Monto Devengado (S/.)",
+      "legend": "Rubro de Gasto",
+      "fields": [
+        "fase_gasto",
+        "monto_devengado",
+        "rubro_gasto"
+      ],
+      "fieldX": "fase_gasto",
+      "fieldY": "monto_devengado",
+      "fieldLegend": "rubro_gasto"
+    },
+    "container-siaf-ratio": {
+      "x": "FASE DEL GASTO",
+      "y": "Σ Monto Certificado / PIM (S/.)",
+      "legend": "Σ Monto Devengado (S/.)",
+      "fields": [
+        "fase_gasto",
+        "monto_pim",
+        "monto_devengado"
+      ],
+      "fieldX": "fase_gasto",
+      "fieldY": "monto_pim",
+      "fieldLegend": "monto_devengado"
+    },
+    "container-tes-conceptos": {
+      "x": "CONCEPTO DE INGRESO",
+      "y": "Σ Monto Recaudado (S/.)",
+      "legend": "Medio de Pago",
+      "tooltips": "Σ Total Recibos",
+      "fields": [
+        "concepto_ingreso",
+        "monto_recaudado",
+        "recibo_caja"
+      ],
+      "fieldX": "concepto_ingreso",
+      "fieldY": "monto_recaudado",
+      "fieldTooltips": "recibo_caja"
+    },
+    "container-tes-tendencia": {
+      "x": "MES DE RECAUDACIÓN",
+      "y": "Σ Monto Recaudado (S/.)",
+      "legend": "Concepto de Ingreso",
+      "tooltips": "Σ Total Recibos",
+      "fields": [
+        "mes_recaudacion",
+        "monto_recaudado",
+        "concepto_ingreso"
+      ],
+      "fieldX": "mes_recaudacion",
+      "fieldY": "monto_recaudado",
+      "fieldLegend": "concepto_ingreso"
+    },
+    "container-tes-medios": {
+      "x": "MEDIO DE PAGO",
+      "y": "Σ Total Recibos",
+      "legend": "Concepto de Ingreso",
+      "tooltips": "Σ Monto Recaudado (S/.)",
+      "fields": [
+        "medio_pago",
+        "recibo_caja",
+        "monto_recaudado"
+      ],
+      "fieldX": "medio_pago",
+      "fieldY": "recibo_caja",
+      "fieldTooltips": "monto_recaudado"
+    },
+    "container-osce-objetos": {
+      "x": "OBJETO DE CONTRATACIÓN",
+      "y": "Σ Valor Referencial (S/.)",
+      "legend": "Estado del Proceso",
+      "tooltips": "Σ Total Convocatorias",
+      "fields": [
+        "objeto_contratacion",
+        "monto_referencial",
+        "proceso_seace"
+      ],
+      "fieldX": "objeto_contratacion",
+      "fieldY": "monto_referencial",
+      "fieldTooltips": "proceso_seace"
+    },
+    "container-osce-estados": {
+      "x": "ESTADO DEL PROCESO",
+      "y": "Σ Total Convocatorias",
+      "legend": "Objeto de Contratación",
+      "tooltips": "Σ Valor Referencial (S/.)",
+      "fields": [
+        "estado_proceso",
+        "proceso_seace",
+        "monto_referencial"
+      ],
+      "fieldX": "estado_proceso",
+      "fieldY": "proceso_seace",
+      "fieldTooltips": "monto_referencial"
+    },
+    "container-osce-anios": {
+      "x": "AÑO DE CONVOCATORIA (2023-2026)",
+      "y": "Σ Valor Referencial (S/.)",
+      "legend": "Objeto de Contratación",
+      "tooltips": "Σ Total Convocatorias",
+      "fields": [
+        "anio_convocatoria",
+        "monto_referencial",
+        "objeto_contratacion",
+        "proceso_seace"
+      ],
+      "fieldX": "anio_convocatoria",
+      "fieldY": "monto_referencial",
+      "fieldLegend": "objeto_contratacion",
+      "fieldTooltips": "proceso_seace"
+    },
+    "container-audit-modulos": {
+      "x": "MÓDULO AUDITADO",
+      "y": "Σ Eventos Registrados",
+      "legend": "Tipo de Operación",
+      "fields": [
+        "modulo_auditado",
+        "eventos_registrados",
+        "tipo_operacion_audit"
+      ],
+      "fieldX": "modulo_auditado",
+      "fieldY": "eventos_registrados",
+      "fieldLegend": "tipo_operacion_audit"
+    },
+    "container-audit-actividad": {
+      "x": "FECHA / PERIODO DE AUDITORÍA",
+      "y": "Σ Eventos Registrados",
+      "legend": "Módulo Auditado",
+      "fields": [
+        "fecha_auditoria",
+        "eventos_registrados",
+        "modulo_auditado"
+      ],
+      "fieldX": "fecha_auditoria",
+      "fieldY": "eventos_registrados",
+      "fieldLegend": "modulo_auditado"
+    }
+  },
+  "container-areaType": "area",
+  "areaType": "area",
+  "container-areaTitle": "Recuento de Registros por Área Orgánica",
+  "chart-areaTitle": "Recuento de Registros por Área Orgánica",
+  "areaTitle": "Recuento de Registros por Área Orgánica",
+  "container-sedeType": "doughnut",
+  "sedeType": "doughnut",
+  "container-sedeTitle": "Recuento de Personal por Sede Operativa",
+  "sedeTitle": "Recuento de Personal por Sede Operativa",
+  "container-capacityTitle": "Capacidad Ocupada por Sede",
+  "capacityTitle": "Capacidad Ocupada por Sede",
+  "container-activityTitle": "Actividad Reciente",
+  "activityTitle": "Actividad Reciente",
+  "locTipoType": "doughnut",
+  "container-loc-tipoTitle": "Distribución de Personal por Régimen / Modalidad",
+  "chart-loc-tipoTitle": "Distribución de Personal por Régimen / Modalidad",
+  "locTipoTitle": "Distribución de Personal por Régimen / Modalidad",
+  "container-loc-mesesType": "area",
+  "locMesesType": "area",
+  "container-loc-mesesTitle": "Comparativa Mensual de Contrataciones y Honorarios",
+  "chart-loc-mesesTitle": "Comparativa Mensual de Contrataciones y Honorarios",
+  "locMesesTitle": "Comparativa Mensual de Contrataciones y Honorarios",
+  "container-cargoType": "comboLineBarHoriz",
+  "cargoType": "comboLineBarHoriz",
+  "container-cargoTitle": "Distribución de Cargos (Top 10)",
+  "chart-cargoTitle": "Distribución de Cargos (Top 10)",
+  "cargoTitle": "Distribución de Cargos (Top 10)",
+  "cargoLegendPosition": "none",
+  "chartCargoLegendPosition": "none",
+  "cargoLabelPos": "none",
+  "chartCargoLabelPos": "none",
+  "container-heatmapTitle": "Mapa de Calor: Concentración por Sede y Área (Top 10)",
+  "heatmapTitle": "Mapa de Calor: Concentración por Sede y Área (Top 10)",
+  "logTipoType": "doughnut",
+  "container-log-tipoTitle": "Distribución de Órdenes: Compra (OC) vs Servicio (OS)",
+  "logTipoTitle": "Distribución de Órdenes: Compra (OC) vs Servicio (OS)",
+  "logMontosType": "comboLineBarHoriz",
+  "container-log-montosTitle": "Monto Global Comprometido Mensual (S/.)",
+  "chart-log-montosTitle": "Monto Global Comprometido Mensual (S/.)",
+  "logMontosTitle": "Monto Global Comprometido Mensual (S/.)",
+  "logMontosLegendPosition": "none",
+  "chartLogMontosLegendPosition": "none",
+  "logMontosLabelPos": "outside",
+  "chartLogMontosLabelPos": "outside",
+  "container-prov-tipoType": "doughnut",
+  "provTipoType": "doughnut",
+  "chartProvTipoType": "doughnut",
+  "container-prov-tipoTitle": "Distribución por Naturaleza (Jurídica vs Natural)",
+  "chart-prov-tipoTitle": "Distribución por Naturaleza (Jurídica vs Natural)",
+  "provTipoTitle": "Distribución por Naturaleza (Jurídica vs Natural)",
+  "provTipoLegendPosition": "none",
+  "chartProvTipoLegendPosition": "none",
+  "provTipoLabelPos": "inside",
+  "chartProvTipoLabelPos": "inside",
+  "provGirosType": "comboLineStackedColumn",
+  "container-prov-girosTitle": "Top Giros Comerciales & Especialidades de Proveedor",
+  "chart-prov-girosTitle": "Top Giros Comerciales & Especialidades de Proveedor",
+  "provGirosTitle": "Top Giros Comerciales & Especialidades de Proveedor",
+  "provGirosLegendPosition": "top",
+  "chartProvGirosLegendPosition": "top",
+  "provGirosLabelPos": "none",
+  "chartProvGirosLabelPos": "none",
+  "container-patri-catType": "area",
+  "patriCatType": "area",
+  "chartPatriCatType": "area",
+  "container-patri-catTitle": "Distribución de Activos por Categoría de Bien",
+  "chart-patri-catTitle": "Distribución de Activos por Categoría de Bien",
+  "patriCatTitle": "Distribución de Activos por Categoría de Bien",
+  "patriCatLegendPosition": "top",
+  "chartPatriCatLegendPosition": "top",
+  "patriCatLabelPos": "none",
+  "chartPatriCatLabelPos": "none",
+  "container-patri-areasType": "stackedBar",
+  "patriAreasType": "stackedBar",
+  "chartPatriAreasType": "stackedBar",
+  "container-patri-areasTitle": "Asignación de Bienes por Área / Custodio",
+  "chart-patri-areasTitle": "Asignación de Bienes por Área / Custodio",
+  "patriAreasTitle": "Asignación de Bienes por Área / Custodio",
+  "patriAreasLegendPosition": "top",
+  "chartPatriAreasLegendPosition": "top",
+  "patriAreasLabelPos": "none",
+  "chartPatriAreasLabelPos": "none",
+  "container-pres-tipoType": "comboLineBar",
+  "presTipoType": "comboLineBar",
+  "chartPresTipoType": "comboLineBar",
+  "container-pres-tipoTitle": "Requerimientos por Clasificador (2.3 Corrientes vs 2.6 Capital)",
+  "chart-pres-tipoTitle": "Requerimientos por Clasificador (2.3 Corrientes vs 2.6 Capital)",
+  "presTipoTitle": "Requerimientos por Clasificador (2.3 Corrientes vs 2.6 Capital)",
+  "presTipoLegendPosition": "none",
+  "chartPresTipoLegendPosition": "none",
+  "container-pres-unidadType": "stacked100Column",
+  "presUnidadType": "stacked100Column",
+  "chartPresUnidadType": "stacked100Column",
+  "container-pres-unidadTitle": "Distribución por Unidad de Medida Requerida",
+  "chart-pres-unidadTitle": "Distribución por Unidad de Medida Requerida",
+  "presUnidadTitle": "Distribución por Unidad de Medida Requerida",
+  "presUnidadLegendPosition": "top",
+  "chartPresUnidadLegendPosition": "top",
+  "presUnidadLabelPos": "none",
+  "chartPresUnidadLabelPos": "none",
+  "container-fin-ejecucionType": "stackedBar",
+  "finEjecucionType": "stackedBar",
+  "chartFinEjecucionType": "stackedBar",
+  "container-fin-ejecucionTitle": "Ejecución Presupuestal por Rubro de Gasto (PIM vs Devengado)",
+  "chart-fin-ejecucionTitle": "Ejecución Presupuestal por Rubro de Gasto (PIM vs Devengado)",
+  "finEjecucionTitle": "Ejecución Presupuestal por Rubro de Gasto (PIM vs Devengado)",
+  "finEjecucionLegendPosition": "top",
+  "chartFinEjecucionLegendPosition": "top",
+  "finEjecucionLabelPos": "none",
+  "chartFinEjecucionLabelPos": "none",
+  "container-fin-tendenciaType": "line",
+  "finTendenciaType": "line",
+  "chartFinTendenciaType": "line",
+  "container-fin-tendenciaTitle": "Tendencia Trimestral de Ejecución Financiera",
+  "chart-fin-tendenciaTitle": "Tendencia Trimestral de Ejecución Financiera",
+  "finTendenciaTitle": "Tendencia Trimestral de Ejecución Financiera",
+  "finTendenciaLegendPosition": "top",
+  "chartFinTendenciaLegendPosition": "top",
+  "finTendenciaLabelPos": "none",
+  "chartFinTendenciaLabelPos": "none",
+  "container-siaf-fasesType": "stackedBar",
+  "siafFasesType": "stackedBar",
+  "chartSiafFasesType": "stackedBar",
+  "container-siaf-fasesTitle": "Ciclo de Ejecución del Gasto (Certificación → Compromiso → Devengado → Girado)",
+  "chart-siaf-fasesTitle": "Ciclo de Ejecución del Gasto (Certificación → Compromiso → Devengado → Girado)",
+  "siafFasesTitle": "Ciclo de Ejecución del Gasto (Certificación → Compromiso → Devengado → Girado)",
+  "siafFasesLegendPosition": "top",
+  "chartSiafFasesLegendPosition": "top",
+  "siafFasesLabelPos": "none",
+  "chartSiafFasesLabelPos": "none",
+  "container-siaf-ratioType": "doughnut",
+  "siafRatioType": "doughnut",
+  "chartSiafRatioType": "doughnut",
+  "container-siaf-ratioTitle": "Eficacia de Ejecución (Devengado vs Certificado)",
+  "chart-siaf-ratioTitle": "Eficacia de Ejecución (Devengado vs Certificado)",
+  "siafRatioTitle": "Eficacia de Ejecución (Devengado vs Certificado)",
+  "siafRatioLegendPosition": "top",
+  "chartSiafRatioLegendPosition": "top",
+  "siafRatioLabelPos": "none",
+  "chartSiafRatioLabelPos": "none",
+  "container-audit-modulosType": "stackedBar",
+  "auditModulosType": "stackedBar",
+  "chartAuditModulosType": "stackedBar",
+  "container-audit-modulosTitle": "Eventos Registrados por Módulo",
+  "chart-audit-modulosTitle": "Eventos Registrados por Módulo",
+  "auditModulosTitle": "Eventos Registrados por Módulo",
+  "auditModulosLegendPosition": "top",
+  "chartAuditModulosLegendPosition": "top",
+  "auditModulosLabelPos": "none",
+  "chartAuditModulosLabelPos": "none",
+  "container-audit-actividadType": "line",
+  "auditActividadType": "line",
+  "chartAuditActividadType": "line",
+  "container-audit-actividadTitle": "Actividad Diaria de Auditoría & Trazabilidad",
+  "chart-audit-actividadTitle": "Actividad Diaria de Auditoría & Trazabilidad",
+  "auditActividadTitle": "Actividad Diaria de Auditoría & Trazabilidad",
+  "auditActividadLegendPosition": "top",
+  "chartAuditActividadLegendPosition": "top",
+  "auditActividadLabelPos": "none",
+  "chartAuditActividadLabelPos": "none",
+  "customTexts": {
+    "hero-badge": "Padrón Operativo Centralizado 2026",
+    "hero-title": "Control Presupuestal & Gestión Municipal",
+    "hero-subtitle": "Supervisión integral de fondos públicos, ejecución del gasto, egresos operativos y personal municipal.",
+    "banner-badge": "TRANSPARENCIA FISCAL · MONITOREO PRESUPUESTAL 2026",
+    "banner-title": "Control de ejecución presupuestaria y asignación eficiente de recursos municipales",
+    "banner-desc": "Supervisión continua de partidas de gasto, balance de caja y personal activo en todas las gerencias y sedes distritales.",
+    "banner-metric": "100%",
+    "banner-metric-label": "Disponibilidad",
+    "kpi-label-1": "PERSONAL EN SERVICIO",
+    "kpi-sub-1": "Padrón Activo",
+    "kpi-label-2": "SEDES OPERATIVAS",
+    "kpi-sub-2": "Bases Mapeadas",
+    "kpi-label-3": "ÁREAS & UNIDADES",
+    "kpi-sub-3": "Divisiones Orgánicas",
+    "kpi-label-4": "CARGOS FUNCIONALES",
+    "kpi-sub-4": "Funciones Registradas",
+    "tes-hero-badge": "Recaudación & Caja Municipal · TUPA / TUSNE",
+    "tes-hero-title": "Tesorería & Ingresos Municipales",
+    "tes-hero-subtitle": "Control de ingresos directos: Levantamiento de desmonte, alquiler de losas deportivas y canchas, trámites TUPA y arbitrios municipales.",
+    "tes-kpi-label-1": "Total Recaudado en Caja",
+    "tes-kpi-label-2": "Levantamiento de Desmonte",
+    "tes-kpi-label-3": "Alquiler de Losas Deportivas",
+    "tes-kpi-label-4": "Derechos de Trámite TUPA",
+    "osce-hero-badge": "Contrataciones del Estado · OSCE / SEACE 3.0",
+    "osce-hero-title": "Licitaciones Públicas & Sanciones OSCE",
+    "osce-hero-subtitle": "Procesos de selección de obras y servicios en SEACE, y verificación en tiempo real de antecedentes e inhabilitaciones en el Tribunal de Contrataciones.",
+    "osce-kpi-label-1": "TOTAL PROCESOS SEACE",
+    "osce-kpi-label-2": "MONTO ESTIMADO TOTAL",
+    "osce-kpi-label-3": "LICITACIONES DE OBRAS",
+    "osce-kpi-label-4": "SERVICIOS & BIENES"
+  },
+  "kpiCompact": true,
+  "kpiVisible": true,
+  "chart-loc-mesesType": "area",
+  "chart-sedeType": "doughnut",
+  "chart-cargoLabelPos": "none",
+  "container-cargoLabelPos": "none",
+  "chart-cargoLegendPosition": "left",
+  "container-cargoLegendPosition": "none",
+  "chart-cargoType": "comboLineBarHoriz",
+  "chart-log-montosType": "comboLineBarHoriz",
+  "chart-log-tipoType": "doughnut",
+  "chart-log-montosLabelPos": "outside",
+  "container-log-montosLabelPos": "outside",
+  "chart-log-montosLegendPosition": "none",
+  "container-log-montosLegendPosition": "none",
+  "chart-log-montosPalette": [
+    "#2563eb",
+    "#0284c7",
+    "#0ea5e9",
+    "#38bdf8",
+    "#1d4ed8",
+    "#4338ca",
+    "#60a5fa",
+    "#93c5fd",
+    "#1e40af",
+    "#3b82f6"
+  ],
+  "logMontosPalette": [
+    "#2563eb",
+    "#0284c7",
+    "#0ea5e9",
+    "#38bdf8",
+    "#1d4ed8",
+    "#4338ca",
+    "#60a5fa",
+    "#93c5fd",
+    "#1e40af",
+    "#3b82f6"
+  ],
+  "chart-prov-girosType": "comboLineStackedColumn",
+  "chart-loc-tipoType": "doughnut",
+  "chart-prov-tipoPalette": [
+    "#2563eb",
+    "#0284c7",
+    "#0ea5e9",
+    "#38bdf8",
+    "#1d4ed8",
+    "#4338ca",
+    "#60a5fa",
+    "#93c5fd",
+    "#1e40af",
+    "#3b82f6"
+  ],
+  "provTipoPalette": [
+    "#2563eb",
+    "#0284c7",
+    "#0ea5e9",
+    "#38bdf8",
+    "#1d4ed8",
+    "#4338ca",
+    "#60a5fa",
+    "#93c5fd",
+    "#1e40af",
+    "#3b82f6"
+  ],
+  "chart-prov-tipoLabelPos": "inside",
+  "container-prov-tipoLabelPos": "inside",
+  "chart-prov-tipoLegendPosition": "none",
+  "container-prov-tipoLegendPosition": "none",
+  "chart-patri-areasType": "stackedBar",
+  "chart-pres-unidadType": "stacked100Column",
+  "chart-fin-ejecucionType": "stackedBar",
+  "chart-siaf-fasesType": "stackedBar",
+  "container-capacityType": "bar",
+  "capacityType": "bar",
+  "chartCapacityType": "bar",
+  "container-activityType": "bar",
+  "activityType": "bar",
+  "chartActivityType": "bar",
+  "container-heatmapType": "bar",
+  "heatmapType": "bar",
+  "chartHeatmapType": "bar",
+  "chart-areaType": "area",
+  "chart-loc-tipoPalette": [
+    "#118dff",
+    "#12239e",
+    "#e66c37",
+    "#6b007b",
+    "#e64449",
+    "#8b5cf6",
+    "#059669",
+    "#f59e0b",
+    "#00b0ad",
+    "#34495e"
+  ],
+  "locTipoPalette": [
+    "#118dff",
+    "#12239e",
+    "#e66c37",
+    "#6b007b",
+    "#e64449",
+    "#8b5cf6",
+    "#059669",
+    "#f59e0b",
+    "#00b0ad",
+    "#34495e"
+  ],
+  "custom-chart-1793119932754Type": "bar",
+  "custom-1793119932754Type": "bar",
+  "chartCustom-1793119932754Type": "bar",
+  "custom-chart-1793119932754Title": "Nueva Gráfica",
+  "canvas-custom-chart-1793119932754Title": "Nueva Gráfica",
+  "custom-1793119932754Title": "Nueva Gráfica",
+  "custom-1793119932754LegendPosition": "none",
+  "chartCustom-1793119932754LegendPosition": "none",
+  "custom-1793119932754LabelPos": "none",
+  "chartCustom-1793119932754LabelPos": "none",
+  "canvas-custom-chart-1793119932754LegendPosition": "none",
+  "canvas-custom-chart-1793119932754LabelPos": "none",
+  "custom-chart-1793119932754LegendPosition": "none",
+  "custom-chart-1793119932754LabelPos": "none",
+  "chart-patri-catType": "area",
+  "chart-pres-tipoType": "comboLineBar",
+  "chartTesMediosType": "treemap",
+  "chart-tes-mediosType": "treemap",
+  "container-tes-mediosType": "treemap",
+  "tesMediosType": "treemap",
+  "chart-tes-conceptosLegendPosition": "none",
+  "chart-tes-conceptosLabelPos": "inside",
+  "container-tes-conceptosLegendPosition": "none",
+  "container-tes-conceptosLabelPos": "inside",
+  "tesConceptosLegendPosition": "none",
+  "tesConceptosLabelPos": "inside",
+  "chartTesConceptosLegendPosition": "none",
+  "chartTesConceptosLabelPos": "inside",
+  "container-tes-conceptosType": "doughnut",
+  "tesConceptosType": "doughnut",
+  "chartTesConceptosType": "doughnut",
+  "container-tes-conceptosTitle": "Ingresos por Concepto (Desmonte, Lozas, TUPA)",
+  "chart-tes-conceptosTitle": "Ingresos por Concepto (Desmonte, Lozas, TUPA)",
+  "tesConceptosTitle": "Ingresos por Concepto (Desmonte, Lozas, TUPA)",
+  "container-tes-tendenciaType": "bar",
+  "tesTendenciaType": "bar",
+  "chartTesTendenciaType": "bar",
+  "container-tes-tendenciaTitle": "Evolución Mensual de Recaudación en Caja",
+  "chart-tes-tendenciaTitle": "Evolución Mensual de Recaudación en Caja",
+  "tesTendenciaTitle": "Evolución Mensual de Recaudación en Caja",
+  "tesTendenciaLegendPosition": "top",
+  "chartTesTendenciaLegendPosition": "top",
+  "tesTendenciaLabelPos": "none",
+  "chartTesTendenciaLabelPos": "none",
+  "container-tes-mediosTitle": "Distribución por Medios de Pago",
+  "chart-tes-mediosTitle": "Distribución por Medios de Pago",
+  "tesMediosTitle": "Distribución por Medios de Pago",
+  "tesMediosLegendPosition": "none",
+  "chartTesMediosLegendPosition": "none",
+  "tesMediosLabelPos": "none",
+  "chartTesMediosLabelPos": "none",
+  "container-osce-objetosType": "doughnut",
+  "osceObjetosType": "doughnut",
+  "chartOsceObjetosType": "doughnut",
+  "container-osce-objetosTitle": "Inversión por Objeto (Obras, Servicios, Bienes)",
+  "chart-osce-objetosTitle": "Inversión por Objeto (Obras, Servicios, Bienes)",
+  "osceObjetosTitle": "Inversión por Objeto (Obras, Servicios, Bienes)",
+  "osceObjetosLegendPosition": "none",
+  "chartOsceObjetosLegendPosition": "none",
+  "osceObjetosLabelPos": "inside",
+  "chartOsceObjetosLabelPos": "inside",
+  "container-osce-estadosType": "bar",
+  "osceEstadosType": "bar",
+  "chartOsceEstadosType": "bar",
+  "container-osce-estadosTitle": "Estado de Convocatorias SEACE 3.0",
+  "chart-osce-estadosTitle": "Estado de Convocatorias SEACE 3.0",
+  "osceEstadosTitle": "Estado de Convocatorias SEACE 3.0",
+  "osceEstadosLegendPosition": "top",
+  "chartOsceEstadosLegendPosition": "top",
+  "osceEstadosLabelPos": "none",
+  "chartOsceEstadosLabelPos": "none",
+  "container-osce-aniosType": "line",
+  "osceAniosType": "line",
+  "chartOsceAniosType": "line",
+  "container-osce-aniosTitle": "Evolución Histórica Multianual (2023 - 2026)",
+  "chart-osce-aniosTitle": "Evolución Histórica Multianual (2023 - 2026)",
+  "osceAniosTitle": "Evolución Histórica Multianual (2023 - 2026)",
+  "osceAniosLegendPosition": "top",
+  "chartOsceAniosLegendPosition": "top",
+  "osceAniosLabelPos": "none",
+  "chartOsceAniosLabelPos": "none",
+  "chart-osce-objetosLabelPos": "inside",
+  "container-osce-objetosLabelPos": "inside",
+  "chart-osce-objetosLegendPosition": "none",
+  "container-osce-objetosLegendPosition": "none",
+  "chart-osce-estadosPalette": [
+    "#118dff",
+    "#12239e",
+    "#e66c37",
+    "#6b007b",
+    "#e64449",
+    "#8b5cf6",
+    "#059669",
+    "#f59e0b",
+    "#00b0ad",
+    "#34495e"
+  ],
+  "osceEstadosPalette": [
+    "#118dff",
+    "#12239e",
+    "#e66c37",
+    "#6b007b",
+    "#e64449",
+    "#8b5cf6",
+    "#059669",
+    "#f59e0b",
+    "#00b0ad",
+    "#34495e"
+  ],
+  "chartOsceEstadosTitle": "Estado de Convocatorias SEACE 3.0",
+  "chartCustom-1793119932754Title": "Nueva Gráfica",
+  "chart-audit-modulosType": "stackedBar",
+  "custom-chart-1793139739884Type": "comboLineBarHoriz",
+  "chartCustom-1793139739884Type": "comboLineBarHoriz",
+  "canvas-custom-chart-1793139739884Type": "comboLineBarHoriz",
+  "custom-1793139739884Type": "comboLineBarHoriz",
+  "custom-chart-1793139739884Title": "Estado Operativo por Recuento de Registros",
+  "canvas-custom-chart-1793139739884Title": "Estado Operativo por Recuento de Registros",
+  "custom-1793139739884Title": "Estado Operativo por Recuento de Registros",
+  "custom-1793139739884LegendPosition": "top",
+  "chartCustom-1793139739884LegendPosition": "top",
+  "custom-1793139739884LabelPos": "none",
+  "chartCustom-1793139739884LabelPos": "none",
+  "container-area-multianualType": "bar",
+  "areaMultianualType": "bar",
+  "chartAreaMultianualType": "bar",
+  "container-area-multianualTitle": "Presupuesto por Gerencia · Multianual (2024 vs 2025 vs 2026)",
+  "chart-area-multianualTitle": "Presupuesto por Gerencia · Multianual (2024 vs 2025 vs 2026)",
+  "areaMultianualTitle": "Presupuesto por Gerencia · Multianual (2024 vs 2025 vs 2026)",
+  "areaMultianualLegendPosition": "top",
+  "chartAreaMultianualLegendPosition": "top",
+  "areaMultianualLabelPos": "none",
+  "chartAreaMultianualLabelPos": "none",
+  "container-area-mensualType": "line",
+  "areaMensualType": "line",
+  "chartAreaMensualType": "line",
+  "container-area-mensualTitle": "Estacionalidad Mensual · Consolidado Gerencias",
+  "chart-area-mensualTitle": "Estacionalidad Mensual · Consolidado Gerencias",
+  "areaMensualTitle": "Estacionalidad Mensual · Consolidado Gerencias",
+  "areaMensualLegendPosition": "top",
+  "chartAreaMensualLegendPosition": "top",
+  "areaMensualLabelPos": "none",
+  "chartAreaMensualLabelPos": "none",
+  "custom-chart-1793048751193Type": "line",
+  "chartCustom-1793048751193Type": "line",
+  "canvas-custom-chart-1793048751193Type": "line",
+  "custom-1793048751193Type": "line",
+  "custom-chart-1793048751193Title": "Recuento de Registros por Sede Operativa",
+  "canvas-custom-chart-1793048751193Title": "Recuento de Registros por Sede Operativa",
+  "custom-1793048751193Title": "Recuento de Registros por Sede Operativa",
+  "custom-1793048751193LegendPosition": "none",
+  "chartCustom-1793048751193LegendPosition": "none",
+  "custom-1793048751193LabelPos": "inside",
+  "chartCustom-1793048751193LabelPos": "inside",
+  "canvas-custom-chart-1793048751193LabelPos": "inside",
+  "custom-chart-1793048751193LabelPos": "inside",
+  "canvas-custom-chart-1793048751193LegendPosition": "none",
+  "custom-chart-1793048751193LegendPosition": "none",
+  "chartLocTipoTitle": "Distribución de Personal por Régimen / Modalidad"
+}

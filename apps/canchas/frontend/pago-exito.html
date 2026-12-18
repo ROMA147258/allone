@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Comprobante de Pago Exitoso | Reservas Deportivas</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="alternate icon" href="favicon.svg">
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Inicialización Anti-FOUC con Colores Oficiales (#04213c / #072e51 / #f5af31) -->
+  <script>
+    (function () {
+      const tema = localStorage.getItem("mcdl_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", tema);
+    })();
+  </script>
+</head>
+
+<body>
+
+<header>
+  <div class="header-container" style="justify-content:space-between;align-items:center;">
+    <div style="min-width:40px;" class="nav-spacer"></div>
+    <div class="header-brand" style="justify-content:center;text-align:center;">
+      <div class="header-logo-badge">⚽</div>
+      <div class="header-titles">
+        <h1>Sistema de Reserva de Instalaciones</h1>
+        <p>Comprobante Oficial de Reserva Deportiva</p>
+      </div>
+    </div>
+    <div class="header-nav">
+      <button type="button" class="btn-theme-toggle" id="btnThemeToggle" aria-label="Cambiar tema">
+        <span class="theme-icon">☀️</span>
+        <span class="theme-text">Modo Día</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main style="max-width:680px;margin-top:30px;margin-bottom:30px;">
+  <div class="card" style="box-shadow:var(--shadow-hover);border-radius:12px;padding:32px;text-align:center;">
+    <div style="font-size:52px;margin-bottom:12px;">✅</div>
+    <h2 id="titulo" style="font-family:var(--f-display);font-size:24px;font-weight:700;text-transform:uppercase;letter-spacing:0.02em;color:var(--verde);margin-bottom:8px;">¡Reserva y Pago Confirmados!</h2>
+    <p id="mensaje" style="color:var(--suave);font-size:14.5px;line-height:1.5;">
+      Su pago ha sido procesado de manera satisfactoria. La cancha ha quedado reservada a su nombre.
+    </p>
+
+    <div style="background:var(--tinta);border:1px solid var(--linea);border-radius:10px;padding:20px;margin:24px 0;text-align:left;">
+      <div style="font-family:var(--f-mono);font-size:12px;font-weight:700;color:var(--verde);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:12px;border-bottom:1px solid var(--linea);padding-bottom:6px;">
+        📄 Detalle del Comprobante Electrónico
+      </div>
+      <div class="detalle-recibo-grid">
+        <div>
+          <span style="color:var(--suave);display:block;font-size:12px;">Código de Reserva:</span>
+          <strong id="reservaTxt" style="font-family:var(--f-mono);font-size:15px;color:var(--texto);">-</strong>
+        </div>
+        <div>
+          <span style="color:var(--suave);display:block;font-size:12px;">Número de Orden Izipay:</span>
+          <strong id="orderTxt" style="font-family:var(--f-mono);font-size:15px;color:var(--texto);">-</strong>
+        </div>
+        <div>
+          <span style="color:var(--suave);display:block;font-size:12px;">Estado en Base de Datos:</span>
+          <span class="badge badge-pagado" id="estadoPill">PAGADO</span>
+        </div>
+        <div>
+          <span style="color:var(--suave);display:block;font-size:12px;">Entidad Emisora:</span>
+          <span style="font-weight:600;color:var(--texto);">Complejo Deportivo</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a class="btn" href="index.html" style="max-width:220px;">
+        <span>🏠</span> Volver al inicio
+      </a>
+      <button class="btn btn-secondary" onclick="window.print()" style="max-width:220px;">
+        <span>🖨️</span> Imprimir constancia
+      </button>
+      <button class="btn btn-secondary" id="btnReintentar" style="display:none;max-width:220px;">
+        <span>🔄</span> Reintentar verificación
+      </button>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-content" style="justify-content:center;">
+    <p style="font-size:12px;">Sistema de Reservas Deportivas © 2026</p>
+  </div>
+</footer>
+
+<!-- Supabase JS Client -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const reservaId = params.get("reservaId");
+  const orderId = params.get("orderId");
+
+  document.getElementById("reservaTxt").textContent = reservaId || "-";
+  document.getElementById("orderTxt").textContent = orderId || "-";
+
+  const $titulo = document.getElementById("titulo");
+  const $mensaje = document.getElementById("mensaje");
+  const $btnReintentar = document.getElementById("btnReintentar");
+
+  async function getSupabaseClient() {
+    try {
+      const res = await fetch("/api/config");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const cfg = await res.json();
+      if (window.supabase && typeof window.supabase.createClient === "function" && cfg.supabaseUrl && cfg.supabaseAnonKey) {
+        return window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+      }
+    } catch (err) {
+      console.warn("No se pudo conectar con el endpoint de configuración:", err);
+    }
+    return null;
+  }
+
+  async function consultarReserva() {
+    if (!reservaId) return;
+    try {
+      const sb = await getSupabaseClient();
+      if (!sb) return;
+      const { data, error } = await sb.from("reservas").select("estado").eq("id", reservaId).single();
+      if (!error && data?.estado === "PAGADO") {
+        $titulo.textContent = "¡Reserva y Pago Confirmados!";
+        $mensaje.textContent = "Su reserva ha sido validada y confirmada en el padrón oficial deportivo.";
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  }
+
+  consultarReserva();
+</script>
+<!-- GESTOR DE TEMA -->
+<script src="src/theme.js"></script>
+</body>
+</html>
+

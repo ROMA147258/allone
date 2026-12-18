@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centro de Comando - GOBERNA | SGTI Municipal</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <script>
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'login.html';
+        }
+        if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.classList.add('light-theme');
+        }
+        if (localStorage.getItem('sidebarCollapsed') === 'true') {
+            document.documentElement.classList.add('sidebar-collapsed');
+        }
+    </script>
+    <link rel="stylesheet" href="css/styles.css?v=2.2.5">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-treemap@3.1.0/dist/chartjs-chart-treemap.min.js"></script>
+    
+    <!-- Leaflet.js -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <!-- PRELOADER ZERO-FOUC GOBERNA (Blueprint Maestro Sección II.2) -->
+    <div id="c3-preloader-overlay">
+        <div class="c3-preloader-minimal">
+            <div class="c3-preloader-spinner-ring"></div>
+            <div class="c3-preloader-icon">
+                <img src="img/goberna-isotipo.svg" alt="Goberna Logo">
+            </div>
+        </div>
+        <div class="c3-preloader-brand">GOBERNA • SGTI MUNICIPAL</div>
+    </div>
+
+    <script>
+        if (localStorage.getItem('theme') === 'light') {
+            document.body.classList.add('light-theme');
+        }
+        if (localStorage.getItem('sidebarCollapsed') === 'true') {
+            document.body.classList.add('sidebar-collapsed');
+        }
+    </script>
+
+    <div class="dashboard-container">
+        
+        <!-- SIDEBAR RETRÁCTIL -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="#" class="logo">
+                    <div class="logo-icon-wrapper">
+                        <img src="img/goberna-isotipo.svg" alt="Goberna Emblem">
+                    </div>
+                    <div class="logo-text">
+                        <h2>GOBERNA</h2>
+                        <span>SGTI Municipal</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="sidebar-section-title">Módulos de Gestión</div>
+            <ul class="nav-links">
+                <li class="active" data-tooltip="Centro de Comando"><a href="#" data-target="view-dashboard"><i class="fa-solid fa-gauge-high"></i> <span>Centro de Comando</span></a></li>
+                <li data-tooltip="Analíticas Territoriales"><a href="#" data-target="view-analiticas"><i class="fa-solid fa-chart-line"></i> <span>Analíticas</span></a></li>
+                <li data-tooltip="Bandeja de Solicitudes"><a href="#" data-target="view-personal"><i class="fa-solid fa-clipboard-list"></i> <span>Bandeja Ciudadana</span></a></li>
+                <li data-tooltip="SIG Geoespacial"><a href="#" data-target="view-ubicaciones"><i class="fa-solid fa-map-location-dot"></i> <span>SIG Territorial</span></a></li>
+                <li data-tooltip="Programas Municipales"><a href="#" data-target="view-programas"><i class="fa-solid fa-landmark"></i> <span>Programas & Sedes</span></a></li>
+                <li data-tooltip="Telemetría & CSAT"><a href="#" data-target="view-telemetria"><i class="fa-solid fa-chart-pie"></i> <span>Telemetría & CSAT</span></a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="district-badge">
+                    <img src="img/goberna-isotipo-circular.svg" alt="Goberna" style="width: 24px; height: 24px; flex-shrink: 0;">
+                    <div class="district-badge-text">
+                        <strong>GOBERNA INTELLIGENCE</strong>
+                        <span>SGTI Municipal • Gestión 2026</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="header">
+                <div class="header-left">
+                    <!-- Botón único para reducir y aumentar panel izquierdo (en computadora) -->
+                    <button class="btn-toggle-sidebar" id="sidebar-toggle" title="Reducir panel izquierdo" aria-label="Reducir / Aumentar panel izquierdo">
+                        <i class="fa-solid fa-bars-staggered"></i>
+                    </button>
+
+                    <div class="search-bar">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Buscar vecino, servicio, calle, DNI...">
+                    </div>
+                    
+                    <div class="live-status-chip">
+                        <span class="pulse-dot"></span>
+                        <span>Central Goberna Activa</span>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <!-- Reloj en vivo -->
+                    <div class="clock-display" id="realtime-clock">
+                        <i class="fa-regular fa-clock text-green"></i>
+                        <span id="clock-text">--:--:--</span>
+                    </div>
+
+                    <!-- Botón de Sincronización Google Sheets -->
+                    <div class="header-btn" id="sync-btn" title="Sincronizar datos con Google Sheets">
+                        <i class="fa-solid fa-rotate"></i>
+                    </div>
+
+                    <!-- Notificaciones -->
+                    <div style="position: relative;">
+                        <div class="header-btn" id="notif-btn" title="Notificaciones">
+                            <i class="fa-regular fa-bell"></i>
+                            <span class="badge-count" id="notif-badge" style="display: none;">0</span>
+                        </div>
+                        <div class="dropdown-menu" id="notif-dropdown">
+                            <div class="dropdown-header">Alertas Ambientales en Vivo</div>
+                            <div id="notif-list">
+                                <div class="dropdown-item">Cargando alertas...</div>
+                            </div>
+                            <div class="dropdown-footer" id="mark-read-btn">Marcar todas como leídas</div>
+                        </div>
+                    </div>
+
+                    <!-- Perfil de Usuario -->
+                    <div style="position: relative;">
+                        <div class="profile-pill" id="profile-btn">
+                            <div class="profile-avatar">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </div>
+                            <div class="profile-info">
+                                <span class="profile-name">Gerencia Ambiental</span>
+                                <span class="profile-role">Administrador Goberna</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-down" style="font-size: 11px; color: var(--text-muted); margin-left: 4px;"></i>
+                        </div>
+
+                        <div class="dropdown-menu" id="profile-dropdown" style="right: 0; width: 260px;">
+                            <div class="dropdown-header">Sesión Administrativa</div>
+                            <a href="settings.html" class="dropdown-link"><i class="fa-solid fa-gear"></i> Preferencias del Panel</a>
+                            <a href="builder.html" class="dropdown-link"><i class="fa-solid fa-pen-ruler"></i> Editor de Gráficas / Builder</a>
+                            <a href="#" class="dropdown-link" id="btn-theme-toggle">
+                                <i class="fa-solid fa-sun" id="theme-icon"></i> 
+                                <span id="theme-text">Modo Claro</span>
+                            </a>
+                            <a href="#" class="dropdown-link" id="btn-fullscreen">
+                                <i class="fa-solid fa-expand" id="fullscreen-icon"></i> 
+                                <span id="fullscreen-text">Pantalla Completa</span>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-link text-red" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- VISTAS Y CONTENIDOS -->
+            <div class="content-wrapper">
+                
+                <!-- ==========================================================================
+                     VISTA 1: CENTRO DE COMANDO (Métricas & Operaciones)
+                     ========================================================================== -->
+                <div id="view-dashboard" class="view-section active">
+                    
+                    <!-- Selector de Subgerencias y Filtros Rápidos -->
+                    <div class="subgerencia-switcher" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="sub-pill active" data-sub="TODAS">
+                                <i class="fa-solid fa-shapes"></i> Todas las Subgerencias
+                            </button>
+                            <button class="sub-pill" data-sub="LIMPIEZA">
+                                <i class="fa-solid fa-broom"></i> Limpieza y Residuos
+                            </button>
+                            <button class="sub-pill" data-sub="AREAS_VERDES">
+                                <i class="fa-solid fa-tree"></i> Áreas Verdes y Ornato
+                            </button>
+                            <button class="sub-pill" data-sub="GESTION_AMBIENTAL">
+                                <i class="fa-solid fa-recycle"></i> Gestión y Fiscalización
+                            </button>
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <select id="filter-dashboard-estado" class="action-select" style="padding: 7px 12px; font-size:12px; font-weight:600;">
+                                <option value="TODOS">Todos los Estados</option>
+                                <option value="Pendiente">🚨 Pendientes</option>
+                                <option value="En Proceso">🚚 En Proceso</option>
+                                <option value="Completado">✅ Completados</option>
+                            </select>
+                            <select id="filter-dashboard-periodo" class="action-select" style="padding: 7px 12px; font-size:12px; font-weight:600;">
+                                <option value="TODO">Histórico 2026</option>
+                                <option value="HOY">📅 Hoy</option>
+                                <option value="7DIAS">🗓️ Últimos 7 Días</option>
+                                <option value="MES">📊 Este Mes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Welcome Header -->
+                    <div class="welcome-section">
+                        <div class="welcome-text">
+                            <h1 id="dashboard-title-area">Centro de Inteligencia y Comando GOBERNA</h1>
+                            <p>Supervisión en tiempo real de cuadrillas operativas, recolección de residuos, ornato y solicitudes ciudadanas.</p>
+                        </div>
+                        <div class="welcome-actions">
+                            <button class="btn-primary" id="btn-nueva-solicitud-header">
+                                <i class="fa-solid fa-plus"></i> Nueva Solicitud Manual
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tarjetas de Impacto Oficial GOBERNA -->
+                    <div class="eco-impact-banner">
+                        <div class="impact-item">
+                            <i class="fa-solid fa-leaf"></i>
+                            <div class="impact-info">
+                                <h4 id="impact-compost">484 kg</h4>
+                                <p>Compost Orgánico Producido</p>
+                            </div>
+                        </div>
+                        <div class="impact-item">
+                            <i class="fa-solid fa-tree"></i>
+                            <div class="impact-info">
+                                <h4 id="impact-areas">4,230 m²</h4>
+                                <p>Áreas Verdes Mantenidas</p>
+                            </div>
+                        </div>
+                        <div class="impact-item">
+                            <i class="fa-solid fa-stopwatch"></i>
+                            <div class="impact-info">
+                                <h4 id="impact-sla">18.4 hrs</h4>
+                                <p>Tiempo Promedio de Respuesta</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tarjetas KPI -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card kpi-mint">
+                            <div class="kpi-icon mint"><i class="fa-solid fa-clipboard-check"></i></div>
+                            <div class="kpi-details">
+                                <h3>Total Solicitudes</h3>
+                                <p class="value" id="kpi-total">0</p>
+                                <span class="trend neutral"><i class="fa-solid fa-database"></i> Registros activos</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card kpi-red">
+                            <div class="kpi-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div class="kpi-details">
+                                <h3>Pendientes / Alertas</h3>
+                                <p class="value" id="kpi-pendiente">0</p>
+                                <span class="trend danger" id="trend-pendiente"><i class="fa-solid fa-clock"></i> Por despachar</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card kpi-orange">
+                            <div class="kpi-icon orange"><i class="fa-solid fa-truck-pickup"></i></div>
+                            <div class="kpi-details">
+                                <h3>En Cuadrilla / Ruta</h3>
+                                <p class="value" id="kpi-proceso">0</p>
+                                <span class="trend warning" id="trend-proceso"><i class="fa-solid fa-gears"></i> En atención</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card kpi-jade">
+                            <div class="kpi-icon jade"><i class="fa-solid fa-circle-check"></i></div>
+                            <div class="kpi-details">
+                                <h3>Atendidos / Resueltos</h3>
+                                <p class="value" id="kpi-completado">0</p>
+                                <span class="trend positive" id="trend-tasa"><i class="fa-solid fa-leaf"></i> 100% efectividad</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card kpi-purple" style="border-left: 3.5px solid #a855f7;">
+                            <div class="kpi-icon" style="background: rgba(168, 85, 247, 0.15); color: #c084fc;"><i class="fa-solid fa-star"></i></div>
+                            <div class="kpi-details">
+                                <h3>Satisfacción CSAT</h3>
+                                <p class="value" id="kpi-csat">4.9 / 5</p>
+                                <span class="trend positive" style="color: #a855f7;"><i class="fa-solid fa-heart"></i> 96% Aprobación Ichmy</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gráficas Principales (Grid 12 Columnas sin Espacios Vacíos) -->
+                    <div class="charts-grid" id="grid-dashboard">
+                        <!-- Servicios Más Solicitados -->
+                        <div class="chart-container" id="container-servicios">
+                            <div class="chart-header">
+                                <h2><i class="fa-solid fa-chart-simple"></i> Distribución de Servicios Ambientales</h2>
+                                <span class="subtitle">Demanda ciudadana por tipo de atención</span>
+                            </div>
+                            <div data-chart-body style="height: 250px; position: relative;"><canvas id="chart-servicios"></canvas></div>
+                        </div>
+
+                        <!-- Estado de Solicitudes -->
+                        <div class="chart-container" id="container-estados">
+                            <div class="chart-header">
+                                <h2><i class="fa-solid fa-chart-pie"></i> Estado Operativo</h2>
+                                <span class="subtitle">Porcentaje de avance</span>
+                            </div>
+                            <div data-chart-body style="height: 250px; position: relative;"><canvas id="chart-estados"></canvas></div>
+                        </div>
+
+                        <!-- Feed de Actividad en Tiempo Real -->
+                        <div class="chart-container" id="container-activity">
+                            <div class="chart-header">
+                                <h2><i class="fa-solid fa-bolt"></i> Últimas Alertas e Incidencias</h2>
+                                <span class="subtitle">Feed de solicitudes recientes</span>
+                            </div>
+                            <div class="activity-feed" id="activity-feed-container" data-chart-body style="min-height:170px; max-height: 260px; overflow-y: auto;">
+                                <p style="color: var(--text-secondary); text-align: center; margin-top: 30px;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando actividad ambiental...</p>
+                            </div>
+                        </div>
+
+                        <!-- Puntos Críticos y Calles con Mayor Demanda -->
+                        <div class="chart-container" id="container-calles">
+                            <div class="chart-header">
+                                <h2><i class="fa-solid fa-route"></i> Puntos Críticos y Avenidas Principales</h2>
+                                <span class="subtitle">Zonas con mayor concentración de reportes</span>
+                            </div>
+                            <div class="progress-container" id="calles-container" data-chart-body style="min-height:170px; max-height: 260px; overflow-y: auto;">
+                                <p style="color: var(--text-secondary); text-align: center; margin-top: 30px;"><i class="fa-solid fa-spinner fa-spin"></i> Identificando puntos críticos...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==========================================================================
+                     VISTA 2: ANALÍTICAS AMBIENTALES & TENDENCIAS
+                     ========================================================================== -->
+                <div id="view-analiticas" class="view-section">
+                    <div class="welcome-section">
+                        <div class="welcome-text">
+                            <h1>Tendencias y Analíticas Operativas GOBERNA</h1>
+                            <p>Análisis temporal, distribución por subgerencia y balance de valorización ecológica de residuos.</p>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Filtros Analíticos GOBERNA -->
+                    <div class="module-filter-bar" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--card-bg); padding:10px 16px; border-radius:12px; border:1px solid var(--border-color); margin-bottom:18px;">
+                        <div style="display:flex; align-items:center; gap:6px; color:var(--text-secondary); font-size:12px; font-weight:700;">
+                            <i class="fa-solid fa-filter" style="color:var(--green-bright);"></i> Filtros:
+                        </div>
+                        <select id="filter-analiticas-sub" class="action-select" style="padding: 7px 12px; font-size:12px; font-weight:600;">
+                            <option value="TODAS">Todas las Subgerencias</option>
+                            <option value="LIMPIEZA">Limpieza Pública y Residuos</option>
+                            <option value="AREAS_VERDES">Áreas Verdes y Ornato</option>
+                            <option value="GESTION_AMBIENTAL">Gestión y Fiscalización</option>
+                        </select>
+                        <select id="filter-analiticas-estado" class="action-select" style="padding: 7px 12px; font-size:12px; font-weight:600;">
+                            <option value="TODOS">Todos los Estados</option>
+                            <option value="Pendiente">🚨 Solo Pendientes</option>
+                            <option value="En Proceso">🚚 En Proceso</option>
+                            <option value="Completado">✅ Resueltos</option>
+                        </select>
+                        <select id="filter-analiticas-periodo" class="action-select" style="padding: 7px 12px; font-size:12px; font-weight:600;">
+                            <option value="TODO">Histórico Completo 2026</option>
+                            <option value="MES">📊 Este Mes</option>
+                            <option value="7DIAS">🗓️ Últimos 7 Días</option>
+                        </select>
+                    </div>
+
+                    <div class="charts-grid" id="analiticas-grid">
+                        <!-- Evolución temporal -->
+                        <div class="chart-container" id="container-tendencia" style="grid-column: span 12;">
+                            <div class="chart-header">
+                                <h2><i class="fa-solid fa-chart-line"></i> Frecuencia Diaria de Solicitudes Ambientales</h2>
+                                <span class="subtitle">Evolución de reportes vecinales</span>
+                            </div>
+                            <div data-chart-body style="position: relative; height: 260px; width: 100%;">
+                                <canvas id="chart-tendencia"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Demanda por Subgerencia -->
+                        <div class="chart-container" id="container-subgerencias" style="grid-column: span 6;">
+                            <div class="chart-header">
+                                <h2><i class="fa-solid fa-diagram-project"></i> Solicitudes por Subgerencia</h2>
+                                <span class="subtitle">Carga laboral departamental</span>
+                            </div>
+                            <div data-chart-body style="position: relative; height: 250px; width: 100%;">
+                                <canvas id="chart-subgerencias"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Balance Ecológico -->
+                        <div class="chart-container" id="container-balance-eco" style="grid-column: span 6;">
+                            <div class="chart-header">
+                                <h2><i class="fa-solid fa-scale-balanced"></i> Matriz de Valorización Ecológica</h2>
+                                <span class="subtitle">Reciclables vs Orgánicos vs Inertes</span>
+                            </div>
+                            <div data-chart-body style="position: relative; height: 250px; width: 100%;">
+                                <canvas id="chart-balance-eco"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==========================================================================
+                     VISTA 3: BANDEJA DE SOLICITUDES (Gestión & Despacho)
+                     ========================================================================== -->
+                <div id="view-personal" class="view-section">
+                    <div class="welcome-section">
+                        <div class="welcome-text">
+                            <h1>Bandeja de Gestión y Despacho Operativo</h1>
+                            <p>Administración y asignación de cuadrillas para atenciones ambientales en el distrito de Carmen de la Legua.</p>
+                        </div>
+                        <div class="welcome-actions">
+                            <button class="btn-primary" id="btn-nueva-solicitud-tabla">
+                                <i class="fa-solid fa-plus"></i> Registrar Solicitud Manual
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="chart-container" style="padding: 13px 15px; overflow: hidden;">
+                        <!-- Barra de Filtros de la Tabla -->
+                        <div class="chart-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                            <h2><i class="fa-solid fa-list-check"></i> Listado General de Atenciones</h2>
+                            
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                                <!-- Filtro Subgerencia -->
+                                <select id="filter-subgerencia-dir" class="action-select" style="padding: 7px 11px; font-size:12px; font-weight: 500;">
+                                    <option value="">Todas las Subgerencias</option>
+                                    <option value="LIMPIEZA">Limpieza Pública y Residuos</option>
+                                    <option value="AREAS_VERDES">Áreas Verdes y Ornato</option>
+                                    <option value="GESTION_AMBIENTAL">Gestión y Fiscalización</option>
+                                    <option value="SERENAZGO">🚨 Serenazgo / Alerta Carmen</option>
+                                </select>
+
+                                <!-- Filtro Estado -->
+                                <select id="filter-estado-dir" class="action-select" style="padding: 7px 11px; font-size:12px; font-weight: 500;">
+                                    <option value="">Todos los Estados</option>
+                                    <option value="Pendiente">🚨 Pendientes</option>
+                                    <option value="En Proceso">🚚 En Proceso</option>
+                                    <option value="Completado">✅ Completados</option>
+                                </select>
+
+                                <!-- Filtro Sector -->
+                                <select id="filter-sector-dir" class="action-select" style="padding: 7px 11px; font-size:12px; font-weight: 500;">
+                                    <option value="">Todos los Sectores</option>
+                                    <option value="sector-1">Sector 1 (Faucett)</option>
+                                    <option value="sector-2">Sector 2 (Morales Duárez)</option>
+                                    <option value="sector-3">Sector 3 (Villa Sr. Milagros)</option>
+                                </select>
+
+                                <!-- Filtro SLA Semáforo -->
+                                <select id="filter-sla-dir" class="action-select" style="padding: 7px 11px; font-size:12px; font-weight: 600;">
+                                    <option value="">Semáforo SLA: Todos</option>
+                                    <option value="OPTIMO">🟢 Óptimo (&lt;12h)</option>
+                                    <option value="ALERTA">🟡 En Alerta (12-24h)</option>
+                                    <option value="VENCIDO">🔴 SLA Vencido (&gt;24h)</option>
+                                    <option value="CUMPLIDO">✅ Atendido / Cumplido</option>
+                                </select>
+
+                                <!-- Filtro Cuadrilla -->
+                                <select id="filter-cuadrilla-dir" class="action-select" style="padding: 7px 11px; font-size:12px; font-weight: 500;">
+                                    <option value="">Todas las Cuadrillas</option>
+                                    <option value="SIN_ASIGNAR">⚠️ Sin Asignar</option>
+                                    <option value="Cuadrilla 1 Limpieza Norte">🧹 Cuadrilla 1 Limpieza Norte</option>
+                                    <option value="Cuadrilla 2 Limpieza Reynoso/Sur">🚛 Cuadrilla 2 Limpieza Reynoso/Sur</option>
+                                    <option value="Cuadrilla 3 Poda y Jardines">🌿 Cuadrilla 3 Poda y Jardines</option>
+                                    <option value="Inspector Fiscalización">⚖️ Inspector Fiscalización</option>
+                                    <option value="Equipo Serenazgo">🚨 Equipo Serenazgo</option>
+                                </select>
+
+                                <button class="btn-secondary" id="btn-filter-photos-only" style="padding: 7px 12px; font-size: 12px;" title="Ver exclusivamente solicitudes con evidencia fotográfica">
+                                    <i class="fa-solid fa-camera"></i> <span id="text-filter-photo">Solo con Foto</span> (<span id="btn-photos-count">2</span>)
+                                </button>
+                                <button class="btn-secondary" id="btn-toggle-gallery" style="padding: 7px 12px; font-size: 12px;" title="Alternar entre Vista de Tabla y Galería Fotográfica">
+                                    <i class="fa-solid fa-images"></i> <span id="gallery-btn-text">Galería</span>
+                                </button>
+                                <button class="btn-primary" id="btn-export-csv" style="padding: 7px 14px; font-size: 12px;">
+                                    <i class="fa-solid fa-file-csv"></i> Exportar CSV
+                                </button>
+                                <button class="btn-primary" id="btn-export-pdf" style="padding: 7px 14px; font-size: 12px; background: linear-gradient(135deg, #dc2626, #b91c1c); border-color: #ef4444;" title="Generar Informe Ejecutivo Oficial para Alcaldía y Gerencia">
+                                    <i class="fa-solid fa-file-pdf"></i> Informe Ejecutivo PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Vista 1: Tabla Estructurada con Miniaturas -->
+                        <div class="data-table-wrapper" id="wrapper-tabla-solicitudes">
+                            <table class="data-table" id="tabla-solicitudes">
+                                <thead>
+                                    <tr>
+                                        <th style="min-width: 115px;">N° Ticket</th>
+                                        <th>Fecha / Hora</th>
+                                        <th style="min-width: 110px;">SLA (Semáforo)</th>
+                                        <th>Subgerencia</th>
+                                        <th>Servicio</th>
+                                        <th style="text-align: center; min-width: 110px;">Foto Evidencia</th>
+                                        <th>Vecino / Solicitante</th>
+                                        <th>Dirección</th>
+                                        <th>Contacto</th>
+                                        <th style="min-width: 150px;">Cuadrilla Asignada</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-body">
+                                    <tr><td colspan="12" style="text-align: center; padding: 30px;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando solicitudes ambientales...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Vista 2: Galería de Fotos e Imágenes de Evidencia -->
+                        <div class="gallery-grid" id="galeria-solicitudes" style="display: none;">
+                            <!-- Inyectado dinámicamente con tarjetas visuales -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==========================================================================
+                     VISTA 4: SIG AMBIENTAL / MAPA GEOESPACIAL
+                     ========================================================================== -->
+                <div id="view-ubicaciones" class="view-section" style="padding-bottom: 0;">
+                    <div class="welcome-section" style="margin-bottom: 12px;">
+                        <div class="welcome-text">
+                            <h1>Sistema de Información Geográfica (SIG Ambiental)</h1>
+                            <p>Geolocalización de solicitudes vecinales, cuadrillas, Ecoparque 'Yachay Mayu' y puntos limpios en Carmen de la Legua Reynoso.</p>
+                        </div>
+                        <div class="welcome-actions" style="gap: 8px; display: flex; align-items: center;">
+                            <button class="btn btn-secondary" id="btn-toolbar-clear-route" style="display:none; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 8px;" onclick="window.limpiarRutaActiva()" title="Limpiar la ruta actualmente trazada">
+                                <i class="fa-solid fa-route"></i> Limpiar Ruta
+                            </button>
+                            <button class="btn btn-primary" id="btn-toggle-capture-mode" title="Fijar Coordenadas">
+                                <i class="fa-solid fa-crosshairs"></i> Fijar Coordenadas
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Filtros y Búsqueda Geoespacial del Mapa -->
+                    <div class="map-filter-toolbar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:var(--card-bg); padding:10px 16px; border-radius:12px; border:1px solid var(--border-color); margin-bottom:12px;">
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <div style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--text-secondary);">
+                                <i class="fa-solid fa-layer-group" style="color:var(--green-bright);"></i> Capas & Filtros:
+                            </div>
+                            <select id="map-filter-subgerencia" class="action-select" style="padding:6px 10px; font-size:12px; font-weight:600;">
+                                <option value="TODAS">Todas las Subgerencias</option>
+                                <option value="LIMPIEZA">Limpieza y Residuos</option>
+                                <option value="AREAS_VERDES">Áreas Verdes y Ornato</option>
+                                <option value="GESTION_AMBIENTAL">Gestión y Fiscalización</option>
+                            </select>
+                            <select id="map-filter-estado" class="action-select" style="padding:6px 10px; font-size:12px; font-weight:600;">
+                                <option value="TODOS">Todos los Estados</option>
+                                <option value="Pendiente">🚨 Solo Pendientes</option>
+                                <option value="En Proceso">🚚 En Proceso</option>
+                                <option value="Completado">✅ Resueltos</option>
+                            </select>
+                            <select id="map-filter-sector" class="action-select" style="padding:6px 10px; font-size:12px; font-weight:600;">
+                                <option value="TODOS">Todos los Sectores</option>
+                                <option value="sector-1">Sector 1 (Faucett)</option>
+                                <option value="sector-2">Sector 2 (Morales Duárez)</option>
+                                <option value="sector-3">Sector 3 (Villa Sr. Milagros)</option>
+                            </select>
+                        </div>
+
+                        <!-- Buscador directo en el Mapa y Contadores -->
+                        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                            <div style="position:relative; min-width:220px;">
+                                <i class="fa-solid fa-search" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:11px;"></i>
+                                <input type="text" id="map-search-input" placeholder="Buscar ticket, calle o vecino..." style="width:100%; padding:6px 10px 6px 30px; font-size:12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-main); color:var(--text-primary);">
+                            </div>
+
+                            <div class="map-stats-pill" style="display:flex; gap:8px; align-items:center; background:rgba(6,78,59,0.3); border:1px solid rgba(52,211,153,0.3); padding:4px 12px; border-radius:20px; font-size:11.5px; font-weight:700;">
+                                <span style="color:var(--text-primary);"><i class="fa-solid fa-map-pin" style="color:#4ade80;"></i> <span id="stats-map-total">0</span></span>
+                                <span style="color:#f87171;">• <span id="stats-map-pendientes">0</span> Pend</span>
+                                <span style="color:#fbbf24;">• <span id="stats-map-proceso">0</span> Proc</span>
+                                <span style="color:#34d399;">• <span id="stats-map-resueltos">0</span> Res</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="map-container-wrapper">
+                        <!-- Panel Flotante HUD de Ruta Trazada en el Mapa -->
+                        <div id="map-route-panel" class="map-route-panel" style="display:none;">
+                            <div class="route-panel-header">
+                                <div class="route-panel-title">
+                                    <i class="fa-solid fa-route" style="color:var(--green-bright, #4ade80);"></i>
+                                    <span>Ruta Trazada en Mapa</span>
+                                </div>
+                                <button id="btn-close-route-panel" class="btn-icon-close" title="Cerrar y Limpiar Ruta" onclick="window.limpiarRutaActiva()">&times;</button>
+                            </div>
+                            <div class="route-panel-body">
+                                <div class="route-step-row">
+                                    <i class="fa-solid fa-circle-dot" style="color:#10b981; font-size:12px; margin-top:2px;"></i>
+                                    <div style="flex:1;">
+                                        <small style="color:var(--text-muted); font-size:9.5px; font-weight:700; display:block; letter-spacing:0.5px;">ORIGEN</small>
+                                        <span id="route-panel-origin" style="font-size:11.5px; font-weight:700; color:var(--text-primary); display:block; line-height:1.2;">Sede de Limpieza Pública</span>
+                                    </div>
+                                </div>
+                                <div class="route-step-connector"></div>
+                                <div class="route-step-row">
+                                    <i class="fa-solid fa-location-dot" style="color:#ef4444; font-size:12px; margin-top:2px;"></i>
+                                    <div style="flex:1;">
+                                        <small style="color:var(--text-muted); font-size:9.5px; font-weight:700; display:block; letter-spacing:0.5px;">DESTINO</small>
+                                        <span id="route-panel-dest" style="font-size:11.5px; font-weight:700; color:var(--text-primary); display:block; line-height:1.2;">-</span>
+                                    </div>
+                                </div>
+                                <div class="route-panel-metrics">
+                                    <div class="route-metric-badge" title="Distancia de recorrido">
+                                        <i class="fa-solid fa-road"></i>
+                                        <span id="route-panel-distance">--</span>
+                                    </div>
+                                    <div class="route-metric-badge" title="Tiempo estimado en cuadrilla / vehículo">
+                                        <i class="fa-solid fa-stopwatch"></i>
+                                        <span id="route-panel-duration">--</span>
+                                    </div>
+                                </div>
+                                <div class="route-panel-actions">
+                                    <button id="btn-route-toggle-origin" class="btn-compact-action" style="flex:1; width:auto; padding:5px 8px; font-size:11px; display:inline-flex; align-items:center; justify-content:center; gap:5px; border-radius:6px; background:rgba(255,255,255,0.08); color:var(--text-primary); border:1px solid var(--border-color); cursor:pointer;" onclick="window.alternarOrigenRuta()" title="Alternar entre Base Operativa y GPS del dispositivo">
+                                        <i class="fa-solid fa-location-crosshairs" style="color:var(--green-bright);"></i> <span id="btn-route-origin-text">Usar mi GPS</span>
+                                    </button>
+                                    <button class="btn-compact-action" style="width:auto; padding:5px 10px; font-size:11px; display:inline-flex; align-items:center; justify-content:center; gap:4px; border-radius:6px; background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.3); cursor:pointer;" onclick="window.limpiarRutaActiva()" title="Limpiar ruta del mapa">
+                                        <i class="fa-solid fa-trash-can"></i> Limpiar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pill de Coordenadas GPS en Vivo -->
+                        <div id="coords-live-pill" class="coords-live-pill">
+                            <i class="fa-solid fa-crosshairs"></i> <span id="coords-live-text">Lat: -12.04180 | Lng: -77.08580</span>
+                        </div>
+
+                        <!-- Widget Compacto de Coordenadas Capturadas para Copiar (Inicia Oculto) -->
+                        <div id="coords-sidebar-drawer" class="coords-compact-drawer">
+                            <div class="coords-drawer-header">
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <i class="fa-solid fa-list-ol" style="color: var(--green-bright); font-size:12px;"></i>
+                                    <span style="font-weight:800; font-size:11.5px; color:var(--text-primary);">Coordenadas</span>
+                                    <span id="coords-total-badge" class="badge-compact">0</span>
+                                </div>
+                                <button id="btn-close-coords-drawer" class="btn-icon-close" title="Ocultar">&times;</button>
+                            </div>
+
+                            <!-- Lista Pequeña y Compacta de Coordenadas -->
+                            <div id="coords-items-list" class="coords-items-compact-list">
+                                <div class="coords-empty-compact">
+                                    <span>Haz clic en el mapa para marcar puntos.</span>
+                                </div>
+                            </div>
+
+                            <!-- Barra de Acciones: Botones Chicos con Iconos (Copiar, Retroceder, Limpiar) -->
+                            <div class="coords-drawer-footer">
+                                <button class="btn-compact-action copy-all" id="btn-copy-all-coords" title="Copiar todas las coordenadas">
+                                    <i class="fa-solid fa-copy"></i>
+                                </button>
+                                <button class="btn-compact-action undo-point" id="btn-undo-coord-point" title="Retroceder / Deshacer último punto">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                                <button class="btn-compact-action clear-all" id="btn-clear-all-coords" title="Borrar todo">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="mapa-solicitudes" style="height: 100%; width: 100%; z-index: 1;"></div>
+                    </div>
+                </div>
+
+                <!-- ==========================================================================
+                     VISTA 5: CATÁLOGO DE PROGRAMAS Y SERVICIOS AMBIENTALES
+                     ========================================================================== -->
+                <div id="view-programas" class="view-section">
+                    <div class="welcome-section">
+                        <div class="welcome-text">
+                            <h1>Programas y Servicios a la Comunidad</h1>
+                            <p>Iniciativas sostenibles, educación ambiental, valorización y servicios municipales de la Gerencia de Desarrollo Ambiental.</p>
+                        </div>
+                    </div>
+
+                    <!-- Filtro de Programas Comunitarios -->
+                    <div class="module-filter-bar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:var(--card-bg); padding:10px 16px; border-radius:12px; border:1px solid var(--border-color); margin-bottom:18px;">
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="sub-pill active filter-program-btn" data-category="TODOS">Todos (6)</button>
+                            <button class="sub-pill filter-program-btn" data-category="EDUCACION">Educación Ambiental</button>
+                            <button class="sub-pill filter-program-btn" data-category="RECICLAJE">Reciclaje & Segregación</button>
+                            <button class="sub-pill filter-program-btn" data-category="AREAS_VERDES">Áreas Verdes & Ornato</button>
+                            <button class="sub-pill filter-program-btn" data-category="FISCALIZACION">Fiscalización & Vigilancia</button>
+                        </div>
+                        <div style="position:relative; min-width:240px;">
+                            <i class="fa-solid fa-search" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:11px;"></i>
+                            <input type="text" id="search-programas-input" placeholder="Filtrar programa o iniciativa..." style="width:100%; padding:6px 10px 6px 30px; font-size:12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-main); color:var(--text-primary);">
+                        </div>
+                    </div>
+
+                    <div class="programs-grid" id="grid-programas-comunitarios">
+                        <!-- Programa 1: Ecoparque Yachay Mayu -->
+                        <div class="program-card" data-category="EDUCACION">
+                            <div class="program-icon-badge"><i class="fa-solid fa-leaf"></i></div>
+                            <h3>Ecoparque 'Yachay Mayu'</h3>
+                            <p>Centro demostrativo de educación ambiental, biohuerto municipal, módulos de hidroponía y planta de valorización de residuos orgánicos.</p>
+                            <ul class="program-features">
+                                <li><i class="fa-solid fa-check"></i> Visitas guiadas para colegios y juntas vecinales</li>
+                                <li><i class="fa-solid fa-check"></i> Talleres de compostaje casero y agricultura urbana</li>
+                                <li><i class="fa-solid fa-check"></i> Producción de abono orgánico de alta calidad</li>
+                            </ul>
+                        </div>
+
+                        <!-- Programa 2: Recicla MCLR -->
+                        <div class="program-card" data-category="RECICLAJE">
+                            <div class="program-icon-badge" style="background: rgba(132, 204, 22, 0.18); color: var(--green-lime);"><i class="fa-solid fa-recycle"></i></div>
+                            <h3>Programa 'Recicla MCLR'</h3>
+                            <p>Segregación en la fuente con recolección diferenciada casa por casa e incentivos para vecinos empadronados.</p>
+                            <ul class="program-features">
+                                <li><i class="fa-solid fa-check"></i> Recolección de botellas PET, papel, cartón y latas</li>
+                                <li><i class="fa-solid fa-check"></i> Formalización de asociaciones de recicladores</li>
+                                <li><i class="fa-solid fa-check"></i> Puntos Limpios en plazas y parques principales</li>
+                            </ul>
+                        </div>
+
+                        <!-- Programa 3: Vivero Municipal & Compost -->
+                        <div class="program-card" data-category="AREAS_VERDES">
+                            <div class="program-icon-badge" style="background: rgba(13, 148, 136, 0.18); color: var(--green-teal);"><i class="fa-solid fa-seedling"></i></div>
+                            <h3>Vivero Municipal y Venta de Compost</h3>
+                            <p>Producción y distribución de plantas ornamentales, especies nativas y abono orgánico para vecinos e instituciones.</p>
+                            <ul class="program-features">
+                                <li><i class="fa-solid fa-check"></i> Venta de compost a precio social municipal</li>
+                                <li><i class="fa-solid fa-check"></i> Adquisición de plantas de interior y jardín</li>
+                                <li><i class="fa-solid fa-check"></i> Asesoría técnica en cuidado de áreas verdes</li>
+                            </ul>
+                        </div>
+
+                        <!-- Programa 4: Techo Limpio -->
+                        <div class="program-card" data-category="RECICLAJE">
+                            <div class="program-icon-badge" style="background: rgba(56, 189, 248, 0.18); color: var(--accent-blue);"><i class="fa-solid fa-truck-ramp-box"></i></div>
+                            <h3>Campaña 'Techo Limpio y Cero Trastos'</h3>
+                            <p>Jornadas masivas de erradicación de objetos inservibles, maderas viejas y desmonte acumulado en azoteas para prevenir riesgos sanitarios.</p>
+                            <ul class="program-features">
+                                <li><i class="fa-solid fa-check"></i> Recojo programado por sectores distritales</li>
+                                <li><i class="fa-solid fa-check"></i> Desinfección y desratización complementaria</li>
+                                <li><i class="fa-solid fa-check"></i> Prevención de colapsos estructurales en viviendas</li>
+                            </ul>
+                        </div>
+
+                        <!-- Programa 5: Poda y Arborización -->
+                        <div class="program-card" data-category="AREAS_VERDES">
+                            <div class="program-icon-badge" style="background: rgba(16, 185, 129, 0.18); color: var(--green-emerald);"><i class="fa-solid fa-tree"></i></div>
+                            <h3>Plan de Arborización y Poda Técnica</h3>
+                            <p>Mantenimiento integral del arbolado urbano para seguridad peatonal, despeje de cableado aéreo y aumento del índice de áreas verdes.</p>
+                            <ul class="program-features">
+                                <li><i class="fa-solid fa-check"></i> Evaluación fitosanitaria de árboles antiguos</li>
+                                <li><i class="fa-solid fa-check"></i> Siembra de especies de bajo consumo hídrico</li>
+                                <li><i class="fa-solid fa-check"></i> Poda de formación y despeje de luminarias</li>
+                            </ul>
+                        </div>
+
+                        <!-- Programa 6: Fiscalización y Vigilancia Ambiental -->
+                        <div class="program-card" data-category="FISCALIZACION">
+                            <div class="program-icon-badge" style="background: rgba(245, 158, 11, 0.18); color: var(--accent-orange);"><i class="fa-solid fa-shield-halved"></i></div>
+                            <h3>Fiscalización y Vigilancia Ecológica</h3>
+                            <p>Control de puntos críticos de arrojo clandestino de basura, sanciones por desmonte en vía pública y medición de ruidos molestos.</p>
+                            <ul class="program-features">
+                                <li><i class="fa-solid fa-check"></i> Monitoreo diurno y nocturno con serenazgo</li>
+                                <li><i class="fa-solid fa-check"></i> Sanciones conforme a la ordenanza ambiental distrital</li>
+                                <li><i class="fa-solid fa-check"></i> Atención inmediata de denuncias vecinales</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==========================================================================
+                     VISTA 6: TELEMETRÍA DEL CHATBOT Y ENCUESTAS DE SATISFACCIÓN (CSAT)
+                     ========================================================================== -->
+                <div id="view-telemetria" class="view-section">
+                    <div class="welcome-section">
+                        <div class="welcome-text">
+                            <h1>Telemetría en Vivo y Satisfacción Ciudadana (CSAT)</h1>
+                            <p>Monitoreo al segundo de clics de apertura, consultas de vecinos, distribución de estrellas y áreas más frecuentadas.</p>
+                        </div>
+                        <div class="welcome-actions">
+                            <button class="btn-primary" id="btn-recargar-telemetria">
+                                <i class="fa-solid fa-rotate"></i> Actualizar Telemetría
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filtro de Telemetría y Satisfacción -->
+                    <div class="module-filter-bar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:var(--card-bg); padding:10px 16px; border-radius:12px; border:1px solid var(--border-color); margin-bottom:18px;">
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <div style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--text-secondary);">
+                                <i class="fa-solid fa-filter" style="color:var(--green-bright);"></i> Filtro:
+                            </div>
+                            <select id="filter-telemetria-area" class="action-select" style="padding:6px 10px; font-size:12px; font-weight:600;">
+                                <option value="TODAS">Todas las Áreas Municipales</option>
+                                <option value="Rentas Municipales">💰 Rentas Municipales</option>
+                                <option value="Limpieza Pública">🧹 Limpieza Pública</option>
+                                <option value="Registro Civil">📜 Registro Civil</option>
+                                <option value="Fiscalización y Multas">⚖️ Fiscalización y Multas</option>
+                                <option value="Transporte">🚍 Transporte</option>
+                                <option value="Otros Servicios">🛠️ Otros Servicios</option>
+                            </select>
+                            <select id="filter-telemetria-fecha" class="action-select" style="padding:6px 10px; font-size:12px; font-weight:600;">
+                                <option value="TODOS">📅 Todo el Histórico</option>
+                                <option value="HOY">📅 Hoy</option>
+                                <option value="AYER">📅 Ayer</option>
+                                <option value="7DIAS">📅 Últimos 7 Días</option>
+                                <option value="30DIAS">📅 Últimos 30 Días</option>
+                                <option value="CALENDARIO">🗓️ Fecha de Calendario</option>
+                            </select>
+                            <div id="container-calendario-telemetria" style="display:inline-flex; align-items:center; gap:6px; background:var(--bg-main); border:1px solid var(--border-color); border-radius:8px; padding:3px 9px;">
+                                <i class="fa-regular fa-calendar-days" style="color:var(--green-bright); font-size:12px;"></i>
+                                <input type="date" id="filter-telemetria-calendario" style="background:transparent; border:none; color:var(--text-primary); font-size:12px; font-weight:600; outline:none; cursor:pointer;" title="Filtrar por fecha específica en el calendario">
+                            </div>
+                            <select id="filter-telemetria-stars" class="action-select" style="padding:6px 10px; font-size:12px; font-weight:600;">
+                                <option value="TODAS">Todas las Calificaciones</option>
+                                <option value="5">⭐⭐⭐⭐⭐ 5 Estrellas</option>
+                                <option value="4">⭐⭐⭐⭐ 4 Estrellas</option>
+                                <option value="3">⭐⭐⭐ 3 Estrellas</option>
+                                <option value="MENOR">⭐ 1 a 2 Estrellas</option>
+                            </select>
+                            <button id="btn-limpiar-filtros-telemetria" class="btn-compact-action" style="padding:6px 10px; font-size:11.5px; display:inline-flex; align-items:center; gap:5px; border-radius:8px; background:rgba(255,255,255,0.06); color:var(--text-secondary); border:1px solid var(--border-color); cursor:pointer;" title="Restablecer todos los filtros">
+                                <i class="fa-solid fa-rotate-left"></i> Limpiar
+                            </button>
+                        </div>
+                        <div style="position:relative; min-width:240px;">
+                            <i class="fa-solid fa-search" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:11px;"></i>
+                            <input type="text" id="search-telemetria-input" placeholder="Buscar consulta o trámite..." style="width:100%; padding:6px 10px 6px 30px; font-size:12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-main); color:var(--text-primary);">
+                        </div>
+                    </div>
+
+                    <!-- Métricas KPI de Telemetría (Claras y Separadas) -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card" style="border-left: 4px solid #6366f1;">
+                            <div class="kpi-icon" style="background: rgba(99, 102, 241, 0.15); color: #818cf8;"><i class="fa-solid fa-database"></i></div>
+                            <div class="kpi-details">
+                                <h3 style="color:var(--text-secondary); font-size:11.5px;">Total en Hoja Telemetría</h3>
+                                <p class="value" id="kpi-telemetria-total" style="color:#818cf8;">0</p>
+                                <span class="trend neutral" id="trend-total-eventos" style="font-size:10.5px;"><i class="fa-solid fa-list-check"></i> Total registros en Sheets</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card kpi-mint" style="border-left: 4px solid #10b981;">
+                            <div class="kpi-icon mint"><i class="fa-solid fa-arrow-pointer"></i></div>
+                            <div class="kpi-details">
+                                <h3 style="font-size:11.5px;">Clics de Apertura</h3>
+                                <p class="value" id="kpi-telemetria-aperturas">0</p>
+                                <span class="trend neutral" id="trend-aperturas-hoy" style="font-size:10.5px;"><i class="fa-solid fa-clock"></i> 0 aperturas del bot</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card kpi-orange" style="border-left: 4px solid #f97316;">
+                            <div class="kpi-icon orange"><i class="fa-solid fa-comments"></i></div>
+                            <div class="kpi-details">
+                                <h3 style="font-size:11.5px;">Preguntas y Trámites</h3>
+                                <p class="value" id="kpi-telemetria-consultas">0</p>
+                                <span class="trend warning" id="trend-consultas-hoy" style="font-size:10.5px;"><i class="fa-solid fa-comment-dots"></i> 0 consultas vecinales</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card kpi-jade" style="border-left: 4px solid #f59e0b;">
+                            <div class="kpi-icon jade"><i class="fa-solid fa-star"></i></div>
+                            <div class="kpi-details">
+                                <h3 style="font-size:11.5px;">Satisfacción Ciudadana</h3>
+                                <p class="value" id="kpi-telemetria-csat">5.0 ⭐</p>
+                                <span class="trend positive" id="trend-csat-positivo" style="font-weight:700; font-size:10.5px;"><i class="fa-solid fa-thumbs-up"></i> 100% CSAT Positivo</span>
+                                <span class="trend neutral" id="trend-total-encuestas" style="font-size:10px; margin-top:2px;"><i class="fa-solid fa-award"></i> 0 encuestas evaluadas</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card kpi-red" style="border-left: 4px solid #ef4444;">
+                            <div class="kpi-icon red"><i class="fa-solid fa-fire"></i></div>
+                            <div class="kpi-details">
+                                <h3 style="font-size:11.5px;">Hora Punta / Mayor Flujo</h3>
+                                <p class="value" id="kpi-telemetria-horapico" style="font-size:22px;">--:--</p>
+                                <span class="trend danger" style="font-size:10.5px;"><i class="fa-solid fa-chart-simple"></i> Mayor interacción vecinal</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ranking de Mayor Demanda Ciudadana (Top Evento, Área, Trámite y Detalle) -->
+                    <div class="chart-container" style="margin-top: 12px; padding: 13px 15px; background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border-color);">
+                        <div class="chart-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                            <div>
+                                <h2><i class="fa-solid fa-ranking-star" style="color: #f59e0b;"></i> Lo que Más Entran los Vecinos (Mayor Demanda)</h2>
+                                <span class="subtitle">Ranking de preferencia ciudadana por Evento, Área, Trámite y Detalle de consulta</span>
+                            </div>
+                            <span class="badge-gps-table" style="background:rgba(245,158,11,0.12); color:#f59e0b; font-size:11.5px; padding:3px 10px; border-radius:12px; border:1px solid rgba(245,158,11,0.3); font-weight:700;">
+                                <i class="fa-solid fa-chart-pie"></i> Demanda Ciudadana en Vivo
+                            </span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;">
+                            <!-- Top Evento -->
+                            <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between;">
+                                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px;">
+                                        <i class="fa-solid fa-bolt" style="color: #38bdf8; margin-right: 4px;"></i> Top Evento
+                                    </span>
+                                    <span id="badge-top-evento-count" style="font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(56,189,248,0.15); color: #38bdf8; font-weight: 700;">-</span>
+                                </div>
+                                <div id="top-evento-nombre" style="font-size: 14px; font-weight: 800; color: var(--text-primary); word-break: break-word;">Analizando...</div>
+                                <div id="top-evento-sub" style="font-size: 11px; color: var(--text-secondary);">Acción más realizada</div>
+                            </div>
+                            <!-- Top Área -->
+                            <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between;">
+                                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px;">
+                                        <i class="fa-solid fa-building-columns" style="color: #10b981; margin-right: 4px;"></i> Top Área
+                                    </span>
+                                    <span id="badge-top-area-count" style="font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(16,185,129,0.15); color: #10b981; font-weight: 700;">-</span>
+                                </div>
+                                <div id="top-area-nombre" style="font-size: 14px; font-weight: 800; color: var(--text-primary); word-break: break-word;">Analizando...</div>
+                                <div id="top-area-sub" style="font-size: 11px; color: var(--text-secondary);">Dependencia con más flujo</div>
+                            </div>
+                            <!-- Top Trámite -->
+                            <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between;">
+                                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px;">
+                                        <i class="fa-solid fa-list-check" style="color: #f59e0b; margin-right: 4px;"></i> Top Trámite
+                                    </span>
+                                    <span id="badge-top-tramite-count" style="font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(245,158,11,0.15); color: #f59e0b; font-weight: 700;">-</span>
+                                </div>
+                                <div id="top-tramite-nombre" style="font-size: 14px; font-weight: 800; color: var(--text-primary); word-break: break-word;">Analizando...</div>
+                                <div id="top-tramite-sub" style="font-size: 11px; color: var(--text-secondary);">Servicio municipal líder</div>
+                            </div>
+                            <!-- Top Detalle -->
+                            <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between;">
+                                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px;">
+                                        <i class="fa-solid fa-comments" style="color: #ec4899; margin-right: 4px;"></i> Top Detalle
+                                    </span>
+                                    <span id="badge-top-detalle-count" style="font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(236,72,153,0.15); color: #ec4899; font-weight: 700;">-</span>
+                                </div>
+                                <div id="top-detalle-nombre" style="font-size: 14px; font-weight: 800; color: var(--text-primary); word-break: break-word;">Analizando...</div>
+                                <div id="top-detalle-sub" style="font-size: 11px; color: var(--text-secondary);">Consulta vecinal más repetida</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gráficos de Telemetría y Encuestas -->
+                    <div class="charts-grid" style="margin-top: 12px;">
+                        <!-- Gráfico 1: Actividad por Hora (Clics vs Consultas) -->
+                        <div class="chart-container" id="container-telemetria-horas" style="grid-column: span 8;">
+                            <div class="chart-header">
+                                <h2><i class="fa-solid fa-chart-area"></i> Frecuencia por Hora del Día (00:00 - 23:00)</h2>
+                                <span class="subtitle">Clics de apertura vs Mensajes enviados</span>
+                            </div>
+                            <div data-chart-body style="position: relative; height: 250px; width: 100%;">
+                                <canvas id="chart-telemetria-horas"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Gráfico 2: Calificación de Estrellas CSAT (Doughnut) -->
+                        <div class="chart-container" id="container-telemetria-csat" style="grid-column: span 4;">
+                            <div class="chart-header">
+                                <h2><i class="fa-solid fa-star-half-stroke"></i> Calificaciones CSAT</h2>
+                                <span class="subtitle">Distribución de 1 a 5 estrellas</span>
+                            </div>
+                            <div data-chart-body style="position: relative; height: 250px; width: 100%;">
+                                <canvas id="chart-telemetria-csat"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Gráfico 3: Áreas Municipales Más Consultadas -->
+                        <div class="chart-container" id="container-telemetria-areas" style="grid-column: span 6;">
+                            <div class="chart-header">
+                                <h2><i class="fa-solid fa-building-columns"></i> Áreas Municipales Más Consultadas</h2>
+                                <span class="subtitle">A qué dependencias recurren más los vecinos</span>
+                            </div>
+                            <div data-chart-body style="position: relative; height: 240px; width: 100%;">
+                                <canvas id="chart-telemetria-areas"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Gráfico 4: Trámites Top con Mayor Demanda -->
+                        <div class="chart-container" id="container-telemetria-tramites" style="grid-column: span 6;">
+                            <div class="chart-header">
+                                <h2><i class="fa-solid fa-list-check"></i> Trámites con Mayor Interés Ciudadano</h2>
+                                <span class="subtitle">Ranking de servicios solicitados</span>
+                            </div>
+                            <div data-chart-body style="position: relative; height: 240px; width: 100%;">
+                                <canvas id="chart-telemetria-tramites"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fila Adicional: Ranking de Consultas Duplicadas / Frecuentes y Top Subáreas -->
+                    <div class="charts-grid" style="margin-top: 12px;">
+                        <div class="chart-container" style="grid-column: span 7; padding: 13px 15px;">
+                            <div class="chart-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 10px;">
+                                <h2><i class="fa-solid fa-clone"></i> Consultas Más Repetidas / Duplicadas</h2>
+                                <span class="subtitle">Preguntas y términos que más veces escriben o seleccionan los vecinos</span>
+                            </div>
+                            <div class="data-table-wrapper" style="max-height: 240px; overflow-y: auto;">
+                                <table class="data-table" id="tabla-duplicados">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Consulta / Detalle Frecuente</th>
+                                            <th style="text-align: center;">Veces Repetida</th>
+                                            <th style="text-align: right;">Frecuencia</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabla-duplicados-body">
+                                        <tr><td colspan="4" style="text-align: center; padding: 15px; color: var(--text-muted);">Analizando repeticiones...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="chart-container" style="grid-column: span 5; padding: 13px 15px;">
+                            <div class="chart-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 10px;">
+                                <h2><i class="fa-solid fa-sitemap"></i> Tráfico por Subárea Municipal</h2>
+                                <span class="subtitle">Flujo ciudadano desglosado por unidades operativas</span>
+                            </div>
+                            <div class="data-table-wrapper" style="max-height: 240px; overflow-y: auto;">
+                                <table class="data-table" id="tabla-subareas">
+                                    <thead>
+                                        <tr>
+                                            <th>Subárea Municipal</th>
+                                            <th style="text-align: right;">Total Consultas</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabla-subareas-body">
+                                        <tr><td colspan="2" style="text-align: center; padding: 15px; color: var(--text-muted);">Cargando subáreas...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==========================================================================
+                         NUBE DE TEMAS MÁS DEMANDADOS (ANÁLISIS SEMÁNTICO DE TELEMETRÍA)
+                         ========================================================================== -->
+                    <div class="chart-container" style="margin-top: 12px; padding: 13px 15px;">
+                        <div class="chart-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                            <div>
+                                <h2><i class="fa-solid fa-cloud-bolt" style="color: var(--green-bright);"></i> Nube de Temas y Consultas Más Demandadas</h2>
+                                <span class="subtitle">Análisis semántico y frecuencia de palabras clave de vecinos (Clic en un tema para filtrar al instante)</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span class="badge-gps-table" style="background:rgba(16,185,129,0.12); color:#10b981; font-size:11.5px; padding:3px 10px; border-radius:12px; border:1px solid rgba(16,185,129,0.3);">
+                                    <i class="fa-solid fa-brain"></i> Telemetría Semántica Activa
+                                </span>
+                            </div>
+                        </div>
+                        <div id="wordcloud-container" class="wordcloud-wrapper" style="min-height: 90px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 10px; background: rgba(0,0,0,0.18); border-radius: 10px; border: 1px dashed var(--border-color);">
+                            <span style="color: var(--text-muted); font-size: 12.5px;"><i class="fa-solid fa-spinner fa-spin"></i> Generando nube de temas a partir de interacciones y encuestas...</span>
+                        </div>
+                    </div>
+
+                    <!-- Tabla de Telemetría en Vivo al Segundo -->
+                    <div class="chart-container" style="margin-top: 12px; padding: 13px 15px; overflow: hidden;">
+                        <div class="chart-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 10px;">
+                            <h2><i class="fa-solid fa-stopwatch"></i> Registro de Interacciones en Tiempo Real (Al Segundo)</h2>
+                            <span class="subtitle">Auditoría con ID correlativo, fecha, hora, área, subárea y detalle</span>
+                        </div>
+                        <div class="data-table-wrapper" style="max-height: 350px; overflow-y: auto;">
+                            <table class="data-table" id="tabla-telemetria">
+                                <thead>
+                                    <tr>
+                                        <th style="min-width: 90px;">ID</th>
+                                        <th style="min-width: 140px;">Fecha y Hora Exacta</th>
+                                        <th>Tipo de Evento</th>
+                                        <th>Área</th>
+                                        <th>Subárea</th>
+                                        <th>Trámite</th>
+                                        <th>Detalle / Mensaje</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-telemetria-body">
+                                    <tr><td colspan="7" style="text-align: center; padding: 25px;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando telemetría en vivo...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tabla de Encuestas de Satisfacción Recibidas -->
+                    <div class="chart-container" style="margin-top: 12px; padding: 13px 15px; overflow: hidden;">
+                        <div class="chart-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 10px;">
+                            <h2><i class="fa-solid fa-award"></i> Registro Detallado de Encuestas de Satisfacción</h2>
+                            <span class="subtitle">Calificaciones por ID, trámite, área, subárea y ticket</span>
+                        </div>
+
+                        <!-- Banner de Alerta Crítica en Tiempo Real (1 y 2 Estrellas) -->
+                        <div id="alerta-csat-criticas" style="display:none; margin-bottom:14px; padding:12px 16px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); border-radius:10px; color:#ef4444; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <i class="fa-solid fa-triangle-exclamation" style="font-size:20px;"></i>
+                                <div>
+                                    <strong id="alerta-csat-criticas-titulo">Reclamos Críticos Detectados</strong>
+                                    <p id="alerta-csat-criticas-sub" style="font-size:12px; margin:0; color:var(--text-secondary);">Hay calificaciones de 1 y 2 estrellas con sugerencias ciudadanas.</p>
+                                </div>
+                            </div>
+                            <button type="button" id="btn-filtrar-reclamos-criticos" class="btn-secondary" style="padding:6px 12px; font-size:12px; border-color:rgba(239,68,68,0.4); color:#ef4444; background:rgba(239,68,68,0.1); cursor:pointer; font-weight:700;">
+                                <i class="fa-solid fa-filter"></i> Ver Reclamos (1-2⭐)
+                            </button>
+                        </div>
+
+                        <div class="data-table-wrapper" style="max-height: 380px; overflow-y: auto;">
+                            <table class="data-table" id="tabla-encuestas">
+                                <thead>
+                                    <tr>
+                                        <th style="min-width: 90px;">ID</th>
+                                        <th>Fecha / Hora</th>
+                                        <th>Calificación</th>
+                                        <th>Área</th>
+                                        <th>Subárea</th>
+                                        <th>Trámite</th>
+                                        <th>N° Ticket</th>
+                                        <th>Comentarios</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-encuestas-body">
+                                    <tr><td colspan="8" style="text-align: center; padding: 25px;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando encuestas ciudadanas...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL: REGISTRO DE NUEVA SOLICITUD MANUAL
+         ========================================================================== -->
+    <div class="modal-overlay" id="modal-nueva-solicitud">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-clipboard-plus"></i> Registrar Solicitud Ciudadana</h3>
+                <button class="btn-close-modal" id="btn-close-modal-nueva">&times;</button>
+            </div>
+            <form id="form-nueva-solicitud">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modal-subgerencia">Subgerencia Responsable *</label>
+                            <select id="modal-subgerencia" class="form-select" required>
+                                <option value="LIMPIEZA">Limpieza Pública y Residuos</option>
+                                <option value="AREAS_VERDES">Áreas Verdes y Ornato</option>
+                                <option value="GESTION_AMBIENTAL">Gestión y Fiscalización Ambiental</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="modal-servicio">Servicio Específico *</label>
+                            <select id="modal-servicio" class="form-select" required>
+                                <!-- Opciones dinámicas según la subgerencia -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modal-vecino">Nombre del Vecino / Solicitante *</label>
+                            <input type="text" id="modal-vecino" class="form-input" placeholder="Ej. Juan Pérez" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="modal-contacto">Teléfono / WhatsApp *</label>
+                            <input type="tel" id="modal-contacto" class="form-input" placeholder="Ej. 987654321" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal-direccion">Dirección Exacta en Carmen de la Legua *</label>
+                        <input type="text" id="modal-direccion" class="form-input" placeholder="Ej. Jr. Independencia 450, Carmen de la Legua" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal-foto-file"><i class="fa-solid fa-camera text-green"></i> Foto / Evidencia (Opcional)</label>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <input type="file" id="modal-foto-file" accept="image/*" class="form-input" style="padding: 6px;">
+                            <input type="hidden" id="modal-foto-base64" value="">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal-detalle">Detalle o Descripción de la Solicitud</label>
+                        <textarea id="modal-detalle" class="form-textarea" placeholder="Describa el requerimiento, cantidad de desmonte, árbol a podar o punto de acumulación..."></textarea>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 4px;">
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; color: var(--text-secondary);">
+                            <input type="checkbox" id="modal-consentimiento" required checked style="accent-color: var(--green-emerald); width: 16px; height: 16px;">
+                            <span>Autorizo el tratamiento de mis datos personales para la atención del servicio conforme a la Ley N° 29733.</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="btn-cancel-modal-nueva">Cancelar</button>
+                    <button type="submit" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> Guardar y Despachar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL: FICHA TÉCNICA / ORDEN DE TRABAJO
+         ========================================================================== -->
+    <div class="modal-overlay" id="modal-ficha-tecnica">
+        <div class="modal-container" style="max-width: 680px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-invoice"></i> Ficha Técnica de Orden de Trabajo</h3>
+                <button class="btn-close-modal" id="btn-close-modal-ficha">&times;</button>
+            </div>
+            <div class="modal-body" id="ficha-tecnica-body">
+                <!-- Contenido dinámico inyectado por directory.js -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="btn-imprimir-ficha"><i class="fa-solid fa-print"></i> Imprimir Ficha</button>
+                <button type="button" class="btn-primary" id="btn-cerrar-ficha">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL: VISOR DE FOTOS / LIGHTBOX EN ALTA RESOLUCIÓN
+         ========================================================================== -->
+    <div class="modal-overlay" id="modal-visor-foto" style="z-index: 10000;">
+        <div class="modal-container modal-photo-lightbox" style="max-width: 820px; background: rgba(10, 15, 20, 0.96); border: 1px solid rgba(16, 185, 129, 0.3); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);">
+            <div class="modal-header" style="border-bottom-color: rgba(255, 255, 255, 0.1);">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(16, 185, 129, 0.15); display: flex; align-items: center; justify-content: center; color: var(--green-bright);">
+                        <i class="fa-solid fa-camera"></i>
+                    </div>
+                    <div>
+                        <h3 id="visor-foto-titulo" style="margin: 0; font-size: 16px; color: #fff;">Evidencia Fotográfica</h3>
+                        <span id="visor-foto-subtitulo" style="font-size: 12px; color: var(--text-muted);">Registro de atención ciudadana</span>
+                    </div>
+                </div>
+                <button class="btn-close-modal" id="btn-close-modal-visor" style="font-size: 24px; color: #fff;">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 16px; text-align: center;">
+                <div class="visor-image-wrapper" style="position: relative; max-height: 520px; display: flex; align-items: center; justify-content: center; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.08);">
+                    <img id="visor-foto-img" src="" alt="Foto en alta resolución" style="max-width: 100%; max-height: 500px; object-fit: contain; transition: transform 0.3s ease;">
+                    <div id="visor-foto-loading" style="position: absolute; color: var(--green-bright); font-size: 20px; display: none;">
+                        <i class="fa-solid fa-spinner fa-spin"></i> Cargando imagen...
+                    </div>
+                </div>
+                <div id="visor-foto-info-bar" style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--text-secondary); text-align: left;">
+                    <div id="visor-foto-detalles" style="display: flex; gap: 14px; flex-wrap: wrap;">
+                        <span><i class="fa-solid fa-user text-green"></i> <strong id="visor-foto-vecino">Vecino</strong></span>
+                        <span><i class="fa-solid fa-location-dot text-green"></i> <span id="visor-foto-direccion">Dirección</span></span>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <a id="btn-visor-drive" href="#" target="_blank" class="btn-primary" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Ver en Drive
+                        </a>
+                        <button type="button" class="btn-secondary" id="btn-visor-descargar" style="padding: 6px 12px; font-size: 12px;">
+                            <i class="fa-solid fa-download"></i> Descargar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL: INFORME EJECUTIVO EN PDF PARA ALCALDÍA / GERENCIA
+         ========================================================================== -->
+    <div class="modal-overlay" id="modal-informe-ejecutivo" style="z-index: 10001;">
+        <div class="modal-container" style="max-width: 920px; width: 95%; max-height: 90vh; display: flex; flex-direction: column; background: var(--bg-card); border: 1px solid var(--border-color); box-shadow: 0 25px 80px rgba(0, 0, 0, 0.7); border-radius: 16px; overflow: hidden;">
+            <div class="modal-header" style="background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(15,23,42,0.9)); border-bottom: 1px solid var(--border-color); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(239, 68, 68, 0.15); display: flex; align-items: center; justify-content: center; color: #ef4444; font-size: 18px;">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <div>
+                        <h3 style="margin: 0; font-size: 17px; color: #fff; font-weight: 700;">Informe Ejecutivo Oficial para Alcaldía y Gerencia</h3>
+                        <span style="font-size: 12px; color: var(--text-muted);">Consolidado ejecutivo de operaciones, SLA, cuadrillas y satisfacción vecinal</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button type="button" class="btn-primary" id="btn-imprimir-informe" style="padding: 7px 16px; font-size: 12.5px; background: linear-gradient(135deg, #10b981, #059669); border: none; box-shadow: 0 3px 10px rgba(16,185,129,0.3);">
+                        <i class="fa-solid fa-print"></i> Imprimir / Guardar en PDF
+                    </button>
+                    <button class="btn-close-modal" id="btn-cerrar-modal-informe" style="font-size: 26px; color: #fff; background: none; border: none; cursor: pointer;">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" id="informe-ejecutivo-imprimible" style="padding: 24px 30px; overflow-y: auto; color: var(--text-primary);">
+                <!-- Contenido generado dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         BARRA DE NAVEGACIÓN MÓVIL FLOTANTE (SLIDING PILL & SPRING PHYSICS)
+         ========================================================================== -->
+    <nav class="mobile-nav-bar" aria-label="Navegación Móvil Principal">
+        <button type="button" class="mobile-nav-item active" data-target="view-dashboard" aria-label="Centro de Comando">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>Comando</span>
+        </button>
+        <button type="button" class="mobile-nav-item" data-target="view-analiticas" aria-label="Analíticas">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Analítica</span>
+        </button>
+        <button type="button" class="mobile-nav-item" data-target="view-personal" aria-label="Bandeja de Solicitudes">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>Solicitudes</span>
+        </button>
+        <button type="button" class="mobile-nav-item" data-target="view-ubicaciones" aria-label="SIG Geoespacial">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <span>Mapa SIG</span>
+        </button>
+        <button type="button" class="mobile-nav-item" data-target="view-programas" aria-label="Programas y Ecoparque">
+            <i class="fa-solid fa-seedling"></i>
+            <span>Ecoparque</span>
+        </button>
+        <button type="button" class="mobile-nav-item" data-target="view-telemetria" aria-label="Telemetría y CSAT">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Telemetría</span>
+        </button>
+    </nav>
+
+    <!-- SCRIPTS MODULARES, UTILIDADES & MOTION CORE -->
+    <script src="js/vendor/motion.js?v=2.2.0"></script>
+    <script src="js/motion-controller.js?v=2.2.0"></script>
+    <script src="js/utils/featureFlags.js?v=2.2.0"></script>
+    <script src="js/utils/imageCompressor.js?v=2.2.0"></script>
+    <script src="js/hooks/useAutoLogout.js?v=2.2.0"></script>
+    <script src="js/components/CookieBanner.js?v=2.2.0"></script>
+    <script src="js/components/LegalFooter.js?v=2.2.0"></script>
+    <script src="js/globals.js?v=2.2.0"></script>
+    <script src="js/ui.js?v=2.2.0"></script>
+    <script src="js/map.js?v=2.2.0"></script>
+    <script src="js/charts.js?v=2.2.0"></script>
+    <script src="js/directory.js?v=2.2.0"></script>
+    <script src="js/main.js?v=2.2.0"></script>
+    <script src="js/telemetry.js?v=2.2.0"></script>
+
+    <!-- Preloader Dismissal Controller (Blueprint Maestro Sección II.2) -->
+    <script>
+        (function() {
+            function dismissPreloader() {
+                var preloader = document.getElementById('c3-preloader-overlay');
+                if (preloader && !preloader.dataset.dismissed) {
+                    preloader.dataset.dismissed = 'true';
+                    setTimeout(function() {
+                        preloader.style.opacity = '0';
+                        preloader.style.pointerEvents = 'none';
+                        setTimeout(function() {
+                            preloader.style.visibility = 'hidden';
+                            preloader.remove();
+                            window.dispatchEvent(new Event('resize'));
+                        }, 450);
+                    }, 650);
+                }
+            }
+            if (document.readyState === 'complete') {
+                dismissPreloader();
+            } else {
+                window.addEventListener('load', dismissPreloader);
+            }
+            setTimeout(dismissPreloader, 2800);
+        })();
+    </script>
+</body>
+</html>

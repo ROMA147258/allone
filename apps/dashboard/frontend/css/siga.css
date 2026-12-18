@@ -1,0 +1,878 @@
+/**
+ * ==============================================================================
+ * ESTILOS MODULARES PARA MÓDULOS SIGA-MEF
+ * ==============================================================================
+ */
+
+.siga-header-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.siga-filters-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 20px;
+    background: var(--bg-card);
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.siga-input-search {
+    flex: 1;
+    min-width: 240px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.siga-input-search:focus {
+    border-color: var(--accent-blue);
+}
+
+.siga-select {
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 13.5px;
+    outline: none;
+    cursor: pointer;
+}
+
+.siga-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+.siga-kpi-grid.siga-kpi-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.siga-kpi-grid.siga-kpi-single {
+    grid-template-columns: minmax(280px, 420px);
+}
+
+.siga-kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.siga-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-subtle-2);
+}
+
+.siga-kpi-card > div:not(.siga-kpi-icon) {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.siga-kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    background: rgba(59, 130, 246, 0.12);
+    color: var(--accent-blue);
+    flex-shrink: 0;
+}
+
+.siga-kpi-icon.success {
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+}
+
+.siga-kpi-icon.warning {
+    background: rgba(245, 158, 11, 0.12);
+    color: #f59e0b;
+}
+
+.siga-kpi-value {
+    font-family: 'Barlow Condensed', 'Montserrat', var(--font-roobert), sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.siga-kpi-label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: 3px;
+    line-height: 1.25;
+    word-break: break-word;
+}
+
+/* Tabla Estilizada */
+.siga-table-container {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow-x: hidden;
+    width: 100%;
+    box-sizing: border-box;
+    contain: layout style;
+    transform: translateZ(0);
+}
+
+.siga-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: left;
+}
+
+.siga-table tbody tr {
+    contain: paint;
+}
+
+.siga-table th {
+    background: rgba(0, 0, 0, 0.03);
+    padding: 10px 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    white-space: nowrap;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.siga-table th:last-child {
+    border-right: none;
+}
+
+.dark-theme .siga-table th {
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    border-right-color: rgba(255, 255, 255, 0.08);
+}
+
+.siga-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    color: var(--text-primary);
+    vertical-align: middle;
+    word-break: break-word;
+    font-size: 12px;
+}
+
+.siga-table td:last-child {
+    border-right: none;
+}
+
+.dark-theme .siga-table td {
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+    border-right-color: rgba(255, 255, 255, 0.06);
+}
+
+.siga-table tr:hover td {
+    background: rgba(59, 130, 246, 0.04);
+}
+
+/* Badges */
+.siga-table .badge,
+.siga-card .badge,
+.badge-oc,
+.badge-os,
+.badge-neutral {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    transform: none !important;
+    display: inline-flex !important;
+    align-items: center;
+    box-shadow: none !important;
+    max-width: 100%;
+    white-space: nowrap;
+}
+
+.badge-oc {
+    background: rgba(59, 130, 246, 0.15) !important;
+    color: #2563eb !important;
+    padding: 3px 8px !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+    font-size: 11px !important;
+    border: 1px solid rgba(59, 130, 246, 0.25) !important;
+}
+
+.badge-os {
+    background: rgba(139, 92, 246, 0.15) !important;
+    color: #8b5cf6 !important;
+    padding: 3px 8px !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+    font-size: 11px !important;
+    border: 1px solid rgba(139, 92, 246, 0.25) !important;
+}
+
+.badge-neutral {
+    background: rgba(100, 116, 139, 0.12) !important;
+    color: #475569 !important;
+    padding: 3px 8px !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    font-size: 11px !important;
+    border: 1px solid rgba(100, 116, 139, 0.2) !important;
+}
+
+.dark-theme .badge-neutral {
+    color: #94a3b8 !important;
+    background: rgba(148, 163, 184, 0.12) !important;
+    border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+.badge-status {
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.badge-success {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+}
+
+.badge-warning {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+}
+
+/* Month Pills & Variación Estilizada */
+.siga-month-pills-wrap {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
+.siga-month-pill {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    padding: 2.5px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    white-space: nowrap !important;
+    flex-shrink: 0;
+    background: rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.dark-theme .siga-month-pill {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.siga-month-pill strong {
+    color: var(--text-secondary);
+    font-weight: 700;
+}
+
+.siga-month-pill .pill-val {
+    color: var(--accent-blue);
+    font-weight: 700;
+}
+
+.siga-month-pill.extra {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--accent-blue);
+    border-color: rgba(59, 130, 246, 0.3);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 10.5px;
+    transition: all 0.2s;
+}
+
+.siga-month-pill.extra:hover {
+    background: rgba(59, 130, 246, 0.2);
+    transform: translateY(-1px);
+}
+
+.siga-var-badge {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap !important;
+    font-family: var(--font-mono);
+}
+
+.siga-var-badge.var-incremento {
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.siga-var-badge.var-disminucion {
+    background: rgba(245, 158, 11, 0.12);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.siga-var-badge.var-constante {
+    background: rgba(59, 130, 246, 0.12);
+    color: #3b82f6;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+}
+
+.siga-var-sub {
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.siga-var-sub i {
+    font-size: 9px;
+    opacity: 0.6;
+}
+
+/* Paginación */
+.siga-pagination-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-top: 1px solid var(--border-color);
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.siga-pagination-info {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+}
+
+.siga-pagination-btns {
+    display: flex;
+    gap: 6px;
+}
+
+.btn-page {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-page:hover:not(:disabled) {
+    background: var(--accent-blue);
+    color: #fff;
+    border-color: var(--accent-blue);
+}
+
+.btn-page:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.siga-loading, .siga-empty {
+    text-align: center;
+    padding: 30px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+/* SIAF Pipeline */
+.siga-siaf-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.siga-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.siga-card-header h3 {
+    margin: 0 0 16px 0;
+    font-size: 16px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.siga-pipeline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.pipeline-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.step-done .step-circle {
+    background: #10b981;
+    color: #fff;
+}
+
+.step-active .step-circle {
+    background: var(--accent-blue);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+}
+
+.step-pending .step-circle {
+    background: rgba(100, 116, 139, 0.2);
+    color: var(--text-muted);
+}
+
+.step-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.step-status {
+    font-size: 10.5px;
+    color: var(--text-muted);
+}
+
+.pipeline-line {
+    flex: 1;
+    height: 3px;
+    background: var(--border-color);
+    min-width: 20px;
+}
+
+.siga-exp-detail .exp-row {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13.5px;
+}
+
+.siga-exp-detail .exp-row:last-child {
+    border-bottom: none;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* ==========================================================================
+   TABLAS RESPONSIVAS (Personal, Padrón, Cuadro de Necesidades, Logística...)
+   Desktop: scroll horizontal con layout automático (sin recortar contenido).
+   Móvil/ventana reducida: cada fila se adapta como tarjeta con etiquetas.
+   ========================================================================== */
+.siga-table-container { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+.siga-table { table-layout: auto !important; }
+.siga-table th { white-space: nowrap !important; }
+.siga-table td { overflow-wrap: anywhere; }
+
+/* Tabla de Personal & Locadores: Scroll horizontal táctil y adaptabilidad fluida */
+#view-siga-locadores .siga-table-container {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+#view-siga-locadores .siga-table {
+    table-layout: auto !important;
+    width: 100% !important;
+    min-width: 720px;
+    box-sizing: border-box !important;
+}
+
+#view-siga-locadores .siga-table th,
+#view-siga-locadores .siga-table td {
+    padding: 8px 6px !important;
+    box-sizing: border-box !important;
+    overflow-wrap: break-word !important;
+    word-break: break-word !important;
+    font-size: 11px !important;
+    vertical-align: middle !important;
+}
+
+#view-siga-locadores .siga-table th {
+    white-space: nowrap !important;
+    line-height: 1.25 !important;
+    font-size: 10.5px !important;
+    letter-spacing: 0.3px !important;
+}
+
+#view-siga-locadores .siga-var-badge {
+    padding: 2px 6px !important;
+    font-size: 10px !important;
+    gap: 3px !important;
+    white-space: nowrap !important;
+}
+
+#view-siga-locadores .siga-var-sub {
+    font-size: 9px !important;
+    margin-top: 1px !important;
+    white-space: nowrap !important;
+}
+
+#view-siga-locadores .siga-month-pills-wrap {
+    gap: 3px !important;
+    margin-top: 2px !important;
+}
+
+#view-siga-locadores .siga-month-pill {
+    padding: 1.5px 5px !important;
+    font-size: 9.5px !important;
+}
+
+@media (max-width: 900px) {
+    .siga-table-container {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    .chart-container:has(> table) {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        max-width: 100% !important;
+    }
+}
+
+/* ==========================================================================
+   BOTONES DE PESTAÑA (Pagos por Persona / Distribución por Área): verde al seleccionar
+   ========================================================================== */
+#tab-loc-personas, #tab-loc-areas {
+    background: transparent;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-color);
+    box-shadow: none;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+#tab-loc-personas.active, #tab-loc-areas.active {
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+    border-color: #10b981 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+
+/* ==========================================================================
+   PANELES DE FILTROS ESTRUCTURADOS (2 FILAS ORGANIZADAS)
+   ========================================================================== */
+.siga-filters-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: var(--shadow-subtle-2);
+}
+
+.siga-filter-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.siga-filter-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--accent-blue);
+    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.btn-filter-reset {
+    background: var(--bg-surface-2, rgba(255, 255, 255, 0.05));
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.btn-filter-reset:hover {
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.3);
+    transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   WIDGETS ESTRATÉGICOS DE PRESUPUESTO & FINANZAS
+   ========================================================================== */
+/* Semáforo & Burn-Rate Fiscal */
+.burn-rate-container {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 18px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.burn-rate-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.burn-rate-progress-wrapper {
+    position: relative;
+    width: 100%;
+    height: 18px;
+    background: rgba(0, 0, 0, 0.12);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0 8px 0;
+}
+
+.dark-theme .burn-rate-progress-wrapper {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.burn-rate-bar-actual {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #10b981);
+    border-radius: 10px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.burn-rate-target-marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #ef4444;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
+    z-index: 2;
+}
+
+/* Pipeline Embudo SIAF ↔ SIGA */
+.siaf-pipeline-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin: 18px 0 20px 0;
+}
+
+.siaf-stage-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 14px 16px;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.siaf-stage-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-subtle-3);
+}
+
+.siaf-stage-step {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--accent-blue);
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+}
+
+.siaf-stage-amount {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.siaf-stage-pct {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Simulador What-If */
+.what-if-container {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.04), rgba(16, 185, 129, 0.04));
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    border-radius: 14px;
+    padding: 22px;
+    margin: 20px 0;
+}
+
+.what-if-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 5px;
+    background: var(--border-color);
+    outline: none;
+    transition: opacity .2s;
+}
+
+.what-if-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent-blue);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(37, 99, 235, 0.6);
+}
+
+/* Modal Informe Ejecutivo */
+.executive-report-modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.executive-report-modal.active {
+    display: flex;
+}
+
+.executive-report-paper {
+    background: #ffffff;
+    color: #0f172a;
+    width: 100%;
+    max-width: 820px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    padding: 36px 40px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    position: relative;
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+}
+
+/* Filas y contenedores de gráficos responsivos respetando dimensiones personalizadas */
+.siga-charts-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 16px !important;
+    margin-bottom: 20px !important;
+    width: 100% !important;
+}
+
+.siga-charts-row > .siga-card {
+    flex: 1 1 calc(50% - 16px);
+    min-width: 280px;
+    box-sizing: border-box;
+}
+
+.siga-charts-row > .siga-card .chart-body,
+.siga-card [data-chart-body] {
+    flex: 1 1 0%;
+    min-height: 160px;
+    position: relative;
+    width: 100%;
+}
+

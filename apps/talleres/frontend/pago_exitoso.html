@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pago Exitoso</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="background-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+
+    <main class="container">
+      <div class="glass-card text-center">
+        <div
+          class="success-icon"
+          style="
+            color: var(--primary-color);
+            font-size: 4rem;
+            margin-bottom: 1rem;
+          "
+        >
+          <i class="fas fa-spinner fa-spin" id="status-icon"></i>
+        </div>
+        <h2 id="titulo" style="color: var(--text-main); margin-bottom: 1rem">
+          Procesando tu pago...
+        </h2>
+        <p id="mensaje" class="mb-4">
+          Estamos verificando el estado del pago con Izipay.
+        </p>
+
+        <div
+          style="
+            background: #ffffff;
+            border: 1px solid var(--linea);
+            padding: 1.5rem;
+            border-radius: 14px;
+            margin-bottom: 2rem;
+            text-align: left;
+            box-shadow: var(--shadow-sm);
+          "
+        >
+          <p>
+            <b>Reserva:</b>
+            <span
+              id="reservaTxt"
+              style="color: var(--primary-color); font-weight: 500"
+              >-</span
+            >
+          </p>
+          <p>
+            <b>Orden:</b>
+            <span
+              id="orderTxt"
+              style="color: var(--primary-color); font-weight: 500"
+              >-</span
+            >
+          </p>
+          <p>
+            <b>PaymentId:</b>
+            <span
+              id="paymentTxt"
+              style="color: var(--primary-color); font-weight: 500"
+              >-</span
+            >
+          </p>
+          <p
+            style="
+              color: var(--text-muted);
+              font-size: 0.9rem;
+              margin-top: 1rem;
+            "
+            id="estadoTxt"
+          ></p>
+        </div>
+
+        <div class="form-actions" style="justify-content: center; gap: 1rem">
+          <a
+            class="btn-secondary"
+            href="index.html"
+            style="text-decoration: none"
+            >Volver al inicio</a
+          >
+          <a
+            class="btn-primary"
+            href="#"
+            id="btnReintentar"
+            style="display: none; text-decoration: none"
+            >Reintentar verificación</a
+          >
+        </div>
+
+        <div
+          id="debugWrap"
+          style="display: none; margin-top: 14px; text-align: left"
+        >
+          <div style="color: var(--text-muted); font-size: 0.8rem">
+            Detalle (debug):
+          </div>
+          <pre
+            id="debug"
+            style="
+              background: #0b1220;
+              color: #dbeafe;
+              padding: 12px;
+              border-radius: 10px;
+              overflow: auto;
+              font-size: 12px;
+            "
+          ></pre>
+        </div>
+      </div>
+    </main>
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      // Supabase logic adapted directly from user's code
+      const SUPABASE_URL = "https://xomwnwgonokdlywfbqtt.supabase.co";
+      const SUPABASE_ANON_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhvbXdud2dvbm9rZGx5d2ZicXR0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg5MTk3NzQsImV4cCI6MjA4NDQ5NTc3NH0.PVDe1_XVNoT00UqXfUMFtRqjlG2dDeVsTiZDg_Z4eZM";
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      const params = new URLSearchParams(location.search);
+      const reservaId = params.get("reservaId");
+      const orderId = params.get("orderId");
+
+      document.getElementById("reservaTxt").textContent = reservaId || "-";
+      document.getElementById("orderTxt").textContent = orderId || "-";
+      document.getElementById("paymentTxt").textContent = "-";
+
+      const $titulo = document.getElementById("titulo");
+      const $mensaje = document.getElementById("mensaje");
+      const $estadoTxt = document.getElementById("estadoTxt");
+      const $btnReintentar = document.getElementById("btnReintentar");
+      const $statusIcon = document.getElementById("status-icon");
+
+      function setOK(t, m) {
+        $titulo.style.color = "var(--success-color)";
+        $titulo.textContent = t;
+        $mensaje.textContent = m;
+        $statusIcon.className = "fas fa-check-circle";
+        $statusIcon.parentElement.style.color = "var(--success-color)";
+      }
+
+      function setWARN(t, m) {
+        $titulo.style.color = "var(--error-color)";
+        $titulo.textContent = t;
+        $mensaje.textContent = m;
+        $statusIcon.className = "fas fa-exclamation-triangle";
+        $statusIcon.parentElement.style.color = "var(--error-color)";
+      }
+
+      async function consultarReserva() {
+        try {
+          $btnReintentar.style.display = "none";
+          $estadoTxt.textContent = "Consultando...";
+          $statusIcon.className = "fas fa-spinner fa-spin";
+          $statusIcon.parentElement.style.color = "var(--primary-color)";
+
+          if (!reservaId) {
+            setWARN(
+              "⚠ Falta información",
+              "No llegó reservaId. Vuelve al inicio.",
+            );
+            return;
+          }
+
+          // Leer estado en Supabase
+          const { data, error } = await sb
+            .from("reservas")
+            .select("estado")
+            .eq("id", reservaId)
+            .single();
+
+          if (error) {
+            console.error("Supabase error:", error);
+            setWARN(
+              "⚠ Error consultando reserva",
+              "No se pudo consultar el estado en Supabase.",
+            );
+            $btnReintentar.style.display = "inline-block";
+            return;
+          }
+
+          const estado = String(data?.estado || "").toUpperCase();
+          $estadoTxt.textContent = "Estado detectado: " + (estado || "(vacío)");
+
+          if (estado === "PAGADO") {
+            setOK(
+              "✅ Pago verificado",
+              "Tu reserva fue confirmada correctamente.",
+            );
+            return;
+          }
+
+          if (estado === "PENDIENTE") {
+            setWARN(
+              "⚠ Pago no confirmado",
+              "Aún figura como PENDIENTE. Si ya pagaste, reintenta en unos segundos.",
+            );
+            $btnReintentar.style.display = "inline-block";
+            return;
+          }
+
+          setWARN(
+            "⚠ Estado: " + (estado || "DESCONOCIDO"),
+            "Revisa el estado de la reserva.",
+          );
+          $btnReintentar.style.display = "inline-block";
+        } catch (err) {
+          console.error(err);
+          setWARN("⚠ Error", "Ocurrió un error consultando Supabase.");
+          $btnReintentar.style.display = "inline-block";
+        }
+      }
+
+      $btnReintentar.addEventListener("click", (e) => {
+        e.preventDefault();
+        consultarReserva();
+      });
+
+      // Ejecutar al cargar
+      consultarReserva();
+    </script>
+  </body>
+</html>

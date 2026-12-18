@@ -1,0 +1,17 @@
+# Directivas Antibot y Anti-Crawlers no autorizados — Comando C3
+User-agent: *
+Disallow: /
+Disallow: /api/
+Disallow: /login.html
+Disallow: /settings.html
+Disallow: /profile.html
+
+# Anti-scraping bots
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /

@@ -1,0 +1,16 @@
+{
+  "name": "@mcdl/shared",
+  "version": "1.0.0",
+  "description": "Contratos, constantes canónicas, validadores y utilitarios compartidos MCDL",
+  "author": "Ricardo Alonso Rodriguez Malaver",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "keywords": [
+    "mcdl",
+    "shared",
+    "contracts",
+    "validators"
+  ],
+  "license": "ISC"
+}
+

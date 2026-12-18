@@ -1,0 +1,32 @@
+{
+  "name": "mcdl-talleres-monorepo",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Sistema Modular Integral de Talleres Municipales — Arquitectura Frontend & Backend Modular",
+  "author": "Ricardo Alonso Rodriguez Malaver",
+  "homepage": "https://github.com/ROMA147258",
+  "main": "backend/server.js",
+  "workspaces": [
+    "packages/*",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "postinstall": "node -e \"const fs=require('fs'); try{fs.cpSync('packages/shared','node_modules/@mcdl/shared',{recursive:true});}catch(e){}\"",
+    "start": "node backend/server.js",
+    "dev": "node backend/server.js",
+    "backend": "node backend/server.js",
+    "test": "npm --prefix backend test",
+    "tunnel": "node bin/tunnel.js"
+  },
+  "keywords": [
+    "mcdl",
+    "talleres",
+    "clean-architecture",
+    "vertical-slices",
+    "izipay",
+    "frontend",
+    "backend"
+  ],
+  "license": "ISC"
+}

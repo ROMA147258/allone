@@ -1,0 +1,22 @@
+{
+  "name": "@mcdl/backend",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Backend Modular de Misión Crítica - Sistema de Talleres e Inscripciones MCDL",
+  "author": "Ricardo Alonso Rodriguez Malaver",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@mcdl/shared": "*",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0"
+  },
+  "license": "ISC"
+}
+

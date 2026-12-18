@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procesando Pago - Izipay</title>
+
+    <!-- Favicon Oficial con Símbolo de Talleres -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" href="favicon.svg">
+    <link rel="apple-touch-icon" href="favicon.svg">
+
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #f4f7fb;
+            gap: 1rem;
+            font-family: 'IBM Plex Sans', sans-serif;
+        }
+        .loader {
+            border: 4px solid rgba(4, 33, 60, 0.12);
+            border-top: 4px solid #f5af31;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .pay-msg {
+            color: #04213c;
+            font-size: 1.25rem;
+            font-weight: 700;
+            font-family: 'Barlow Condensed', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+        .pay-sub {
+            color: #576f86;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="loader"></div>
+    <p class="pay-msg" id="msg">Conectando con Izipay...</p>
+    <p class="pay-sub">Por favor, no cierres esta página.</p>
+
+    <script src="https://cdn.izipay.pe/checkout/v1/checkout.js"></script>
+    <script>
+        // Leer la configuración guardada en el localStorage
+        const payConfig = JSON.parse(localStorage.getItem('izipay_config'));
+        const returnPage = localStorage.getItem('izipay_return_page') || '/';
+
+        if (!payConfig) {
+            document.getElementById('msg').innerText = "Error: No se encontró configuración de pago.";
+            setTimeout(() => { window.location.href = returnPage; }, 2500);
+        } else {
+            const checkout = new window.Izipay({
+                config: {
+                    transactionId: payConfig.config.transactionId,
+                    action: "pay",
+                    merchantCode: "4004353",
+                    order: payConfig.config.order,
+                    billing: payConfig.config.billing,
+                    render: { typeForm: "pop-up" },
+                    urlIPN: payConfig.config.urlIPN
+                }
+            });
+
+            const callbackResponsePayment = (response) => {
+                console.log("Respuesta de Izipay:", response);
+                if (response && response.code === "00") {
+                    // Guardar éxito en localStorage para que el formulario lo detecte
+                    localStorage.setItem('izipay_result', JSON.stringify({ success: true, response }));
+                    document.getElementById('msg').innerText = "¡Pago exitoso! Volviendo...";
+                    setTimeout(() => { window.location.href = returnPage; }, 1500);
+                } else if (response && response.code === "021") {
+                    document.getElementById('msg').innerText = "Pago cancelado. Volviendo...";
+                    localStorage.setItem('izipay_result', JSON.stringify({ success: false, cancelled: true }));
+                    setTimeout(() => { window.location.href = returnPage; }, 1500);
+                } else {
+                    const msg = response ? `${response.code}: ${response.message}` : "Error desconocido";
+                    document.getElementById('msg').innerText = `Error en el pago: ${msg}`;
+                    localStorage.setItem('izipay_result', JSON.stringify({ success: false, error: msg }));
+                    setTimeout(() => { window.location.href = returnPage; }, 2500);
+                }
+            };
+
+            try {
+                checkout.LoadForm({
+                    authorization: payConfig.token,
+                    keyRSA: payConfig.keyRSA,
+                    callbackResponse: callbackResponsePayment
+                });
+            } catch (e) {
+                console.error("Error al cargar Izipay:", e);
+                document.getElementById('msg').innerText = "Error al cargar la pasarela de pago.";
+                setTimeout(() => { window.location.href = returnPage; }, 2500);
+            }
+        }
+    </script>
+</body>
+</html>

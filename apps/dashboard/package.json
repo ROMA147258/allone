@@ -1,0 +1,42 @@
+{
+  "name": "comando-c3-dashboard",
+  "version": "2.0.0",
+  "description": "Sistema de Control Presupuestal, Finanzas y Personal Municipal — Arquitectura Frontend & Backend Modular",
+  "main": "backend/server.js",
+  "scripts": {
+    "test": "node test/system.test.js",
+    "start": "node backend/server.js",
+    "share": "node scripts/compartir_servidor.js",
+    "online": "node scripts/compartir_servidor.js",
+    "tunnel": "node bin/tunnel.js",
+    "dev": "node frontend/dev-server.js",
+    "backend": "node backend/server.js",
+    "frontend": "node frontend/dev-server.js",
+    "verify:signature": "npm --prefix backend run verify:signature",
+    "embed:watermark": "npm --prefix backend run embed:watermark",
+    "keystore:init": "npm --prefix backend run keystore:init",
+    "keystore:info": "npm --prefix backend run keystore:info",
+    "release:sign": "npm --prefix backend run release:sign",
+    "release:verify": "npm --prefix backend run release:verify"
+  },
+  "keywords": [
+    "dashboard",
+    "c3",
+    "operations",
+    "personnel-management",
+    "google-sheets",
+    "sql",
+    "leaflet",
+    "charts"
+  ],
+  "author": "Ricardo Alonso Rodriguez Malaver",
+  "homepage": "https://github.com/ROMA147258",
+  "license": "ISC",
+  "devDependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/cli": "^8.5.3",
+    "@capacitor/core": "^8.5.3",
+    "@capacitor/ios": "^8.5.3",
+    "archiver": "^8.0.0"
+  }
+}

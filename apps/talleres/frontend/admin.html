@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Talleres Municipales | Goberna-Tech</title>
+
+    <!-- Favicon Oficial con Símbolo de Talleres -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" href="favicon.svg">
+    <link rel="apple-touch-icon" href="favicon.svg">
+
+    <!-- Tipografías Oficiales Goberna-Tech (Barlow Condensed, IBM Plex Sans, IBM Plex Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Sincronización inmediata de tema antes del render (anti-parpadeo)
+        (function() {
+            const saved = localStorage.getItem("mcdl_theme") || "light";
+            document.documentElement.setAttribute("data-theme", saved);
+        })();
+    </script>
+
+    <style>
+        /* ========================================================
+           SISTEMA DE DISEÑO GOBERNA-TECH (CANÓNICO: MODO DÍA & NOCHE)
+           ======================================================== */
+        :root {
+            /* MODO DÍA: PALETA GOBERNA-TECH */
+            --tinta: #04213c;       /* Azul Noche Oscuro (Títulos y alto contraste) */
+            --tinta-2: #072e51;     /* Tinta Secundaria / Acentos Navy */
+            --panel: #ffffff;       /* Fondo de paneles y tarjetas blancas limpias */
+            --linea: rgba(4, 33, 60, 0.12); /* Bordes sutiles refinados */
+            --texto: #04213c;       /* Texto principal en azul noche profundo */
+            --suave: #576f86;       /* Texto secundario / muted (Gris azulado) */
+            --verde: #f5af31;       /* Color acento primario (Ámbar / Dorado oficial) */
+            --ambar: #f5af31;       /* Color acento de énfasis / alertas */
+            --bg-color: #f4f7fb;    /* Lienzo diurno suave con tono institucional */
+
+            /* Tipografías */
+            --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+            --f-texto: "IBM Plex Sans", system-ui, sans-serif;
+            --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+            /* Sombras y Superficies */
+            --shadow-sm: 0 2px 6px rgba(4, 33, 60, 0.05);
+            --shadow-md: 0 10px 24px -5px rgba(4, 33, 60, 0.08), 0 3px 8px -2px rgba(4, 33, 60, 0.04);
+            --shadow-lg: 0 24px 48px -10px rgba(4, 33, 60, 0.12);
+
+            /* Tablas */
+            --table-th-bg: #f8fafc;
+            --table-th-color: #04213c;
+            --table-border: rgba(4, 33, 60, 0.12);
+            --table-row-hover: rgba(4, 33, 60, 0.025);
+
+            /* Botón de alternancia de tema */
+            --theme-btn-bg: #ffffff;
+            --theme-btn-border: rgba(4, 33, 60, 0.15);
+            --theme-btn-text: #04213c;
+            --theme-icon: #04213c;
+
+            color-scheme: light;
+            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        }
+
+        /* MODO OSCURO: IDENTIDAD GOBERNA-TECH PURA (GOBERNADISENO.MD) */
+        [data-theme="dark"] {
+            --tinta: #04213c;       /* Fondo principal (Azul Noche Oscuro) */
+            --tinta-2: #072e51;     /* Fondo de tarjetas / superficies secundarias */
+            --panel: #072e51;       /* Fondo de marcos y paneles de contenido */
+            --linea: rgba(180, 194, 209, 0.2); /* Bordes ultra finos con transparencia al 20% */
+            --texto: #ffffff;       /* Texto principal blanco */
+            --suave: #b4c2d1;       /* Texto secundario (Gris azulado suave) */
+            --verde: #f5af31;       /* Color acento primario (Ámbar / Dorado vibrante) */
+            --ambar: #f5af31;
+            --bg-color: #04213c;    /* Fondo general */
+
+            --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 10px 24px -5px rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 30px 80px -30px rgba(0, 0, 0, 0.7);
+
+            --table-th-bg: #04213c;
+            --table-th-color: #ffffff;
+            --table-border: rgba(180, 194, 209, 0.2);
+            --table-row-hover: rgba(180, 194, 209, 0.06);
+
+            --theme-btn-bg: #072e51;
+            --theme-btn-border: rgba(180, 194, 209, 0.2);
+            --theme-btn-text: #ffffff;
+            --theme-icon: #f5af31;
+
+            color-scheme: dark;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--texto);
+            font-family: var(--f-texto);
+            font-size: 17px;
+            line-height: 1.65;
+            min-height: 100vh;
+            padding: 1.25rem 1.5rem;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .admin-layout {
+            max-width: 1560px;
+            margin: 0 auto;
+        }
+
+        /* ========================================================
+           HEADER PRINCIPAL MODULAR CON ESTILO GOBERNA-TECH
+           ======================================================== */
+        .admin-header {
+            background: var(--panel);
+            border: 1px solid var(--linea);
+            border-radius: 18px;
+            padding: 1.25rem 1.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 1.5rem;
+            transition: all 0.25s;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-brand-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(245, 175, 49, 0.15);
+            border: 1px solid rgba(245, 175, 49, 0.35);
+            color: #c8810e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+        }
+
+        [data-theme="dark"] .header-brand-icon {
+            color: var(--verde);
+            background: rgba(245, 175, 49, 0.12);
+            border-color: rgba(245, 175, 49, 0.3);
+        }
+
+        .header-brand-info h1 {
+            font-family: var(--f-display);
+            text-transform: uppercase;
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: var(--texto);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+            line-height: 1.05;
+        }
+
+        .marca-punto {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--verde);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--verde) 25%, transparent);
+            display: inline-block;
+        }
+
+        .header-brand-info p {
+            color: var(--suave);
+            font-size: 0.85rem;
+            margin: 0.2rem 0 0 0;
+        }
+
+        /* Acciones del Header */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+
+        /* Botón de Alternancia Modo Día / Modo Oscuro */
+        .btn-theme-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            background: var(--theme-btn-bg);
+            color: var(--theme-btn-text);
+            border: 1px solid var(--theme-btn-border);
+            padding: 0.65rem 1.15rem;
+            border-radius: 8px;
+            font-family: var(--f-mono);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-theme-toggle i {
+            font-size: 0.95rem;
+            color: var(--theme-icon);
+            transition: transform 0.25s ease;
+        }
+
+        .btn-theme-toggle:hover {
+            transform: translateY(-1px);
+            border-color: var(--verde);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-theme-toggle:hover i {
+            transform: rotate(20deg) scale(1.15);
+        }
+
+        /* Botón Fuerte Goberna-Tech: Entrar a Talleres */
+        .boton-fuerte {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            background: var(--verde);
+            color: #04213c !important; /* Texto oscuro para máximo contraste WCAG AAA */
+            border: 1px solid var(--verde);
+            border-radius: 8px;
+            padding: 0.65rem 1.25rem;
+            font-family: var(--f-texto);
+            font-size: 0.92rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(245, 175, 49, 0.35);
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .boton-fuerte:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1.5px);
+            box-shadow: 0 8px 20px rgba(245, 175, 49, 0.45);
+        }
+
+        .boton-fuerte:active {
+            transform: translateY(0);
+        }
+
+        /* Botones secundarios Goberna-Tech */
+        .boton-sec {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: transparent;
+            color: var(--texto);
+            border: 1px solid var(--linea);
+            padding: 0.65rem 1rem;
+            border-radius: 8px;
+            font-family: var(--f-texto);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .boton-sec:hover {
+            border-color: var(--suave);
+            background: rgba(180, 194, 209, 0.06);
+            transform: translateY(-1px);
+        }
+
+        .btn-export {
+            color: #059669;
+            border-color: rgba(16, 185, 129, 0.3);
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .btn-export:hover {
+            background: #10b981;
+            color: #ffffff;
+            border-color: #10b981;
+        }
+
+        /* ========================================================
+           BENTO GRID DE MÉTRICAS (5 TARJETAS)
+           ======================================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.15rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--panel);
+            border: 1px solid var(--linea);
+            border-radius: 16px;
+            padding: 1.25rem 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--verde);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .bg-blue   { background: rgba(245, 175, 49, 0.15); color: #c8810e; border: 1px solid rgba(245, 175, 49, 0.35); }
+        .bg-green  { background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.25); }
+        .bg-amber  { background: rgba(245, 175, 49, 0.15); color: #c8810e; border: 1px solid rgba(245, 175, 49, 0.35); }
+        .bg-navy   { background: rgba(4, 33, 60, 0.08); color: #04213c; border: 1px solid rgba(4, 33, 60, 0.18); }
+
+        [data-theme="dark"] .bg-blue, [data-theme="dark"] .bg-amber {
+            background: rgba(245, 175, 49, 0.14);
+            color: var(--verde);
+            border-color: rgba(245, 175, 49, 0.3);
+        }
+        [data-theme="dark"] .bg-navy {
+            background: rgba(180, 194, 209, 0.12);
+            color: var(--texto);
+            border-color: var(--linea);
+        }
+
+        .stat-card-content { flex: 1; }
+        .stat-card-value {
+            font-family: var(--f-display);
+            text-transform: uppercase;
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--texto);
+            line-height: 1.05;
+        }
+        .stat-card-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--suave);
+            margin-top: 0.25rem;
+        }
+        .stat-mini-bar {
+            width: 100%;
+            height: 5px;
+            background: rgba(4, 33, 60, 0.08);
+            border-radius: 99px;
+            margin-top: 8px;
+            overflow: hidden;
+            border: 1px solid var(--linea);
+        }
+        [data-theme="dark"] .stat-mini-bar {
+            background: rgba(180, 194, 209, 0.12);
+        }
+        .stat-mini-fill {
+            height: 100%;
+            background: var(--verde);
+            border-radius: 99px;
+            transition: width 0.6s ease;
+        }
+
+        /* ========================================================
+           SECCIÓN DE GRÁFICAS EXPANDIBLE
+           ======================================================== */
+        #charts-section {
+            display: none;
+            background: var(--panel);
+            border: 1px solid var(--linea);
+            border-radius: 18px;
+            padding: 1.5rem 1.75rem;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 1.5rem;
+        }
+        #charts-section.visible {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .charts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid var(--linea);
+            padding-bottom: 0.85rem;
+        }
+        .charts-header h2 {
+            font-family: var(--f-display);
+            text-transform: uppercase;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--texto);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.25rem;
+        }
+        .chart-box {
+            background: var(--bg-color);
+            border: 1px solid var(--linea);
+            border-radius: 14px;
+            padding: 1.15rem;
+        }
+        .chart-box h3 {
+            font-family: var(--f-mono);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--suave);
+            margin-bottom: 0.85rem;
+            font-weight: 700;
+        }
+
+        /* ========================================================
+           LAYOUT PRINCIPAL: REGISTRO DE ALUMNOS (IZQ) + TALLERES (DER)
+           ======================================================== */
+        .dashboard-main-grid {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 1.35rem;
+            align-items: start;
+        }
+
+        /* Panel de Registros */
+        .table-panel {
+            background: var(--panel);
+            border: 1px solid var(--linea);
+            border-radius: 18px;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: all 0.25s;
+        }
+
+        .panel-top-bar {
+            padding: 1.2rem 1.4rem;
+            border-bottom: 1px solid var(--linea);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .panel-top-bar h2 {
+            font-family: var(--f-display);
+            text-transform: uppercase;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--texto);
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            margin: 0;
+        }
+
+        .counter-badge {
+            font-family: var(--f-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 99px;
+            background: rgba(245, 175, 49, 0.15);
+            color: #b45309;
+            border: 1px solid rgba(245, 175, 49, 0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        [data-theme="dark"] .counter-badge {
+            color: var(--verde);
+            border-color: rgba(245, 175, 49, 0.3);
+        }
+
+        /* Barra de Filtros y Búsqueda */
+        .table-toolbar {
+            padding: 0.95rem 1.35rem;
+            background: rgba(180, 194, 209, 0.06);
+            border-bottom: 1px solid var(--linea);
+            display: flex;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .search-box-wrap i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--suave);
+            font-size: 0.88rem;
+            pointer-events: none;
+        }
+
+        .search-input-field {
+            width: 100%;
+            height: 2.6rem;
+            padding: 0 1rem 0 2.45rem;
+            border: 1px solid var(--linea);
+            border-radius: 8px;
+            background: var(--panel);
+            color: var(--texto);
+            font-family: inherit;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+        }
+
+        .search-input-field:focus {
+            outline: none;
+            border-color: var(--verde);
+            box-shadow: 0 0 0 3px rgba(245, 175, 49, 0.22);
+        }
+
+        .filter-dropdown {
+            height: 2.6rem;
+            padding: 0 1.75rem 0 0.85rem;
+            border: 1px solid var(--linea);
+            border-radius: 8px;
+            background: var(--panel);
+            color: var(--texto);
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-dropdown:focus {
+            outline: none;
+            border-color: var(--verde);
+            box-shadow: 0 0 0 3px rgba(245, 175, 49, 0.22);
+        }
+
+        .btn-clear-filter {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.75rem;
+            background: rgba(245, 175, 49, 0.15);
+            color: #b45309;
+            border: 1px solid rgba(245, 175, 49, 0.3);
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        [data-theme="dark"] .btn-clear-filter {
+            color: var(--verde);
+        }
+
+        /* Tabla de Alumnos */
+        .table-responsive {
+            overflow-x: auto;
+            max-height: 600px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: var(--table-th-bg);
+            color: var(--table-th-color);
+            padding: 0.95rem 1.15rem;
+            font-family: var(--f-mono);
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border-bottom: 1px solid var(--table-border);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 0.95rem 1.15rem;
+            border-bottom: 1px solid var(--linea);
+            font-size: 0.88rem;
+            color: var(--texto);
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background: var(--table-row-hover);
+        }
+
+        /* Badges de Estado y Modalidad */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: 99px;
+            font-family: var(--f-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .badge-paid {
+            background: rgba(16, 185, 129, 0.12);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+
+        .badge-pending {
+            background: rgba(245, 175, 49, 0.15);
+            color: #b45309;
+            border: 1px solid rgba(245, 175, 49, 0.35);
+        }
+        [data-theme="dark"] .badge-pending {
+            color: var(--verde);
+        }
+
+        .badge-adult {
+            background: rgba(4, 33, 60, 0.08);
+            color: #04213c;
+            border: 1px solid rgba(4, 33, 60, 0.2);
+        }
+
+        [data-theme="dark"] .badge-adult {
+            background: rgba(180, 194, 209, 0.15);
+            color: #ffffff;
+            border-color: rgba(180, 194, 209, 0.3);
+        }
+
+        .badge-minor {
+            background: rgba(245, 175, 49, 0.12);
+            color: #c8810e;
+            border: 1px solid rgba(245, 175, 49, 0.25);
+        }
+        [data-theme="dark"] .badge-minor {
+            color: var(--verde);
+        }
+
+        .btn-view-detail {
+            background: transparent;
+            color: var(--texto);
+            border: 1px solid var(--linea);
+            border-radius: 6px;
+            padding: 0.35rem 0.65rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .btn-view-detail:hover {
+            background: var(--verde);
+            color: #04213c;
+            border-color: var(--verde);
+        }
+
+        /* Repositorio de Talleres (Derecha) */
+        .repo-panel {
+            background: var(--panel);
+            border: 1px solid var(--linea);
+            border-radius: 18px;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: all 0.25s;
+        }
+
+        .repo-list {
+            padding: 0.85rem;
+            max-height: 600px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .taller-card-item {
+            background: var(--bg-color);
+            border: 1px solid var(--linea);
+            border-radius: 12px;
+            padding: 0.95rem 1.15rem;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .taller-card-item:hover {
+            border-color: var(--verde);
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-1.5px);
+        }
+
+        .taller-top-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .taller-name-txt {
+            font-family: var(--f-display);
+            text-transform: uppercase;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--texto);
+        }
+
+        .taller-sub-info {
+            font-size: 0.78rem;
+            color: var(--suave);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            align-items: center;
+        }
+
+        .taller-sub-info i {
+            color: var(--verde);
+            margin-right: 4px;
+        }
+
+        .cupos-meter-wrap {
+            margin-top: 0.25rem;
+        }
+
+        .cupos-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--suave);
+            margin-bottom: 0.3rem;
+        }
+
+        .cupos-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: rgba(4, 33, 60, 0.08);
+            border-radius: 99px;
+            overflow: hidden;
+            border: 1px solid var(--linea);
+        }
+        [data-theme="dark"] .cupos-bar-bg {
+            background: rgba(180, 194, 209, 0.12);
+        }
+
+        .cupos-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.4s ease;
+        }
+
+        .taller-card-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.45rem;
+            margin-top: 0.35rem;
+        }
+
+        .btn-filter-alumnos {
+            padding: 0.35rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 6px;
+            background: rgba(245, 175, 49, 0.15);
+            color: #b45309;
+            border: 1px solid rgba(245, 175, 49, 0.3);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        [data-theme="dark"] .btn-filter-alumnos {
+            color: var(--verde);
+        }
+
+        .btn-filter-alumnos:hover {
+            background: var(--verde);
+            color: #04213c;
+            border-color: var(--verde);
+        }
+
+        /* Empty State */
+        .empty-placeholder {
+            padding: 3rem 1.5rem;
+            text-align: center;
+            color: var(--suave);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-placeholder i {
+            font-size: 2.5rem;
+            color: var(--suave);
+            margin-bottom: 0.75rem;
+            opacity: 0.7;
+        }
+
+        .empty-placeholder h3 {
+            font-size: 1.05rem;
+            color: var(--texto);
+            margin-bottom: 0.25rem;
+            font-weight: 700;
+        }
+
+        /* Modal de Detalle de Alumno */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(4, 33, 60, 0.75);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 1.25rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .modal-card {
+            background: var(--panel);
+            border: 1px solid var(--linea);
+            border-radius: 18px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--linea);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(180, 194, 209, 0.05);
+        }
+
+        .modal-header h3 {
+            font-family: var(--f-display);
+            text-transform: uppercase;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--texto);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-btn-close {
+            background: transparent;
+            border: none;
+            color: var(--suave);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.3rem;
+            border-radius: 6px;
+            transition: color 0.2s;
+        }
+
+        .modal-btn-close:hover {
+            color: var(--texto);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px dashed var(--linea);
+            font-size: 0.9rem;
+        }
+
+        .detail-label {
+            color: var(--suave);
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: var(--texto);
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--linea);
+            display: flex;
+            justify-content: flex-end;
+            background: rgba(180, 194, 209, 0.05);
+        }
+
+        /* Responsividad */
+        @media (max-width: 1180px) {
+            .dashboard-main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 0.85rem; }
+            .admin-header {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 1.15rem;
+            }
+            .header-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.5rem;
+            }
+            .header-actions button, .header-actions a {
+                justify-content: center;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .table-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-box-wrap {
+                width: 100%;
+            }
+            .filter-dropdown {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- HEADER OFICIAL GOBERNA-TECH CON BOTÓN DÍA/OSCURO Y BOTÓN FUERTE ÁMBAR -->
+        <header class="admin-header">
+            <div class="header-brand">
+                <div class="header-brand-icon">
+                    <i class="fas fa-landmark"></i>
+                </div>
+                <div class="header-brand-info">
+                    <h1>
+                        Panel Modo Admin
+                        <span class="marca-punto" title="Sistema en Línea"></span>
+                    </h1>
+                    <p>Goberna • Control de Inscripciones 2026</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <!-- Botón de Alternancia Modo Día / Oscuro -->
+                <button id="theme-toggle-btn" class="btn-theme-toggle" onclick="toggleTheme()" title="Cambiar entre Modo Oscuro y Modo Día">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                    <span id="theme-label">Modo Oscuro</span>
+                </button>
+
+                <!-- Botón Fuerte Goberna-Tech: Entrar a Talleres -->
+                <a href="index.html" target="_blank" class="boton-fuerte" title="Ir al Portal de Inscripciones de Talleres">
+                    <i class="fas fa-th-large"></i> Entrar a Talleres
+                </a>
+
+                <!-- Acciones Rápidas -->
+                <button class="boton-sec btn-export" onclick="exportToCSV()" title="Exportar alumnos a archivo CSV">
+                    <i class="fas fa-file-excel"></i> Exportar
+                </button>
+                <button class="boton-sec" onclick="fetchAdminData()" title="Actualizar registros del servidor">
+                    <i class="fas fa-sync-alt" id="refresh-icon"></i> Actualizar
+                </button>
+                <button class="boton-sec" onclick="toggleCharts()" title="Ver u ocultar métricas analíticas">
+                    <i class="fas fa-chart-pie"></i> Gráficas
+                </button>
+            </div>
+        </header>
+
+        <!-- BENTO STATS GRID (5 TARJETAS GOBERNA-TECH) -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-icon bg-green">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-value" id="stat-recaudacion">S/ 0.00</div>
+                    <div class="stat-card-label">Recaudación Validada</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-icon bg-blue">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-value" id="stat-total-inscritos">0</div>
+                    <div class="stat-card-label">Inscripciones Registradas</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-icon bg-navy">
+                    <i class="fas fa-shapes"></i>
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-value" id="stat-total-talleres">0</div>
+                    <div class="stat-card-label">Talleres Disponibles</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-icon bg-blue">
+                    <i class="fas fa-chair"></i>
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-value" id="stat-adultos-menores">0 / 0</div>
+                    <div class="stat-card-label">Adultos / Menores</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-icon bg-amber">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-value" id="stat-ocupacion-pct">0%</div>
+                    <div class="stat-card-label">Ocupación de Capacidad</div>
+                    <div class="stat-mini-bar">
+                        <div class="stat-mini-fill" id="stat-ocupacion-bar" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN DE GRÁFICAS ANALÍTICAS -->
+        <section id="charts-section">
+            <div class="charts-header">
+                <h2><i class="fas fa-chart-line" style="color: var(--verde);"></i> Análisis Estadístico del Sistema</h2>
+                <span style="font-size: 0.8rem; font-weight: 500; color: var(--suave);">Actualizado en tiempo real</span>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-box">
+                    <h3>Inscritos por Disciplina</h3>
+                    <canvas id="chart-talleres" height="220"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3>Distribución (Adultos vs Menores)</h3>
+                    <canvas id="chart-categorias" height="220"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3>Recaudación por Taller (S/)</h3>
+                    <canvas id="chart-recaudacion" height="220"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- DASHBOARD GRID: TABLA DE ALUMNOS INSCRITOS + MONITOREO DE TALLERES -->
+        <div class="dashboard-main-grid">
+            <!-- PANEL IZQUIERDO: REGISTRO DE ALUMNOS E INSCRIPCIONES -->
+            <div class="table-panel">
+                <div class="panel-top-bar">
+                    <h2>
+                        <i class="fas fa-list-check" style="color: var(--verde);"></i>
+                        Registro de Personas Inscritas
+                        <span class="counter-badge" id="badge-total-alumnos">0 alumnos</span>
+                    </h2>
+
+                    <!-- Tag de Filtro Activo -->
+                    <span id="active-taller-tag" style="display: none;" class="btn-clear-filter" onclick="clearTallerFilter()">
+                        <span id="active-taller-name">Filtro</span> <i class="fas fa-times"></i>
+                    </span>
+                </div>
+
+                <!-- Barra de Búsqueda y Filtros en Tiempo Real -->
+                <div class="table-toolbar">
+                    <div class="search-box-wrap">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="filter-search" class="search-input-field" placeholder="Buscar por Nombre, DNI, Taller o Teléfono...">
+                    </div>
+
+                    <select id="filter-modalidad" class="filter-dropdown">
+                        <option value="all">Todas las Modalidades</option>
+                        <option value="ADULTO">Solo Adultos</option>
+                        <option value="MENOR">Solo Menores</option>
+                    </select>
+
+                    <select id="filter-estado" class="filter-dropdown">
+                        <option value="all">Todos los Estados</option>
+                        <option value="PAGADO">Pagado</option>
+                        <option value="PENDIENTE">Pendiente</option>
+                    </select>
+                </div>
+
+                <!-- Tabla de Datos -->
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Modalidad</th>
+                                <th>Estudiante / Titular</th>
+                                <th>DNI</th>
+                                <th>Taller Asignado</th>
+                                <th>Monto</th>
+                                <th>Estado</th>
+                                <th>Detalle</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alumnos-table-body">
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 2.5rem;">
+                                    <i class="fas fa-spinner fa-spin" style="color: var(--verde); margin-right: 8px;"></i>
+                                    Cargando personas registradas...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PANEL DERECHO: REPOSITORIO DE TALLERES Y GESTIÓN DE CUPOS -->
+            <div class="repo-panel">
+                <div class="panel-top-bar">
+                    <h2>
+                        <i class="fas fa-database" style="color: var(--verde);"></i>
+                        Repositorio de Talleres
+                        <span class="counter-badge" id="badge-total-talleres">0 talleres</span>
+                    </h2>
+                </div>
+
+                <div class="table-toolbar">
+                    <div class="search-box-wrap">
+                        <i class="fas fa-filter"></i>
+                        <input type="text" id="repo-search" class="search-input-field" placeholder="Filtrar talleres del repositorio...">
+                    </div>
+                </div>
+
+                <div class="repo-list" id="talleres-repo-list">
+                    <div class="empty-placeholder">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <h3>Cargando Repositorio</h3>
+                        <p>Obteniendo catálogo oficial de talleres...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE DETALLE DE ALUMNO -->
+    <div id="modal-detalle" class="modal-overlay" onclick="closeModalOnBackdrop(event)">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fas fa-id-card" style="color: var(--verde); margin-right: 6px;"></i> Ficha de Registro</h3>
+                <button class="modal-btn-close" onclick="closeDetailModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="modal-detalle-content">
+                <!-- Se llena dinámicamente -->
+            </div>
+            <div class="modal-footer">
+                <button class="boton-sec" onclick="closeDetailModal()">Cerrar Ficha</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="src/core/api/apiClient.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

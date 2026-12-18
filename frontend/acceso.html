@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="/portal/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/portal/css/portal.css">
+  <title>Iniciar sesión | Goberna</title>
+  <meta name="description" content="Acceso para el personal autorizado de Goberna.">
+  <meta name="robots" content="noindex">
+  <script type="module" src="/portal/js/acceso.js"></script>
+</head>
+<body class="centrada">
+  <main class="acceso">
+    <a class="marca" href="/" aria-label="Volver al portal"><img src="/portal/img/goberna-logo-dark.svg" alt="Goberna" width="168" height="48"></a>
+    <h1>Iniciar sesión</h1>
+    <p class="entradilla">Acceso para personal autorizado.</p>
+    <form id="formulario" method="post" action="/portal/entrar">
+      <label for="usuario">Usuario</label>
+      <input id="usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus>
+      <label for="clave">Contraseña</label>
+      <div class="campo-clave">
+        <input id="clave" name="clave" type="password" autocomplete="current-password" required aria-describedby="error">
+        <button type="button" id="mostrar" aria-pressed="false" aria-controls="clave">Mostrar</button>
+      </div>
+      <p class="error" id="error" role="alert"></p>
+      <button class="boton boton-lleno" id="enviar" type="submit">Iniciar sesión</button>
+    </form>
+    <a class="volver" href="/">Volver al portal</a>
+  </main>
+</body>
+</html>

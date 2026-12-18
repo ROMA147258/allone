@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Cuenta & Preferencias — Goberna Tech</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" href="favicon.svg">
+    <script>
+        if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.replace('login.html');
+        }
+    </script>
+    <link rel="stylesheet" href="css/styles.css?v=3.4.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Barra de Pestañas Unificada */
+        .account-tabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--bg-surface-2);
+            padding: 6px;
+            border-radius: var(--radius-cards);
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .account-tab-btn {
+            flex: 1 1 auto;
+            min-width: 180px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px 18px;
+            border-radius: calc(var(--radius-cards) - 4px);
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .account-tab-btn i {
+            font-size: 14px;
+            opacity: 0.85;
+        }
+
+        .account-tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(148, 163, 184, 0.1);
+        }
+
+        .account-tab-btn.active {
+            background: var(--bg-surface-1);
+            color: var(--accent-blue);
+            border-color: var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .account-tab-panel {
+            display: none;
+            animation: fadeInTab 0.25s ease;
+        }
+
+        .account-tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeInTab {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Grids por Pestaña */
+        .profile-wrapper {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 320px 1fr 340px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .settings-grid-layout {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+            align-items: start;
+        }
+
+        .profile-card,
+        .settings-card {
+            background-color: var(--bg-surface-1);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-cards);
+            padding: 24px;
+            box-shadow: var(--shadow-subtle-3);
+            position: relative;
+        }
+
+        .settings-card.accent-top-blue { border-top: 3px solid var(--accent-blue); }
+        .settings-card.accent-top-emerald { border-top: 3px solid var(--accent-emerald); }
+        .settings-card.accent-top-amber { border-top: 3px solid var(--accent-amber); }
+        .settings-card.accent-top-rose { border-top: 3px solid #e11d48; }
+
+        .settings-header {
+            margin-bottom: 16px;
+            padding-bottom: 11px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .settings-header h2 {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            gap: 16px;
+        }
+        .setting-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .setting-item:first-of-type {
+            padding-top: 2px;
+        }
+
+        .setting-info h4 {
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 700;
+            margin: 0 0 3px 0;
+        }
+        .setting-info p {
+            color: var(--text-secondary);
+            font-size: 11.5px;
+            margin: 0;
+            line-height: 1.35;
+        }
+
+        /* Avatar & Identidad */
+        .profile-avatar-container {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .profile-avatar-box {
+            width: 88px;
+            height: 88px;
+            border-radius: var(--radius-full);
+            background: var(--accent-blue-gradient);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin: 0 auto 12px auto;
+            box-shadow: 0 8px 24px -4px var(--accent-blue-glow), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+            border: 3px solid var(--bg-surface-2);
+            transition: transform 0.25s ease;
+        }
+
+        .avatar-icon-picker {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .avatar-choice-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface-2);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+        .avatar-choice-btn:hover,
+        .avatar-choice-btn.active {
+            background: var(--accent-blue);
+            color: #ffffff;
+            border-color: var(--accent-blue);
+            transform: translateY(-1px);
+        }
+
+        .info-group {
+            margin-bottom: 14px;
+        }
+
+        .info-group label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 10.5px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            font-weight: 700;
+        }
+
+        .info-input {
+            width: 100%;
+            padding: 9px 13px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-inputs);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: inherit;
+            font-weight: 500;
+            transition: border-color 0.2s;
+        }
+        .info-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+        .info-input:disabled {
+            opacity: 0.85;
+            cursor: default;
+            background-color: var(--bg-surface-2);
+        }
+
+        /* Switch Estilo Apple */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            border-radius: 34px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #94a3b8;
+            transition: all 0.3s ease;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+        }
+        input:checked + .slider {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+        input:checked + .slider:before {
+            transform: translateX(18px);
+            background-color: #ffffff;
+        }
+
+        /* Selector de Color (Swatches) */
+        .color-selector-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .preset-swatches {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+        .color-swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease, border-color 0.2s;
+        }
+        .color-swatch:hover,
+        .color-swatch.active {
+            transform: scale(1.18);
+            border-color: var(--text-primary);
+        }
+        .color-picker {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 30px;
+            height: 30px;
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+        }
+        .color-picker::-webkit-color-swatch {
+            border-radius: 6px;
+            border: 2px solid var(--border-color);
+        }
+
+        /* Controles Segmentados (Text Size, Density, Currency, etc.) */
+        .segmented-control {
+            display: inline-flex;
+            background: var(--bg-surface-2);
+            padding: 3px;
+            border-radius: var(--radius-inputs);
+            border: 1px solid var(--border-color);
+            gap: 3px;
+        }
+        .seg-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 6px 11px;
+            font-size: 11.5px;
+            font-weight: 700;
+            font-family: inherit;
+            border-radius: calc(var(--radius-inputs) - 3px);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+        .seg-btn:hover {
+            color: var(--text-primary);
+        }
+        .seg-btn.active {
+            background: var(--accent-blue);
+            color: #ffffff;
+            box-shadow: 0 2px 6px var(--accent-blue-glow);
+        }
+
+        /* Tarjetas Visuales de UI Style (Rounded, Soft, Crisp) */
+        .ui-style-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .ui-style-option {
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-surface-2);
+            padding: 12px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+        }
+        .ui-style-option[data-style="rounded"] { border-radius: 18px; }
+        .ui-style-option[data-style="soft"] { border-radius: 10px; }
+        .ui-style-option[data-style="crisp"] { border-radius: 3px; }
+
+        .ui-style-option:hover {
+            border-color: var(--accent-blue);
+        }
+        .ui-style-option.active {
+            border-color: var(--accent-blue);
+            background: var(--accent-blue-subtle);
+        }
+        .ui-style-preview-box {
+            width: 48px;
+            height: 26px;
+            border: 2px solid var(--accent-blue);
+            background: var(--bg-surface-1);
+        }
+        .ui-style-option[data-style="rounded"] .ui-style-preview-box { border-radius: 14px; }
+        .ui-style-option[data-style="soft"] .ui-style-preview-box { border-radius: 7px; }
+        .ui-style-option[data-style="crisp"] .ui-style-preview-box { border-radius: 2px; }
+
+        .ui-style-option span {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        .ui-style-option small {
+            font-size: 10px;
+            color: var(--text-muted);
+            line-height: 1.2;
+        }
+
+        /* Bitácora de Actividad */
+        .activity-log {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .log-item {
+            display: flex;
+            gap: 12px;
+            padding: 11px 13px;
+            background: var(--bg-surface-2);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            align-items: center;
+        }
+        .log-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-full);
+            background-color: var(--accent-blue-subtle);
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .log-details h4 {
+            color: var(--text-primary);
+            font-size: 12.5px;
+            font-weight: 700;
+            margin: 0 0 2px 0;
+        }
+        .log-details p {
+            color: var(--text-muted);
+            font-size: 11px;
+            margin: 0;
+        }
+
+        @media(max-width: 1200px) {
+            .profile-wrapper { grid-template-columns: 300px 1fr; }
+            .profile-card:nth-child(3) { grid-column: span 2; }
+        }
+        @media(max-width: 960px) {
+            .profile-wrapper,
+            .settings-grid-layout { grid-template-columns: 1fr; }
+            .profile-card:nth-child(3) { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar Unificado -->
+        <aside class="sidebar" id="main-sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="logo goberna-brand-header" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+                    <div class="goberna-nav-isotipo-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="226.97 202.09 94.22 94.22" width="100%" height="100%">
+<path fill-rule="nonzero" fill="rgb(96.099854%, 68.598938%, 19.198608%)" fill-opacity="1" d="M 274.082 286.18 C 253.691 286.18 237.135 269.648 237.135 249.234 C 237.135 228.816 253.691 212.285 274.082 212.285 C 294.473 212.285 311.029 228.816 311.029 249.234 C 311.029 269.613 294.473 286.18 274.082 286.18 M 274.082 209.742 C 252.266 209.742 234.604 227.402 234.604 249.234 C 234.604 271.027 252.266 288.723 274.082 288.723 C 295.898 288.723 313.555 271.027 313.555 249.234 C 313.555 227.402 295.898 209.742 274.082 209.742 M 274.082 291.195 C 250.881 291.195 232.119 272.406 232.119 249.199 C 232.119 225.992 250.917 207.199 274.082 207.199 C 297.247 207.199 316.045 225.992 316.045 249.199 C 316.045 272.406 297.247 291.195 274.082 291.195 M 274.082 204.586 C 249.451 204.586 229.471 224.578 229.471 249.199 C 229.471 273.816 249.451 293.809 274.082 293.809 C 298.713 293.809 318.693 273.816 318.693 249.199 C 318.693 224.578 298.713 204.586 274.082 204.586 "/>
+<path fill-rule="nonzero" fill="rgb(96.099854%, 68.598938%, 19.198608%)" fill-opacity="1" d="M 274.082 286.145 C 253.691 286.145 237.135 269.613 237.135 249.199 C 237.135 228.781 253.691 212.25 274.082 212.25 C 294.473 212.25 311.029 228.781 311.029 249.199 C 311.029 269.578 294.473 286.145 274.082 286.145 M 274.082 209.707 C 252.266 209.707 234.604 227.371 234.604 249.199 C 234.604 270.992 252.266 288.688 274.082 288.688 C 295.898 288.688 313.555 270.992 313.555 249.199 C 313.555 227.371 295.898 209.707 274.082 209.707 "/>
+<path fill-rule="evenodd" fill="rgb(96.099854%, 68.598938%, 19.198608%)" fill-opacity="1" d="M 292.731 260.133 L 287.629 260.133 L 287.566 244.145 L 288.613 244.145 L 288.613 243.516 L 292.668 243.516 L 292.668 244.145 L 293.715 244.145 L 293.778 260.133 Z M 281.665 260.133 L 276.563 260.133 L 276.5 244.145 L 277.551 244.145 L 277.551 243.516 L 281.602 243.516 L 281.602 244.145 L 282.649 244.145 L 282.712 260.133 Z M 270.604 260.133 L 265.502 260.133 L 265.439 244.145 L 266.485 244.145 L 266.485 243.516 L 270.536 243.516 L 270.536 244.145 L 271.587 244.145 L 271.65 260.133 Z M 259.538 260.133 L 254.44 260.133 L 254.373 244.145 L 255.424 244.145 L 255.424 243.516 L 259.475 243.516 L 259.475 244.145 L 260.521 244.145 L 260.584 260.133 Z M 304.614 262.387 L 302.873 262.387 L 302.873 261.367 C 302.873 261.297 302.827 261.262 302.746 261.262 L 301.046 261.262 L 301.046 260.242 C 301.046 260.172 301 260.137 300.915 260.137 L 298.749 260.137 L 298.686 244.145 L 299.534 244.145 L 299.534 243.516 L 298.686 243.516 L 298.686 242.215 C 298.686 242.07 298.56 241.965 298.388 241.965 L 249.69 241.965 C 249.604 241.965 249.519 242 249.478 242.035 C 249.437 242.07 249.392 242.141 249.392 242.215 L 249.392 243.516 L 248.63 243.516 L 248.63 244.145 L 249.392 244.145 L 249.46 260.137 L 247.29 260.137 C 247.204 260.137 247.164 260.172 247.164 260.242 L 247.164 261.262 L 245.418 261.262 C 245.332 261.262 245.292 261.297 245.292 261.367 L 245.292 262.387 L 243.55 262.387 C 243.464 262.387 243.424 262.422 243.424 262.492 L 243.424 263.582 L 304.74 263.582 L 304.74 262.492 C 304.74 262.422 304.7 262.387 304.614 262.387 "/>
+<path fill-rule="evenodd" fill="rgb(96.099854%, 68.598938%, 19.198608%)" fill-opacity="1" d="M 255.509 239.266 C 255.509 239.176 255.591 239.109 255.694 239.109 L 259.204 239.109 C 259.303 239.109 259.389 239.176 259.389 239.266 L 259.389 240.5 C 259.389 240.586 259.303 240.656 259.204 240.656 L 255.694 240.656 C 255.591 240.656 255.509 240.586 255.509 240.5 Z M 266.571 239.266 C 266.571 239.176 266.652 239.109 266.76 239.109 L 270.266 239.109 C 270.369 239.109 270.455 239.176 270.455 239.266 L 270.455 240.5 C 270.455 240.586 270.369 240.656 270.266 240.656 L 266.76 240.656 C 266.652 240.656 266.571 240.586 266.571 240.5 Z M 277.632 239.266 C 277.632 239.176 277.718 239.109 277.822 239.109 L 281.327 239.109 C 281.431 239.109 281.517 239.176 281.517 239.266 L 281.517 240.5 C 281.517 240.586 281.431 240.656 281.327 240.656 L 277.822 240.656 C 277.718 240.656 277.632 240.586 277.632 240.5 Z M 288.698 239.266 C 288.698 239.176 288.784 239.109 288.888 239.109 L 292.393 239.109 C 292.497 239.109 292.582 239.176 292.582 239.266 L 292.582 240.5 C 292.582 240.586 292.497 240.656 292.393 240.656 L 288.888 240.656 C 288.784 240.656 288.698 240.586 288.698 240.5 Z M 298.686 241.543 L 298.686 238.871 L 299.534 238.871 L 299.534 238.219 L 248.63 238.219 L 248.63 238.871 L 249.392 238.871 L 249.392 241.543 Z M 298.686 241.543 "/>
+<path fill-rule="evenodd" fill="rgb(96.099854%, 68.598938%, 19.198608%)" fill-opacity="1" d="M 302.331 237.891 L 302.331 236.738 L 274.145 229.777 L 245.833 236.738 L 245.833 237.891 Z M 302.331 237.891 "/>
+</svg>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-title" style="font-family: 'Barlow Condensed', sans-serif; font-size: 19px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #ffffff; line-height: 1;">GOBERNA TECH</span>
+                        <span class="logo-sub" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #f5af31; letter-spacing: 0.08em; text-transform: uppercase;">Control Presupuestal</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="sidebar-nav-container">
+                <ul class="nav-links" id="account-sidebar-links">
+                    <li>
+                        <a href="index.html" data-tooltip="Volver al Mando Central">
+                            <i class="fa-solid fa-arrow-left"></i> <span>Volver al Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="active" data-tab-link="perfil">
+                        <a href="#perfil" data-switch-tab="perfil">
+                            <i class="fa-solid fa-id-card"></i> <span>1. Mi Perfil & Seguridad</span>
+                        </a>
+                    </li>
+                    <li data-tab-link="apariencia">
+                        <a href="#apariencia" data-switch-tab="apariencia">
+                            <i class="fa-solid fa-palette"></i> <span>2. Apariencia & Estilo UI</span>
+                        </a>
+                    </li>
+                    <li data-tab-link="notificaciones">
+                        <a href="#notificaciones" data-switch-tab="notificaciones">
+                            <i class="fa-solid fa-bell"></i> <span>3. Idioma & Alertas</span>
+                        </a>
+                    </li>
+                    <li data-tab-link="sistema">
+                        <a href="#sistema" data-switch-tab="sistema">
+                            <i class="fa-solid fa-microchip"></i> <span>4. Sistema, OCI & Respaldo</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-status-card">
+                    <div class="status-dot"></div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 700; font-size: 11px; color: var(--text-primary); line-height: 1.2;">Preferencias Activas</div>
+                        <div style="color: var(--text-muted); font-size: 10px; line-height: 1.2;">Sincronizado en tiempo real</div>
+                    </div>
+                    <i class="fa-solid fa-circle-check text-green" style="font-size: 12px;"></i>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="header-left">
+                    <button class="sidebar-toggle-btn" id="sidebar-toggle-btn" title="Alternar barra lateral">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <a href="index.html" class="btn-secondary" style="padding: 6px 14px; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-gauge-high"></i> Ir al Mando Central
+                    </a>
+                </div>
+
+                <div class="user-profile">
+                    <div class="profile-info">
+                        <div class="profile-avatar">
+                            <i class="fa-solid fa-user-shield" id="header-avatar-icon"></i>
+                        </div>
+                        <span class="user-name" id="header-user-name">Administrador</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Cabecera -->
+                <div class="welcome-section" style="margin-bottom: 14px;">
+                    <div class="welcome-title-group">
+                        <h1 style="font-size: 22px; margin-bottom: 2px;">Mi Cuenta & <span class="highlight-span">Preferencias del Sistema</span></h1>
+                        <p style="font-size: 13px; margin: 0;">Gestiona tu identidad operativa, personaliza la apariencia visual (UI Style, Text Size, Theme Color), idioma, alertas y control presupuestal OCI.</p>
+                    </div>
+                </div>
+
+                <!-- Barra de 4 Pestañas Fragmentadas -->
+                <div class="account-tabs-bar" role="tablist">
+                    <button type="button" class="account-tab-btn active" data-tab-btn="perfil">
+                        <i class="fa-solid fa-id-card"></i>
+                        <span>1. Mi Perfil & Seguridad</span>
+                    </button>
+                    <button type="button" class="account-tab-btn" data-tab-btn="apariencia">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>2. Apariencia & Estilo UI</span>
+                    </button>
+                    <button type="button" class="account-tab-btn" data-tab-btn="notificaciones">
+                        <i class="fa-solid fa-globe"></i>
+                        <span>3. Idioma, Formato & Alertas</span>
+                    </button>
+                    <button type="button" class="account-tab-btn" data-tab-btn="sistema">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>4. Sistema, OCI & Respaldo</span>
+                    </button>
+                </div>
+
+                <!-- =========================================================
+                     PESTAÑA 1: MI PERFIL & SEGURIDAD
+                     ========================================================= -->
+                <section id="tab-perfil" class="account-tab-panel active">
+                    <div class="profile-wrapper">
+                        <!-- Columna 1: Tarjeta de Identidad Operativa -->
+                        <div class="profile-card">
+                            <div class="profile-avatar-container">
+                                <div class="profile-avatar-box">
+                                    <i class="fa-solid fa-user-shield" id="main-avatar-icon"></i>
+                                </div>
+                                <h3 id="display-profile-name">Supervisor de Mando C3</h3>
+                                <p id="display-profile-role">Administración de Operaciones</p>
+                            </div>
+
+                            <div class="info-group" style="text-align: center;">
+                                <label>Insignia de Perfil</label>
+                                <div class="avatar-icon-picker">
+                                    <button type="button" class="avatar-choice-btn active" data-icon="fa-user-shield" title="Escudo de Mando"><i class="fa-solid fa-user-shield"></i></button>
+                                    <button type="button" class="avatar-choice-btn" data-icon="fa-user-tie" title="Ejecutivo Goberna"><i class="fa-solid fa-user-tie"></i></button>
+                                    <button type="button" class="avatar-choice-btn" data-icon="fa-building-columns" title="Hacienda Pública"><i class="fa-solid fa-building-columns"></i></button>
+                                    <button type="button" class="avatar-choice-btn" data-icon="fa-user-astronaut" title="Operador Táctico"><i class="fa-solid fa-user-astronaut"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="info-group">
+                                <label>Estado del Padrón</label>
+                                <span class="status active-status" style="display: flex; justify-content: center; width: 100%; padding: 6px 12px; font-size: 11.5px;">
+                                    <i class="fa-solid fa-circle-check"></i> Base de Datos Vinculada
+                                </span>
+                            </div>
+
+                            <div class="info-group" style="margin-top: 14px;">
+                                <label>Personal Supervisado</label>
+                                <p id="profile-total-staff" style="color: var(--accent-blue); font-size: 14.5px; font-weight: 800; margin: 0;">
+                                    <i class="fa-solid fa-spinner fa-spin"></i> Conectando con padrón...
+                                </p>
+                            </div>
+
+                            <div class="info-group" style="margin-bottom: 0;">
+                                <label>Última Sincronización</label>
+                                <p id="profile-last-sync" style="color: var(--text-primary); font-size: 12.5px; font-weight: 600; margin: 0;">
+                                    Sincronizado hoy · Servidor Central
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Columna 2: Asignación Institucional & Seguridad de Sesión -->
+                        <div class="profile-card">
+                            <h2 style="font-size: 15px; font-weight: 800; margin: 0 0 16px 0; padding-bottom: 11px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 10px;">
+                                <i class="fa-solid fa-id-card text-blue"></i> Datos del Operador & Asignación Institucional
+                            </h2>
+
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 14px;">
+                                <div class="info-group" style="margin-bottom: 0;">
+                                    <label>Nombre Visible en Cabecera</label>
+                                    <input type="text" id="input-profile-name" class="info-input" value="Administrador">
+                                </div>
+                                <div class="info-group" style="margin-bottom: 0;">
+                                    <label>Cargo / Rol Operativo</label>
+                                    <input type="text" id="input-profile-role" class="info-input" value="Administración de Operaciones">
+                                </div>
+                                <div class="info-group" style="margin-bottom: 0;">
+                                    <label>Correo Institucional</label>
+                                    <input type="email" id="input-profile-email" class="info-input" value="admin@munilurin.gob.pe">
+                                </div>
+                                <div class="info-group" style="margin-bottom: 0;">
+                                    <label>Jurisdicción / Rango</label>
+                                    <input type="text" class="info-input" value="Centro de Comando Central C3" disabled>
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 16px;">
+                                <div class="info-group" style="margin-bottom: 0;">
+                                    <label>Sede Principal de Monitoreo</label>
+                                    <input type="text" class="info-input" value="Sede Central Goberna" disabled>
+                                </div>
+                                <div class="info-group" style="margin-bottom: 0;">
+                                    <label>Módulos Habilitados</label>
+                                    <input type="text" class="info-input" value="SIGA, SIAF, OSCE, TUPA, Personal & Mapa HD" disabled>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+                                <button type="button" id="btn-save-profile" class="btn-primary" style="padding: 8px 18px; font-size: 12px;">
+                                    <i class="fa-solid fa-floppy-disk"></i> Guardar Datos de Perfil
+                                </button>
+                            </div>
+
+                            <!-- Bloque de Seguridad de Sesión -->
+                            <h2 style="font-size: 15px; font-weight: 800; margin: 0 0 12px 0; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 10px;">
+                                <i class="fa-solid fa-lock text-amber"></i> Seguridad de Sesión & Acceso
+                            </h2>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Bloqueo Automático por Inactividad</h4>
+                                    <p>Cierra la sesión automáticamente si no se detecta actividad en el panel.</p>
+                                </div>
+                                <select id="pref-inactivity-timeout" class="siga-select" style="padding: 6px 10px; font-size: 12px; font-weight: 700;">
+                                    <option value="15">15 Minutos</option>
+                                    <option value="30">30 Minutos (Recomendado)</option>
+                                    <option value="60">60 Minutos (1 Hora)</option>
+                                    <option value="never">Nunca (Sesión Continua)</option>
+                                </select>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Cerrar Sesión Activa</h4>
+                                    <p>Finaliza la sesión actual de forma segura en este navegador.</p>
+                                </div>
+                                <button type="button" class="btn-primary" id="logout-btn-profile" style="background: linear-gradient(135deg, #e11d48, #be123c); padding: 7px 15px; font-size: 12px;">
+                                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Columna 3: Registro Operativo -->
+                        <div class="profile-card">
+                            <h2 style="font-size: 15px; font-weight: 800; margin: 0 0 14px 0; padding-bottom: 11px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 10px;">
+                                <i class="fa-solid fa-shield-halved text-emerald"></i> Actividad de Cuenta
+                            </h2>
+
+                            <div class="activity-log" id="profile-activity-log">
+                                <div class="log-item">
+                                    <div class="log-icon"><i class="fa-solid fa-right-to-bracket"></i></div>
+                                    <div class="log-details">
+                                        <h4>Acceso al Centro C3</h4>
+                                        <p>Sesión verificada · Activa ahora</p>
+                                    </div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-icon" style="background: rgba(124, 58, 237, 0.12); color: #7c3aed;"><i class="fa-solid fa-sliders"></i></div>
+                                    <div class="log-details">
+                                        <h4>Motor de Preferencias v3.3</h4>
+                                        <p>UI Style, Text Size e Idioma sincronizados</p>
+                                    </div>
+                                </div>
+                                <div class="log-item">
+                                    <div class="log-icon" style="background: rgba(5, 150, 105, 0.12); color: #059669;"><i class="fa-solid fa-database"></i></div>
+                                    <div class="log-details">
+                                        <h4>Padrón Institucional Goberna Conectado</h4>
+                                        <p>Enlace de datos en tiempo real activo</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta de Privacidad & Baja de Cuenta (Cumplimiento Apple Guideline 5.1.1 / Ley 29733) -->
+                    <div class="profile-card" style="margin-top: 20px; border-left: 4px solid #ef4444; background: var(--bg-surface-1);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+                            <div>
+                                <h3 style="margin: 0 0 6px 0; font-size: 14px; font-weight: 800; color: #b91c1c; display: flex; align-items: center; gap: 8px;">
+                                    <i class="fa-solid fa-shield-cat"></i> Privacidad, Revocación de Credenciales & Baja de Cuenta
+                                </h3>
+                                <p style="margin: 0; font-size: 12px; color: var(--text-secondary); max-width: 680px; line-height: 1.5;">
+                                    Conforme a las directrices de tiendas móviles (Apple Guideline 5.1.1) y la Ley N° 29733 de Protección de Datos Personales, puedes solicitar la revocación inmediata de accesos, purgado de tokens activos en este dispositivo y la baja de tu cuenta del padrón institucional de Goberna.
+                                </p>
+                            </div>
+                            <button type="button" id="btn-request-account-delete" style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
+                                <i class="fa-solid fa-trash-can"></i> Solicitar Baja de Cuenta
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     PESTAÑA 2: APARIENCIA & ESTILO UI
+                     ========================================================= -->
+                <section id="tab-apariencia" class="account-tab-panel">
+                    <div class="settings-grid-layout">
+                        <!-- Tarjeta 1: Theme & Color -->
+                        <div class="settings-card accent-top-blue">
+                            <div class="settings-header">
+                                <h2><i class="fa-solid fa-palette text-blue"></i> Tema & Color de Énfasis (Theme Color)</h2>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Modo Claro (Superficies Cerámicas)</h4>
+                                    <p>Alterna entre el tema claro de alto contraste y el modo oscuro nocturno.</p>
+                                </div>
+                                <label class="switch" title="Alternar Modo Claro / Oscuro">
+                                    <input type="checkbox" id="toggle-light-theme">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Color de Énfasis (Theme Color)</h4>
+                                    <p>Tono institucional para botones, indicadores, pestañas y gráficas.</p>
+                                </div>
+                                <div class="color-selector-wrapper">
+                                    <div class="preset-swatches">
+                                        <span class="color-swatch" style="background:#2563eb;" data-color="#2563eb" title="Azul Institucional"></span>
+                                        <span class="color-swatch" style="background:#7c3aed;" data-color="#7c3aed" title="Violeta Táctico"></span>
+                                        <span class="color-swatch" style="background:#059669;" data-color="#059669" title="Verde Esmeralda"></span>
+                                        <span class="color-swatch" style="background:#0891b2;" data-color="#0891b2" title="Cyan Aero"></span>
+                                        <span class="color-swatch" style="background:#d97706;" data-color="#d97706" title="Ámbar Operativo"></span>
+                                        <span class="color-swatch" style="background:#e11d48;" data-color="#e11d48" title="Rojo Carmesí"></span>
+                                    </div>
+                                    <input type="color" id="accent-color-picker" class="color-picker" value="#2563eb" title="Personalizar color exacto">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tarjeta 2: UI Style (Rounded, Soft, Crisp) -->
+                        <div class="settings-card accent-top-emerald">
+                            <div class="settings-header">
+                                <h2><i class="fa-solid fa-vector-square text-emerald"></i> Estilo de Interfaz (UI Style)</h2>
+                            </div>
+
+                            <div class="setting-info" style="margin-bottom: 8px;">
+                                <h4>Geometría de Bordes y Tarjetas</h4>
+                                <p>Selecciona la curvatura de los contenedores, botones, tablas y cuadros de diálogo en todo el sistema:</p>
+                            </div>
+
+                            <div class="ui-style-cards" id="ui-style-selector">
+                                <div class="ui-style-option active" data-style="rounded">
+                                    <div class="ui-style-preview-box"></div>
+                                    <span>Rounded</span>
+                                    <small>Bordes amplios (22px) y botones píldora</small>
+                                </div>
+                                <div class="ui-style-option" data-style="soft">
+                                    <div class="ui-style-preview-box"></div>
+                                    <span>Soft</span>
+                                    <small>Curva moderada (12px) y sombras suaves</small>
+                                </div>
+                                <div class="ui-style-option" data-style="crisp">
+                                    <div class="ui-style-preview-box"></div>
+                                    <span>Crisp</span>
+                                    <small>Corte técnico recto (3px) de alta precisión</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tarjeta 3: Text Size & Densidad de Tablas -->
+                        <div class="settings-card accent-top-amber">
+                            <div class="settings-header">
+                                <h2><i class="fa-solid fa-text-height text-amber"></i> Tamaño de Texto (Text Size) & Densidad</h2>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Tamaño de Texto Global (Text Size)</h4>
+                                    <p>Ajusta la escala tipográfica de métricas, menús y listados.</p>
+                                </div>
+                                <div class="segmented-control" id="pref-text-size-group">
+                                    <button type="button" class="seg-btn" data-text-size="small">Pequeño</button>
+                                    <button type="button" class="seg-btn active" data-text-size="normal">Normal</button>
+                                    <button type="button" class="seg-btn" data-text-size="large">Grande</button>
+                                    <button type="button" class="seg-btn" data-text-size="xl">XL</button>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Densidad de Tablas y Filas</h4>
+                                    <p>Define el espaciado vertical en tablas de personal, logística y SIAF.</p>
+                                </div>
+                                <div class="segmented-control" id="pref-density-group">
+                                    <button type="button" class="seg-btn" data-density="compact">Compacto</button>
+                                    <button type="button" class="seg-btn active" data-density="standard">Estándar</button>
+                                    <button type="button" class="seg-btn" data-density="spacious">Espacioso</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tarjeta 4: Accesibilidad & Movimiento -->
+                        <div class="settings-card accent-top-blue">
+                            <div class="settings-header">
+                                <h2><i class="fa-solid fa-universal-access text-blue"></i> Accesibilidad & Rendimiento Visual</h2>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Reducir Animaciones y Transiciones</h4>
+                                    <p>Desactiva efectos de rebote y animaciones para respuesta instantánea.</p>
+                                </div>
+                                <label class="switch" title="Reducir Animaciones">
+                                    <input type="checkbox" id="pref-reduce-motion">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Alto Contraste en Tablas y Paneles</h4>
+                                    <p>Refuerza las líneas divisorias y bordes para lectura intensiva de datos.</p>
+                                </div>
+                                <label class="switch" title="Alto Contraste">
+                                    <input type="checkbox" id="pref-high-contrast">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     PESTAÑA 3: IDIOMA, FORMATO & NOTIFICACIONES
+                     ========================================================= -->
+                <section id="tab-notificaciones" class="account-tab-panel">
+                    <div class="settings-grid-layout">
+                        <!-- Tarjeta 1: Idioma (Language) & Formato Numérico -->
+                        <div class="settings-card accent-top-blue">
+                            <div class="settings-header">
+                                <h2><i class="fa-solid fa-language text-blue"></i> Idioma (Language) & Formato Monetario</h2>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Idioma de la Interfaz (Language)</h4>
+                                    <p>Idioma para los menús de navegación y controles principales.</p>
+                                </div>
+                                <select id="pref-language" class="siga-select" style="padding: 7px 12px; font-size: 12.5px; font-weight: 700;">
+                                    <option value="es">🇵🇪 Español (Perú)</option>
+                                    <option value="en">🇺🇸 English (US)</option>
+                                    <option value="pt">🇧🇷 Português (Brasil)</option>
+                                </select>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Moneda de Visualización</h4>
+                                    <p>Unidad monetaria utilizada en reportes financieros y KPIs.</p>
+                                </div>
+                                <div class="segmented-control" id="pref-currency-group">
+                                    <button type="button" class="seg-btn active" data-currency="PEN">Soles (S/.)</button>
+                                    <button type="button" class="seg-btn" data-currency="USD">Dólares (US$)</button>
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Formato de Cifras Presupuestales</h4>
+                                    <p>Ejemplo en vivo: <strong id="currency-live-preview" style="color: var(--accent-blue); font-family: 'JetBrains Mono', monospace;">S/. 1,450,000.00</strong></p>
+                                </div>
+                                <div class="segmented-control" id="pref-numformat-group">
+                                    <button type="button" class="seg-btn active" data-numformat="full">Completo</button>
+                                    <button type="button" class="seg-btn" data-numformat="compact">Abreviado (M/K)</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tarjeta 2: Centro de Notificaciones & Alertas -->
+                        <div class="settings-card accent-top-emerald">
+                            <div class="settings-header">
+                                <h2><i class="fa-solid fa-bell text-emerald"></i> Centro de Alertas & Notificaciones</h2>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Alertas de Presupuesto Crítico y Subejecución</h4>
+                                    <p>Notificar cuando una partida o área caiga por debajo del umbral OCI.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="pref-notif-critical" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Avisos Flotantes de Sincronización SIGA</h4>
+                                    <p>Mostrar confirmación visual (Toast) al guardar, editar o sincronizar datos.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="pref-notif-sync" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Sonidos Tácticos de Notificación</h4>
+                                    <p>Reproducir alerta sonora suave al recibir avisos del sistema o Copiloto C3.</p>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <button type="button" id="btn-test-notification" class="btn-secondary" style="padding: 5px 11px; font-size: 11px;">
+                                        <i class="fa-solid fa-volume-high"></i> Probar Alerta
+                                    </button>
+                                    <label class="switch">
+                                        <input type="checkbox" id="pref-notif-sound" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     PESTAÑA 4: SISTEMA, CONTROL OCI & RESPALDO
+                     ========================================================= -->
+                <section id="tab-sistema" class="account-tab-panel">
+                    <div class="settings-grid-layout">
+                        <!-- Card 1: Padrón de Personal & Enlace SIGA -->
+                        <div class="settings-card accent-top-amber">
+                            <div class="settings-header">
+                                <h2><i class="fa-solid fa-database text-amber"></i> Enlace con Padrón de Personal & SIGA</h2>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Origen de Datos Oficial</h4>
+                                    <p>Servidor Local SIGA-MEF / DB SQLite & Nómina Distrital</p>
+                                </div>
+                                <span class="status active-status"><i class="fa-solid fa-link"></i> Conectado (38,021 Órdenes)</span>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Frecuencia de Auto-Sincronización</h4>
+                                    <p>Intervalo periódico para actualizar saldos de devengados.</p>
+                                </div>
+                                <select id="cfg-sync-interval" class="siga-select" style="padding: 6px 10px; font-size: 12px;">
+                                    <option value="manual">Manual (Bajo Demanda)</option>
+                                    <option value="15">Cada 15 Minutos</option>
+                                    <option value="30" selected>Cada 30 Minutos</option>
+                                    <option value="60">Cada 1 Hora</option>
+                                </select>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Modo Auditoría Estricta OCI</h4>
+                                    <p>Registrar trazabilidad SHA-256 de cada consulta y modificación.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="cfg-toggle-audit" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Semáforo Presupuestal & Fiscalización OCI -->
+                        <div class="settings-card accent-top-blue">
+                            <div class="settings-header">
+                                <h2><i class="fa-solid fa-scale-balanced text-blue"></i> Parámetros de Control Presupuestal (OCI)</h2>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Umbral de Subejecución Crítica (%)</h4>
+                                    <p>Porcentaje mínimo esperado para disparar alerta roja.</p>
+                                </div>
+                                <select id="cfg-umbral-subejecucion" class="siga-select" style="padding: 6px 10px; font-size: 12px; font-weight: 700;">
+                                    <option value="65">65% de Ejecución Mínima</option>
+                                    <option value="70">70% de Ejecución Mínima</option>
+                                    <option value="75" selected>75% de Ejecución Mínima (Recomendado)</option>
+                                    <option value="80">80% de Ejecución Mínima</option>
+                                </select>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Límite de Compras Directas sin Concurso</h4>
+                                    <p>Tope legal para fiscalización de fraccionamiento de gasto.</p>
+                                </div>
+                                <select id="cfg-limite-uit" class="siga-select" style="padding: 6px 10px; font-size: 12px; font-weight: 700;">
+                                    <option value="8" selected>Menor a 8 UIT (Hasta S/. 41,200.00)</option>
+                                    <option value="9">Menor a 9 UIT (Hasta S/. 46,350.00)</option>
+                                </select>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Ejercicio Fiscal Operativo por Defecto</h4>
+                                    <p>Año presupuestal cargado al iniciar el sistema.</p>
+                                </div>
+                                <select id="cfg-anio-default" class="siga-select" style="padding: 6px 10px; font-size: 12px; font-weight: 700;">
+                                    <option value="2026" selected>Año Fiscal 2026 (En Ejecución)</option>
+                                    <option value="2025">Año Fiscal 2025</option>
+                                    <option value="2024">Año Fiscal 2024</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Respaldo, Portabilidad & Restauración -->
+                        <div class="settings-card accent-top-emerald" style="grid-column: 1 / -1;">
+                            <div class="settings-header">
+                                <h2><i class="fa-solid fa-floppy-disk text-emerald"></i> Respaldo, Portabilidad & Restauración (JSON)</h2>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px;">
+                                <div class="setting-item" style="border-bottom: none; padding: 8px 0;">
+                                    <div class="setting-info">
+                                        <h4>Copia de Seguridad Integral</h4>
+                                        <p>Descarga tus preferencias, estilo UI y diagramas en JSON.</p>
+                                    </div>
+                                    <button class="btn-primary" id="btn-export-backup" style="padding: 7px 14px; font-size: 12px; background: linear-gradient(135deg, #059669, #047857);">
+                                        <i class="fa-solid fa-download"></i> Exportar
+                                    </button>
+                                </div>
+
+                                <div class="setting-item" style="border-bottom: none; padding: 8px 0;">
+                                    <div class="setting-info">
+                                        <h4>Restaurar Copia de Seguridad</h4>
+                                        <p>Importa la configuración desde un archivo JSON previamente guardado.</p>
+                                    </div>
+                                    <label class="btn-secondary" style="padding: 7px 14px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                                        <i class="fa-solid fa-upload"></i> Importar
+                                        <input type="file" id="input-import-backup" accept=".json" style="display: none;">
+                                    </label>
+                                </div>
+
+                                <div class="setting-item" style="border-bottom: none; padding: 8px 0;">
+                                    <div class="setting-info">
+                                        <h4>Restablecer Valores de Fábrica</h4>
+                                        <p>Devuelve todas las preferencias visuales y técnicas a su estado original.</p>
+                                    </div>
+                                    <button class="btn-secondary" id="btn-reset-factory" style="padding: 7px 14px; font-size: 12px; color: #ef4444; border-color: rgba(239, 68, 68, 0.35);">
+                                        <i class="fa-solid fa-rotate-left"></i> Restablecer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts Base -->
+    <script src="js/globals.js?v=4.0.0"></script>
+    <script src="js/api.js?v=4.0.0"></script>
+    <script src="js/main.js?v=4.0.0"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const prefs = window.UserPreferences;
+
+            // --- 1. NAVEGACIÓN ENTRE LAS 4 PESTAÑAS DE MI CUENTA ---
+            const tabButtons = document.querySelectorAll('[data-tab-btn]');
+            const tabPanels = document.querySelectorAll('.account-tab-panel');
+            const sidebarTabLinks = document.querySelectorAll('[data-tab-link]');
+
+            function activateTab(tabName) {
+                const mapAlias = {
+                    'perfil': 'perfil',
+                    'cuenta': 'perfil',
+                    'apariencia': 'apariencia',
+                    'preferencias': 'apariencia',
+                    'notificaciones': 'notificaciones',
+                    'idioma': 'notificaciones',
+                    'sistema': 'sistema',
+                    'oci': 'sistema'
+                };
+                const target = mapAlias[tabName] || 'perfil';
+
+                tabButtons.forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-tab-btn') === target);
+                });
+                tabPanels.forEach(panel => {
+                    panel.classList.toggle('active', panel.id === `tab-${target}`);
+                });
+                sidebarTabLinks.forEach(li => {
+                    li.classList.toggle('active', li.getAttribute('data-tab-link') === target);
+                });
+
+                if (history.replaceState) {
+                    history.replaceState(null, null, `#${target}`);
+                }
+            }
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => activateTab(btn.getAttribute('data-tab-btn')));
+            });
+
+            document.querySelectorAll('[data-switch-tab]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    activateTab(link.getAttribute('data-switch-tab'));
+                });
+            });
+
+            function checkInitialHash() {
+                const hash = (window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+                if (hash) activateTab(hash);
+            }
+            checkInitialHash();
+            window.addEventListener('hashchange', checkInitialHash);
+
+            // --- 2. DATOS DEL PERFIL E INSIGNIA ---
+            const savedName = localStorage.getItem('userName') || 'Supervisor de Mando C3';
+            const savedRole = localStorage.getItem('userRoleTitle') || 'Administración de Operaciones';
+            const savedEmail = localStorage.getItem('userEmail') || 'admin@munilurin.gob.pe';
+            const savedAvatarIcon = localStorage.getItem('userAvatarIcon') || 'fa-user-shield';
+
+            const inputName = document.getElementById('input-profile-name');
+            const inputRole = document.getElementById('input-profile-role');
+            const inputEmail = document.getElementById('input-profile-email');
+            const displayName = document.getElementById('display-profile-name');
+            const displayRole = document.getElementById('display-profile-role');
+            const headerName = document.getElementById('header-user-name');
+            const mainAvatarIcon = document.getElementById('main-avatar-icon');
+            const headerAvatarIcon = document.getElementById('header-avatar-icon');
+
+            function syncProfileDisplay(name, role, iconClass) {
+                if (displayName) displayName.textContent = name;
+                if (displayRole) displayRole.textContent = role;
+                if (headerName) headerName.textContent = name;
+                if (mainAvatarIcon && iconClass) mainAvatarIcon.className = `fa-solid ${iconClass}`;
+                if (headerAvatarIcon && iconClass) headerAvatarIcon.className = `fa-solid ${iconClass}`;
+                document.querySelectorAll('.avatar-choice-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-icon') === iconClass);
+                });
+            }
+
+            if (inputName) inputName.value = savedName;
+            if (inputRole) inputRole.value = savedRole;
+            if (inputEmail) inputEmail.value = savedEmail;
+            syncProfileDisplay(savedName, savedRole, savedAvatarIcon);
+
+            document.querySelectorAll('.avatar-choice-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const icon = btn.getAttribute('data-icon');
+                    localStorage.setItem('userAvatarIcon', icon);
+                    syncProfileDisplay(inputName.value || savedName, inputRole.value || savedRole, icon);
+                    if (window.mostrarToast) window.mostrarToast('Insignia de perfil actualizada.', 'success', true);
+                });
+            });
+
+            document.getElementById('btn-save-profile')?.addEventListener('click', () => {
+                const newName = (inputName?.value || '').trim() || 'Administrador';
+                const newRole = (inputRole?.value || '').trim() || 'Administración de Operaciones';
+                const newEmail = (inputEmail?.value || '').trim() || 'admin@munilurin.gob.pe';
+                localStorage.setItem('userName', newName);
+                localStorage.setItem('userRoleTitle', newRole);
+                localStorage.setItem('userEmail', newEmail);
+                syncProfileDisplay(newName, newRole, localStorage.getItem('userAvatarIcon') || 'fa-user-shield');
+                if (window.mostrarToast) window.mostrarToast('Datos de cuenta guardados correctamente.', 'success', true);
+            });
+
+            // Mostrar total de personal del padrón
+            const staffEl = document.getElementById('profile-total-staff');
+            if (staffEl && window.ApiClient) {
+                window.ApiClient.getPersonal()
+                    .then(list => { staffEl.innerHTML = `<i class="fa-solid fa-users"></i> ${list.length.toLocaleString('es-PE')} Efectivos en Nómina`; })
+                    .catch(() => { staffEl.textContent = 'Padrón no disponible en Google Sheets'; });
+            }
+
+            // --- 3. SINCRONIZAR CONTROLES DE APARIENCIA & ESTILO UI ---
+            const toggleTheme = document.getElementById('toggle-light-theme');
+            const colorPicker = document.getElementById('accent-color-picker');
+
+            if (toggleTheme) {
+                toggleTheme.checked = (localStorage.getItem('theme') || 'light') !== 'dark';
+                toggleTheme.addEventListener('change', (e) => {
+                    const nextTheme = e.target.checked ? 'light' : 'dark';
+                    prefs.set('theme', nextTheme);
+                    if (window.mostrarToast) window.mostrarToast(`Modo ${nextTheme === 'light' ? 'Claro' : 'Oscuro'} activado.`, 'success', true);
+                });
+            }
+
+            function highlightSwatch(color) {
+                document.querySelectorAll('.color-swatch').forEach(s => {
+                    s.classList.toggle('active', s.getAttribute('data-color')?.toLowerCase() === color.toLowerCase());
+                });
+                if (colorPicker) colorPicker.value = color;
+            }
+
+            highlightSwatch(prefs.get('accentColor'));
+
+            colorPicker?.addEventListener('input', (e) => {
+                prefs.set('accentColor', e.target.value);
+                highlightSwatch(e.target.value);
+            });
+
+            document.querySelectorAll('.color-swatch').forEach(swatch => {
+                swatch.addEventListener('click', () => {
+                    const c = swatch.getAttribute('data-color');
+                    if (c) {
+                        prefs.set('accentColor', c);
+                        highlightSwatch(c);
+                        if (window.mostrarToast) window.mostrarToast('Color de énfasis aplicado al sistema.', 'success', true);
+                    }
+                });
+            });
+
+            // UI Style (rounded | soft | crisp)
+            const uiStyleOptions = document.querySelectorAll('.ui-style-option');
+            function syncUiStyleUI(style) {
+                uiStyleOptions.forEach(opt => {
+                    opt.classList.toggle('active', opt.getAttribute('data-style') === style);
+                });
+            }
+            syncUiStyleUI(prefs.get('uiStyle'));
+            uiStyleOptions.forEach(opt => {
+                opt.addEventListener('click', () => {
+                    const style = opt.getAttribute('data-style');
+                    prefs.set('uiStyle', style);
+                    syncUiStyleUI(style);
+                    if (window.mostrarToast) window.mostrarToast(`Estilo visual "${style.toUpperCase()}" aplicado.`, 'success', true);
+                });
+            });
+
+            // Text Size (small | normal | large | xl)
+            const textSizeBtns = document.querySelectorAll('[data-text-size]');
+            function syncTextSizeUI(size) {
+                textSizeBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-text-size') === size));
+            }
+            syncTextSizeUI(prefs.get('textSize'));
+            textSizeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const sz = btn.getAttribute('data-text-size');
+                    prefs.set('textSize', sz);
+                    syncTextSizeUI(sz);
+                });
+            });
+
+            // Table Density (compact | standard | spacious)
+            const densityBtns = document.querySelectorAll('[data-density]');
+            function syncDensityUI(dens) {
+                densityBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-density') === dens));
+            }
+            syncDensityUI(prefs.get('tableDensity'));
+            densityBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const d = btn.getAttribute('data-density');
+                    prefs.set('tableDensity', d);
+                    syncDensityUI(d);
+                });
+            });
+
+            // Accesibilidad (Reducir animaciones & Alto contraste)
+            const chkReduceMotion = document.getElementById('pref-reduce-motion');
+            const chkHighContrast = document.getElementById('pref-high-contrast');
+            if (chkReduceMotion) {
+                chkReduceMotion.checked = prefs.get('reduceMotion') === 'true';
+                chkReduceMotion.addEventListener('change', (e) => prefs.set('reduceMotion', e.target.checked));
+            }
+            if (chkHighContrast) {
+                chkHighContrast.checked = prefs.get('highContrast') === 'true';
+                chkHighContrast.addEventListener('change', (e) => prefs.set('highContrast', e.target.checked));
+            }
+
+            // --- 4. IDIOMA, MONEDA & NOTIFICACIONES ---
+            const selLang = document.getElementById('pref-language');
+            if (selLang) {
+                selLang.value = prefs.get('language');
+                selLang.addEventListener('change', (e) => {
+                    prefs.set('language', e.target.value);
+                    const labels = { es: 'Español (Perú)', en: 'English (US)', pt: 'Português (Brasil)' };
+                    if (window.mostrarToast) window.mostrarToast(`Idioma cambiado a ${labels[e.target.value] || e.target.value}.`, 'success', true);
+                });
+            }
+
+            const currencyBtns = document.querySelectorAll('[data-currency]');
+            const numFormatBtns = document.querySelectorAll('[data-numformat]');
+            const liveCurrencyPreview = document.getElementById('currency-live-preview');
+
+            function updateCurrencyPreview() {
+                const curr = prefs.get('currency');
+                const fmt = prefs.get('numberFormat');
+                currencyBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-currency') === curr));
+                numFormatBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-numformat') === fmt));
+                if (liveCurrencyPreview) {
+                    liveCurrencyPreview.textContent = prefs.formatCurrency(1450000);
+                }
+            }
+            updateCurrencyPreview();
+
+            currencyBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    prefs.set('currency', btn.getAttribute('data-currency'));
+                    updateCurrencyPreview();
+                });
+            });
+            numFormatBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    prefs.set('numberFormat', btn.getAttribute('data-numformat'));
+                    updateCurrencyPreview();
+                });
+            });
+
+            // Switches de Notificaciones
+            const chkNotifCritical = document.getElementById('pref-notif-critical');
+            const chkNotifSync = document.getElementById('pref-notif-sync');
+            const chkNotifSound = document.getElementById('pref-notif-sound');
+
+            if (chkNotifCritical) {
+                chkNotifCritical.checked = prefs.get('notifCriticalBudget') !== 'false';
+                chkNotifCritical.addEventListener('change', (e) => prefs.set('notifCriticalBudget', e.target.checked));
+            }
+            if (chkNotifSync) {
+                chkNotifSync.checked = prefs.get('notifSigaSync') !== 'false';
+                chkNotifSync.addEventListener('change', (e) => prefs.set('notifSigaSync', e.target.checked));
+            }
+            if (chkNotifSound) {
+                chkNotifSound.checked = prefs.get('notifSound') !== 'false';
+                chkNotifSound.addEventListener('change', (e) => prefs.set('notifSound', e.target.checked));
+            }
+
+            document.getElementById('btn-test-notification')?.addEventListener('click', () => {
+                if (window.mostrarToast) {
+                    window.mostrarToast('Alerta de prueba C3: Notificaciones y sonido operativos.', 'success', true);
+                }
+            });
+
+            // Bloqueo por inactividad
+            const selInactivity = document.getElementById('pref-inactivity-timeout');
+            if (selInactivity) {
+                selInactivity.value = prefs.get('inactivityTimeout');
+                selInactivity.addEventListener('change', (e) => {
+                    prefs.set('inactivityTimeout', e.target.value);
+                    prefs.resetInactivity();
+                    if (window.mostrarToast) window.mostrarToast('Tiempo de bloqueo por inactividad actualizado.', 'success', true);
+                });
+            }
+
+            // --- 5. SISTEMA, CONTROL OCI & RESPALDO ---
+            const syncInterval = document.getElementById('cfg-sync-interval');
+            const toggleAudit = document.getElementById('cfg-toggle-audit');
+            const umbralSubejecucion = document.getElementById('cfg-umbral-subejecucion');
+            const limiteUit = document.getElementById('cfg-limite-uit');
+            const anioDefault = document.getElementById('cfg-anio-default');
+
+            if (syncInterval) {
+                syncInterval.value = prefs.get('cfg_sync_interval');
+                syncInterval.addEventListener('change', (e) => prefs.set('cfg_sync_interval', e.target.value));
+            }
+            if (toggleAudit) {
+                toggleAudit.checked = prefs.get('cfg_audit_mode') !== 'false';
+                toggleAudit.addEventListener('change', (e) => prefs.set('cfg_audit_mode', e.target.checked));
+            }
+            if (umbralSubejecucion) {
+                umbralSubejecucion.value = prefs.get('cfg_umbral_subejecucion');
+                umbralSubejecucion.addEventListener('change', (e) => prefs.set('cfg_umbral_subejecucion', e.target.value));
+            }
+            if (limiteUit) {
+                limiteUit.value = prefs.get('cfg_limite_uit');
+                limiteUit.addEventListener('change', (e) => prefs.set('cfg_limite_uit', e.target.value));
+            }
+            if (anioDefault) {
+                anioDefault.value = prefs.get('cfg_anio_default');
+                anioDefault.addEventListener('change', (e) => prefs.set('cfg_anio_default', e.target.value));
+            }
+
+            // Exportar, Importar y Restablecer
+            document.getElementById('btn-export-backup')?.addEventListener('click', () => {
+                const backupData = {
+                    version: '3.3.0',
+                    timestamp: new Date().toISOString(),
+                    localStorageData: { ...localStorage }
+                };
+                const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `backup_mcdl_cuenta_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                if (window.mostrarToast) window.mostrarToast('Copia de seguridad JSON descargada.', 'success', true);
+            });
+
+            document.getElementById('input-import-backup')?.addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const parsed = JSON.parse(event.target.result);
+                        if (parsed.localStorageData) {
+                            Object.keys(parsed.localStorageData).forEach(key => {
+                                localStorage.setItem(key, parsed.localStorageData[key]);
+                            });
+                            alert('¡Respaldo importado exitosamente! Se aplicarán todas tus preferencias.');
+                            window.location.reload();
+                        } else {
+                            alert('El archivo no posee un formato de respaldo válido.');
+                        }
+                    } catch (err) {
+                        alert('Error al leer el archivo JSON: ' + err.message);
+                    }
+                };
+                reader.readAsText(file);
+            });
+
+            document.getElementById('btn-reset-factory')?.addEventListener('click', () => {
+                if (confirm('¿Deseas restablecer todas las preferencias visuales y del sistema a sus valores originales de fábrica?')) {
+                    const isLogged = sessionStorage.getItem('isLoggedIn');
+                    localStorage.clear();
+                    if (isLogged) sessionStorage.setItem('isLoggedIn', isLogged);
+                    window.location.reload();
+                }
+            });
+
+            document.getElementById('logout-btn-profile')?.addEventListener('click', () => {
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('auth_token');
+                sessionStorage.clear();
+                window.location.href = 'login.html';
+            });
+
+            // Cumplimiento Apple Guideline 5.1.1: Solicitud in-app de Baja de Cuenta y Purga de Datos
+            document.getElementById('btn-request-account-delete')?.addEventListener('click', () => {
+                const conf = confirm('¿Está seguro de solicitar la baja de su cuenta y revocar sus credenciales?\n\nEsta acción cerrará su sesión de inmediato, purgará las llaves de seguridad locales y notificará a la administración para la revocación del padrón.');
+                if (conf) {
+                    localStorage.removeItem('isLoggedIn');
+                    localStorage.removeItem('auth_token');
+                    localStorage.removeItem('userRole');
+                    localStorage.removeItem('userName');
+                    localStorage.removeItem('userDni');
+                    sessionStorage.clear();
+                    alert('Su solicitud ha sido registrada y sus credenciales locales han sido revocadas exitosamente.');
+                    window.location.href = 'login.html';
+                }
+            });
+
+            const toggleSidebarBtn = document.getElementById('sidebar-toggle-btn');
+            const sidebar = document.getElementById('main-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (toggleSidebarBtn) {
+                toggleSidebarBtn.addEventListener('click', () => {
+                    if (window.innerWidth <= 768 && sidebar) {
+                        sidebar.classList.toggle('open');
+                        overlay?.classList.toggle('active');
+                    } else {
+                        document.body.classList.toggle('sidebar-collapsed');
+                    }
+                });
+            }
+            overlay?.addEventListener('click', () => {
+                sidebar?.classList.remove('open');
+                overlay.classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>

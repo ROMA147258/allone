@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso al Centro de Comando - GOBERNA | SGTI Municipal</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #04213c;
+            --bg-surface: rgba(7, 46, 81, 0.88);
+            --text-primary: #ffffff;
+            --text-secondary: #b4c2d1;
+            --text-muted: #8ea1b6;
+            --ambar: #f5af31;
+            --ambar-hover: #ffbf47;
+            --ambar-glow: rgba(245, 175, 49, 0.35);
+            --border-glass: rgba(180, 194, 209, 0.20);
+            --border-highlight: rgba(245, 175, 49, 0.45);
+            --shadow-elevation: 0 30px 80px -20px rgba(0, 0, 0, 0.85), 0 0 45px rgba(245, 175, 49, 0.15);
+            --transition-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+            --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+            --f-texto: "IBM Plex Sans", system-ui, sans-serif;
+            --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--f-texto);
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            background-image: 
+                radial-gradient(rgba(180, 194, 209, 0.12) 1px, transparent 1px),
+                radial-gradient(ellipse at 50% 0%, rgba(245, 175, 49, 0.15) 0%, transparent 70%);
+            background-size: 32px 32px, 100% 100%;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ─── AMBIENT GLOW ORBS (MOTION ANIMATED) ─── */
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .ambient-orb-1 {
+            width: 520px;
+            height: 520px;
+            background: radial-gradient(circle, rgba(245, 175, 49, 0.20) 0%, rgba(7, 46, 81, 0.15) 70%, transparent 100%);
+            top: -150px;
+            left: -150px;
+        }
+
+        .ambient-orb-2 {
+            width: 480px;
+            height: 480px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(4, 33, 60, 0.10) 70%, transparent 100%);
+            bottom: -160px;
+            right: -140px;
+        }
+
+        .ambient-orb-3 {
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle, rgba(245, 175, 49, 0.14) 0%, transparent 70%);
+            top: 40%;
+            left: 55%;
+        }
+
+        /* ─── CONTENEDOR GLASSMORPHIC PREMIUM ─── */
+        .login-container {
+            background: var(--bg-surface);
+            backdrop-filter: blur(28px) saturate(180%);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            border: 1px solid var(--border-glass);
+            border-top: 1.5px solid var(--border-highlight);
+            padding: 44px 40px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: var(--shadow-elevation);
+            z-index: 10;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        /* Top Pill Badge */
+        .header-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(245, 175, 49, 0.12);
+            border: 1px solid rgba(245, 175, 49, 0.35);
+            border-radius: 9999px;
+            font-family: var(--f-mono);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--ambar);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .pulse-beacon {
+            width: 8px;
+            height: 8px;
+            background-color: var(--ambar);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--ambar);
+            display: inline-block;
+            animation: beaconGlow 1.8s ease-in-out infinite;
+        }
+
+        @keyframes beaconGlow {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.6; }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .logo-badge {
+            width: 76px;
+            height: 76px;
+            border-radius: 22px;
+            background: rgba(4, 33, 60, 0.85);
+            border: 1px solid var(--border-glass);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px var(--ambar-glow);
+            transition: transform 0.3s var(--transition-smooth);
+            overflow: hidden;
+            padding: 6px;
+        }
+
+        .logo-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .logo-badge:hover {
+            transform: scale(1.06);
+            border-color: var(--ambar);
+        }
+
+        .login-header h1 {
+            font-family: var(--f-display);
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+
+        .login-header p {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        /* ─── FORMULARIO & INPUTS ─── */
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            color: var(--text-secondary);
+            font-size: 15px;
+            transition: color 0.2s ease, transform 0.2s ease;
+            pointer-events: none;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 13px 16px 13px 44px;
+            background-color: rgba(4, 33, 60, 0.75);
+            border: 1px solid var(--border-glass);
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            font-family: var(--f-texto);
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--ambar);
+            background-color: rgba(4, 33, 60, 0.95);
+            box-shadow: 0 0 0 3px rgba(245, 175, 49, 0.25);
+        }
+
+        .form-control:focus + .input-icon,
+        .input-wrapper:focus-within .input-icon {
+            color: var(--ambar);
+            transform: scale(1.15);
+        }
+
+        /* ─── BOTÓN DE SUBMIT ─── */
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: var(--ambar);
+            color: #04213c;
+            border: 1px solid var(--ambar);
+            border-radius: 10px;
+            font-family: var(--f-display);
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.25s var(--transition-smooth);
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(245, 175, 49, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            background: var(--ambar-hover);
+            box-shadow: 0 10px 28px rgba(245, 175, 49, 0.50);
+            filter: brightness(1.05);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        .error-message {
+            color: #fca5a5;
+            background-color: rgba(239, 68, 68, 0.15);
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            display: none;
+            text-align: center;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        /* Footer Info */
+        .credentials-hint {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            padding-top: 18px;
+            border-top: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .credentials-hint strong {
+            font-family: var(--f-mono);
+            color: var(--ambar);
+        }
+
+        .institutional-tag {
+            font-size: 11px;
+            color: var(--text-muted);
+            opacity: 0.85;
+            margin-top: 4px;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--ambar) !important;
+            outline-offset: 3px !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+            .login-container {
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- AMBIENT GLOW ORBS -->
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+    <div class="ambient-orb ambient-orb-3"></div>
+
+    <div class="login-container" id="login-card">
+        <div class="login-header">
+            <div class="header-pill">
+                <span class="pulse-beacon"></span>
+                <span>Plataforma Goberna Activa</span>
+            </div>
+            <br>
+            <div class="logo-badge" id="main-logo-badge">
+                <img src="img/goberna-isotipo-flotando.gif" alt="Goberna Emblem">
+            </div>
+            <h1>GOBERNA</h1>
+            <p>Sistema de Gestión Territorial e Inteligencia Municipal (SGTI)<br>Centro de Comando y Despacho Operativo</p>
+        </div>
+
+        <div class="error-message" id="error-msg" role="alert" aria-live="polite">
+            <i class="fa-solid fa-triangle-exclamation"></i> Usuario o contraseña incorrectos
+        </div>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="username">Usuario Institucional</label>
+                <div class="input-wrapper">
+                    <input type="text" id="username" class="form-control" placeholder="admin" required autocomplete="username">
+                    <i class="fa-solid fa-user input-icon"></i>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <div class="input-wrapper">
+                    <input type="password" id="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-submit" id="btn-login-submit">
+                <span>Ingresar al Centro de Comando</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="credentials-hint">
+            <p>Acceso administrativo: <strong>admin</strong> | Clave: <strong>admin123</strong></p>
+            <span class="institutional-tag">SGTI Municipal • Alta Seguridad y Concurrencia</span>
+        </div>
+    </div>
+
+    <!-- MOTION BROWSER CORE -->
+    <script src="js/vendor/motion.js?v=2.2.0"></script>
+    <script>
+        console.log(
+            "%c 🏛️ GOBERNA %c Centro de Comando e Inteligencia Municipal ",
+            "background: #04213c; color: #f5af31; font-weight: bold; padding: 6px 12px; border-radius: 4px 0 0 4px; font-size: 12px;",
+            "background: #072e51; color: #ffffff; font-weight: bold; padding: 6px 12px; border-radius: 0 4px 4px 0; font-size: 12px;"
+        );
+
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const card = document.getElementById('login-card');
+            
+            if (window.Motion && window.Motion.animate && !prefersReduced) {
+                window.Motion.animate(
+                    card,
+                    { opacity: [0, 1], y: [45, 0], scale: [0.93, 1] },
+                    { duration: 0.55, easing: [0.16, 1, 0.3, 1] }
+                );
+
+                window.Motion.animate(
+                    '.header-pill, .logo-badge, .login-header h1, .login-header p, .form-group, .btn-submit, .credentials-hint',
+                    { opacity: [0, 1], y: [16, 0] },
+                    { delay: window.Motion.stagger(0.06, { start: 0.15 }), duration: 0.45, easing: 'ease-out' }
+                );
+
+                window.Motion.animate(
+                    '.ambient-orb-1',
+                    { scale: [1, 1.15, 1], x: [0, 25, 0], y: [0, -20, 0] },
+                    { duration: 9, repeat: Infinity, easing: 'ease-in-out' }
+                );
+
+                window.Motion.animate(
+                    '.ambient-orb-2',
+                    { scale: [1, 1.12, 1], x: [0, -20, 0], y: [0, 20, 0] },
+                    { duration: 8, repeat: Infinity, easing: 'ease-in-out' }
+                );
+            } else {
+                card.style.opacity = '1';
+                card.style.transform = 'none';
+            }
+        });
+
+        // ─── MANEJO DEL FORMULARIO CON CANDADO DE IDEMPOTENCIA & MOTION ───
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+            const btn = document.getElementById('btn-login-submit');
+            const card = document.getElementById('login-card');
+            
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Autenticando...';
+            btn.style.opacity = '0.85';
+            btn.disabled = true;
+            errorMsg.style.display = 'none';
+
+            const attemptLogin = async () => {
+                try {
+                    const res = await fetch('/api/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username: user, password: pass })
+                    });
+                    const data = await res.json();
+                    if (data && data.ok) {
+                        if (data.token) {
+                            sessionStorage.setItem('ecomclr_jwt_token', data.token);
+                        }
+                        if (data.user) {
+                            sessionStorage.setItem('ecomclr_user', JSON.stringify(data.user));
+                        }
+                        localStorage.setItem('isLoggedIn', 'true');
+                        proceedSuccess();
+                        return;
+                    } else {
+                        showLoginError(data.error || 'Credenciales no válidas');
+                        return;
+                    }
+                } catch (fetchErr) {
+                    if (user === 'admin' && pass === 'admin123') {
+                        localStorage.setItem('isLoggedIn', 'true');
+                        proceedSuccess();
+                    } else {
+                        showLoginError('Usuario o contraseña incorrectos');
+                    }
+                }
+            };
+
+            function proceedSuccess() {
+                if (window.Motion && window.Motion.animate && !prefersReduced) {
+                    const exitAnim = window.Motion.animate(
+                        card,
+                        { opacity: [1, 0], y: [0, -20], scale: [1, 0.96] },
+                        { duration: 0.28, easing: [0.32, 0, 0.67, 0] }
+                    );
+                    exitAnim.finished.then(() => {
+                        window.location.href = 'index.html';
+                    }).catch(() => {
+                        window.location.href = 'index.html';
+                    });
+                } else {
+                    window.location.href = 'index.html';
+                }
+            }
+
+            function showLoginError(msg) {
+                errorMsg.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ' + msg;
+                errorMsg.style.display = 'block';
+                btn.innerHTML = '<span>Ingresar al Centro de Comando</span><i class="fa-solid fa-arrow-right"></i>';
+                btn.style.opacity = '1';
+                btn.disabled = false;
+
+                if (window.Motion && window.Motion.animate && !prefersReduced) {
+                    window.Motion.animate(
+                        card,
+                        { x: [-12, 12, -8, 8, -4, 4, 0] },
+                        { duration: 0.42, easing: 'ease-out' }
+                    );
+                }
+            }
+
+            attemptLogin();
+        });
+    </script>
+</body>
+</html>

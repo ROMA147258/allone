@@ -1,0 +1,16 @@
+{
+  "name": "@mcdl/backend",
+  "version": "1.0.0",
+  "description": "Backend API Modular - Reserva de Canchas MCDL",
+  "author": "Ricardo Alonso Rodriguez Malaver",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/api.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  }
+}
+

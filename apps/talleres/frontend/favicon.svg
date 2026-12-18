@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b192c" />
+      <stop offset="50%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#a5f3fc" />
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  
+  <!-- Base Squircle Institucional -->
+  <rect width="512" height="512" rx="128" fill="url(#bgGrad)" />
+  
+  <!-- Borde Refinado Traslúcido -->
+  <rect x="8" y="8" width="496" height="496" rx="120" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="8" />
+
+  <!-- Aura Resplandeciente de Fondo -->
+  <circle cx="256" cy="240" r="140" fill="url(#cyanGrad)" opacity="0.25" filter="url(#glow)" />
+
+  <!-- SÍMBOLO DINÁMICO DE TALLERES MUNICIPALES (DEPORTE, ARTE & FORMACIÓN) -->
+  
+  <!-- Ala Izquierda: Natación, Movimiento & Deporte -->
+  <path d="M 160 380 C 140 280 200 190 290 150 C 270 205 250 260 205 320 C 185 350 170 375 160 380 Z" fill="url(#cyanGrad)" filter="url(#glow)"/>
+
+  <!-- Ala Derecha: Cultura, Danza, Arte & Creatividad -->
+  <path d="M 352 380 C 372 280 312 190 222 150 C 242 205 262 260 307 320 C 327 350 342 375 352 380 Z" fill="url(#goldGrad)" filter="url(#glow)"/>
+
+  <!-- Antorcha Central / Llama de Juventud y Logro -->
+  <path d="M 256 105 C 278 175 316 230 304 290 C 292 350 256 385 256 385 C 256 385 220 350 208 290 C 196 230 234 175 256 105 Z" fill="#ffffff" />
+
+  <!-- Estrella Central de Excelencia / Superación -->
+  <circle cx="256" cy="225" r="32" fill="url(#goldGrad)" />
+  <path d="M 256 185 L 264 218 L 297 225 L 264 232 L 256 265 L 248 232 L 215 225 L 248 218 Z" fill="#ffffff" />
+
+  <!-- Base Olímpica / Podio Municipal -->
+  <path d="M 155 415 C 215 440 297 440 357 415 C 347 432 290 450 256 450 C 222 450 165 432 155 415 Z" fill="url(#goldGrad)" />
+
+  <!-- Pequeño Destello Superior -->
+  <circle cx="256" cy="85" r="10" fill="#ffffff" filter="url(#glow)" />
+</svg>
+

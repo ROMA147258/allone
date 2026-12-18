@@ -1,0 +1,22 @@
+{
+  "name": "canchas",
+  "version": "2.0.0",
+  "description": "Sistema de Reserva de Lozas y Canchas Deportivas",
+  "author": "Ricardo Alonso Rodriguez Malaver",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node backend/server.js",
+    "test": "node backend/test/api.test.js",
+    "tunnel": "node bin/tunnel.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  }
+}

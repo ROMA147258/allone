@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pasarela de Pago | Sistema de Reservas Deportivas</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="alternate icon" href="favicon.svg">
+
+  <!-- IZIPAY SDK -->
+  <script src="https://sandbox-checkout.izipay.pe/payments/v1/js/index.js"></script>
+
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Inicialización Anti-FOUC con Colores Oficiales (#04213c / #072e51 / #f5af31) -->
+  <script>
+    (function () {
+      const tema = localStorage.getItem("mcdl_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", tema);
+    })();
+  </script>
+</head>
+
+<body>
+  <header>
+    <div class="header-container" style="justify-content:space-between;align-items:center;">
+      <div style="min-width:40px;" class="nav-spacer"></div>
+      <div class="header-brand" style="justify-content:center;text-align:center;">
+        <div class="header-logo-badge">💳</div>
+        <div class="header-titles">
+          <h1>Pago de Reserva Deportiva</h1>
+          <p>Sistema Oficial de Reserva de Instalaciones</p>
+        </div>
+      </div>
+      <div class="header-nav">
+        <button type="button" class="btn-theme-toggle" id="btnThemeToggle" aria-label="Cambiar tema">
+          <span class="theme-icon">☀️</span>
+          <span class="theme-text">Modo Día</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width:720px;margin-top:30px;margin-bottom:30px;">
+    <div class="card" style="box-shadow:var(--shadow-hover);border-radius:12px;padding:30px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+        <div>
+          <div style="font-size:14px;color:var(--suave);"><b>Reserva ID:</b> <span id="reservaTxt" style="font-family:var(--f-mono);color:var(--texto);">-</span></div>
+          <div style="font-size:14px;color:var(--suave);margin-top:2px;"><b>Orden Izipay:</b> <span id="orderTxt" style="font-family:var(--f-mono);color:var(--texto);">-</span></div>
+        </div>
+        <button class="btn btn-secondary" id="btnVolver" style="width:auto;padding:8px 16px;">
+          ← Volver al portal
+        </button>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--linea);margin:16px 0;"/>
+
+      <div id="izipay-loader" style="text-align:center;padding:20px;color:var(--verde);font-family:var(--f-mono);font-size:14px;font-weight:600;">
+        ⏳ Inicializando pasarela de pago seguro...
+      </div>
+      
+      <!-- CONTENEDOR IZIPAY -->
+      <div id="my-izipay-form" style="width:100%;max-width:500px;margin:20px auto 0;"></div>
+
+      <div style="margin-top:20px;font-size:12.5px;color:var(--suave);text-align:center;">
+        🔒 Conexión cifrada de extremo a extremo. Al cerrar esta ventana sin culminar, el horario se liberará al expirar el tiempo de bloqueo.
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-content" style="justify-content:center;">
+      <p style="font-size:12px;">Sistema de Reservas Deportivas © 2026</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    let sb = null;
+    async function getSupabaseClient() {
+      if (sb) return sb;
+      try {
+        const res = await fetch("/api/config");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const cfg = await res.json();
+        if (window.supabase && typeof window.supabase.createClient === "function" && cfg.supabaseUrl && cfg.supabaseAnonKey) {
+          sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+          return sb;
+        }
+      } catch (err) {
+        console.warn("No se pudo cargar la configuración de Supabase:", err);
+      }
+      return null;
+    }
+
+    const params = new URLSearchParams(location.search);
+    const token = params.get("token");
+    const reservaId = params.get("reservaId");
+    const orderId = params.get("orderId");
+    const transactionId = params.get("transactionId");
+    const amountFormat = params.get("amountFormat");
+
+    document.getElementById("reservaTxt").textContent = reservaId || "-";
+    document.getElementById("orderTxt").textContent = orderId || "-";
+
+    document.getElementById("btnVolver").onclick = () => {
+      location.href = "index.html";
+    };
+
+    async function init() {
+      getSupabaseClient();
+      if (!token) {
+        alert("⚠️ No se recibió el token de pago. Vuelva a intentar la reserva.");
+        location.href = "index.html";
+        return;
+      }
+
+      if (window.Izipay) {
+        const checkout = new window.Izipay({
+          config: {
+            transactionId: transactionId || ("TRX" + Date.now()),
+            action: "pay",
+            merchantCode: "4004353",
+            order: {
+              orderNumber: orderId || ("ORD" + Date.now()),
+              currency: "PEN",
+              amount: amountFormat || "40.00",
+              payMethod: "CARD,QR,YAPE_CODE,PAGO_PUSH",
+              processType: "AT",
+              merchantBuyerId: "CUST" + Date.now(),
+              dateTimeTransaction: (Date.now() * 1000).toString()
+            },
+            billing: {
+              firstName: "Usuario",
+              lastName: "Deportes",
+              email: "reserva@canchas.com",
+              phoneNumber: "999999999",
+              documentType: "DNI",
+              document: "00000000",
+              street: "Av. Elmer Faucett",
+              city: "Callao",
+              state: "Callao",
+              country: "PE",
+              postalCode: "07006"
+            },
+            render: {
+              typeForm: "pop-up"
+            }
+          }
+        });
+
+        const callbackResponse = async (response) => {
+          if (response && response.code === "00") {
+            const client = await getSupabaseClient();
+            if (client && reservaId) {
+              await client.from("reservas").update({ estado: "PAGADO" }).eq("id", reservaId);
+            }
+            location.href = `pago-exito.html?reservaId=${reservaId}&orderId=${orderId}`;
+          } else {
+            location.href = `pago-error.html?reservaId=${reservaId}&orderId=${orderId}`;
+          }
+        };
+
+        const loader = document.getElementById("izipay-loader");
+        if (loader) loader.style.display = "none";
+
+        checkout.LoadForm({
+          authorization: token,
+          callbackResponse: callbackResponse
+        });
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+  <!-- GESTOR DE TEMA -->
+  <script src="src/theme.js"></script>
+</body>
+</html>
+

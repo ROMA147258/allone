@@ -1,0 +1,14 @@
+{
+  "name": "ecomclr-frontend",
+  "version": "2.0.0",
+  "description": "Cliente SPA/PWA - Gerencia de Desarrollo Ambiental MCLR",
+  "author": "Ricardo Alonso Rodriguez Malaver",
+  "homepage": "https://github.com/ROMA147258",
+  "scripts": {
+    "dev": "node ../backend/src/server.js",
+    "start": "node ../backend/src/server.js"
+  },
+  "dependencies": {
+    "motion": "^13.5.0"
+  }
+}

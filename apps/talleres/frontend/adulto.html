@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registro - Adulto</title>
+
+    <!-- Favicon Oficial con Símbolo de Talleres -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="alternate icon" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="favicon.svg" />
+
+    <!-- Tipografías Oficiales Goberna-Tech -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=6" />
+    <link rel="stylesheet" href="css/preloader.css?v=5" />
+    <script src="src/components/Preloader.js"></script>
+    <script src="src/components/CustomSelect.js?v=5"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Motor de Animación Motion (Motion Division) -->
+    <script src="vendor/motion.js"></script>
+    <script type="module" src="src/core/motion/motionEffects.js"></script>
+
+    <!-- IZIPAY SDK -->
+    <script src="https://sandbox-checkout.izipay.pe/payments/v1/js/index.js"></script>
+
+    <style>
+      /* Ajustar contenedor del Izipay */
+      #izi-container-pay-form {
+        width: 100%;
+        min-height: 400px;
+        display: flex;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="background-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+
+    <main class="container">
+      <div class="glass-card">
+        <header class="form-header">
+          <div>
+            <span class="muni-brand-badge">
+              <i class="fas fa-landmark"></i> Goberna
+            </span>
+          </div>
+          <h1>Registro de Adulto</h1>
+          <p>Complete sus datos personales para inscribirse en los talleres municipales 2026.</p>
+        </header>
+
+        <!-- Barra de Progreso de Pasos (UI/UX Pro Max) -->
+        <div class="step-progress-bar">
+          <div class="step-progress-item active" id="prog-step-1">
+            <div class="step-bubble">1</div>
+            <span>Datos Personales</span>
+          </div>
+          <div class="step-progress-line" id="line-step-1"></div>
+          <div class="step-progress-item" id="prog-step-2">
+            <div class="step-bubble">2</div>
+            <span>Taller y Sede</span>
+          </div>
+          <div class="step-progress-line" id="line-step-2"></div>
+          <div class="step-progress-item" id="prog-step-3">
+            <div class="step-bubble">3</div>
+            <span>Pago y Ticket</span>
+          </div>
+        </div>
+
+        <form id="registroForm" novalidate>
+          <div id="step-form" class="step">
+            <h2 class="section-title">Datos del Adulto</h2>
+
+            <div class="form-grid">
+              <div class="input-group">
+                <input
+                  type="text"
+                  id="nombres"
+                  name="nombres"
+                  required
+                  placeholder=" "
+                />
+                <label for="nombres">Nombres Completos</label>
+              </div>
+              <div class="input-group">
+                <input
+                  type="text"
+                  id="apellidos"
+                  name="apellidos"
+                  required
+                  placeholder=" "
+                />
+                <label for="apellidos">Apellidos Completos</label>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-group">
+                <select id="genero" name="genero" required>
+                  <option value="" disabled selected></option>
+                  <option value="Masculino">Masculino</option>
+                  <option value="Femenino">Femenino</option>
+                  <option value="Prefiero no decirlo">
+                    Prefiero no decirlo
+                  </option>
+                </select>
+                <label for="genero">Género</label>
+              </div>
+              <div class="input-group">
+                <input
+                  type="tel"
+                  id="dni"
+                  name="dni"
+                  required
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  maxlength="8"
+                  autocomplete="off"
+                  placeholder=" "
+                  title="El DNI debe contener exactamente 8 dígitos numéricos"
+                />
+                <label for="dni">DNI (8 dígitos)</label>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-group">
+                <input
+                  type="date"
+                  id="fechaNacimiento"
+                  name="fechaNacimiento"
+                  required
+                  placeholder=" "
+                />
+                <label for="fechaNacimiento">Fecha de Nacimiento</label>
+              </div>
+              <div class="input-group">
+                <input
+                  type="email"
+                  id="correo"
+                  name="correo"
+                  required
+                  inputmode="email"
+                  autocomplete="email"
+                  placeholder=" "
+                />
+                <label for="correo">Correo Electrónico</label>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-group full-width">
+                <input
+                  type="tel"
+                  id="telefono"
+                  name="telefono"
+                  required
+                  inputmode="tel"
+                  pattern="[0-9]{9}"
+                  maxlength="9"
+                  autocomplete="tel"
+                  placeholder=" "
+                  title="El teléfono celular debe contener 9 dígitos"
+                />
+                <label for="telefono">Teléfono Celular de Contacto (9 dígitos)</label>
+              </div>
+            </div>
+
+            <div class="address-section">
+              <h3 class="subsection-title">Dirección de Domicilio</h3>
+              <div class="form-grid">
+                <div class="input-group full-width">
+                  <select id="avenida" name="avenida" required>
+                    <option value="" disabled selected></option>
+                    <option value="Av. 1 de mayo">Av. 1 de mayo</option>
+                    <option value="Av. José López Pazos">
+                      Av. José López Pazos
+                    </option>
+                    <option value="Manco Capac">Manco Capac</option>
+                    <option value="Av. Julio Cesar Tello">
+                      Av. Julio Cesar Tello
+                    </option>
+                    <option value="Av. 28 de Julio">Av. 28 de Julio</option>
+                    <option value="Otros">Otros</option>
+                  </select>
+                  <label for="avenida"
+                    >Nombre de Avenida / Calle / Jiron / Pasaje</label
+                  >
+                </div>
+                <div
+                  class="input-group full-width otros-conditional-field hidden"
+                  id="avenida-otros-container"
+                >
+                  <input
+                    type="text"
+                    id="avenidaOtros"
+                    name="avenidaOtros"
+                    placeholder=" "
+                  />
+                  <label for="avenidaOtros"
+                    >Especificar Avenida / Calle / Pasaje</label
+                  >
+                  <small class="hint"
+                    >Escriba el nombre de la vía claramente.</small
+                  >
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="input-group">
+                  <input
+                    type="tel"
+                    id="numeroDomicilio"
+                    name="numeroDomicilio"
+                    required
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    maxlength="6"
+                    placeholder=" "
+                  />
+                  <label for="numeroDomicilio">Número de Domicilio</label>
+                </div>
+                <div class="input-group">
+                  <input
+                    type="text"
+                    id="pisoDomicilio"
+                    name="pisoDomicilio"
+                    placeholder=" "
+                  />
+                  <label for="pisoDomicilio"
+                    >Piso de Domicilio (Opcional)</label
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-group">
+                <select id="seguroAdulto" name="seguroAdulto" required>
+                  <option value="" disabled selected></option>
+                  <option value="SIS">SIS</option>
+                  <option value="ESSALUD">ESSALUD</option>
+                </select>
+                <label for="seguroAdulto">Tipo de Seguro</label>
+              </div>
+
+              <div class="input-group">
+                <select
+                  id="nacionalidadAdulto"
+                  name="nacionalidadAdulto"
+                  required
+                >
+                  <option value="" disabled selected></option>
+                  <option value="Peruana">Peruana</option>
+                  <option value="Otros">Otros</option>
+                </select>
+                <label for="nacionalidadAdulto">Nacionalidad</label>
+              </div>
+
+              <!-- Campo Especificar Nacionalidad (Aparece abajo con margen de separación claro) -->
+              <div
+                class="input-group full-width otros-conditional-field hidden"
+                id="nacionalidad-otros-container"
+              >
+                <input
+                  type="text"
+                  id="nacionalidadOtros"
+                  name="nacionalidadOtros"
+                  placeholder=" "
+                />
+                <label for="nacionalidadOtros">Especificar Nacionalidad (Otros)</label>
+              </div>
+            </div>
+
+            <!-- CUMPLIMIENTO LEY N° 29733 (PROTECCIÓN DE DATOS PERSONALES) -->
+            <div class="legal-consent-container">
+              <div class="legal-consent-row">
+                <input type="checkbox" id="legal-terms" name="legal_terms" required>
+                <label for="legal-terms">
+                  He leído y acepto los <strong>Términos y Condiciones</strong> del servicio de Talleres Municipales.
+                </label>
+              </div>
+              <div class="legal-consent-row">
+                <input type="checkbox" id="legal-privacy" name="legal_privacy" required>
+                <label for="legal-privacy">
+                  Autorizo el tratamiento de mis datos personales conforme a la <strong>Ley N° 29733 (Protección de Datos Personales - Perú)</strong> para fines de registro y comunicación institucional.
+                </label>
+              </div>
+            </div>
+
+            <div class="form-actions" id="action-step1">
+              <button type="button" class="btn-secondary" id="btn-back">
+                <i class="fas fa-times"></i> Cancelar
+              </button>
+              <button type="button" class="btn-primary" id="btn-continue">
+                Ver Talleres Disponibles <i class="fas fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Paso 2: Selección de Taller -->
+          <div id="step-taller" class="step hidden">
+            <h2 class="section-title">Selección de Talleres</h2>
+            <p class="mb-4">
+              Estos son los talleres disponibles según la edad calculada (<span
+                id="user-age-display"
+              ></span
+              >). Puedes elegir varios.
+            </p>
+
+            <div class="split-layout">
+              <div class="left-panel">
+                <!-- Barra Superior de Filtros por Categoría -->
+                <div class="course-category-filter-bar" id="course-category-filter-bar">
+                  <button type="button" class="course-filter-btn active" data-cat-filter="all">
+                    <i class="fas fa-th-large"></i> Todos (<span id="cat-count-all">0</span>)
+                  </button>
+                  <button type="button" class="course-filter-btn" data-cat-filter="deporte">
+                    <i class="fas fa-futbol"></i> Deportes
+                  </button>
+                  <button type="button" class="course-filter-btn" data-cat-filter="danza">
+                    <i class="fas fa-music"></i> Danza & Ritmo
+                  </button>
+                  <button type="button" class="course-filter-btn" data-cat-filter="educacion">
+                    <i class="fas fa-graduation-cap"></i> Educación
+                  </button>
+                  <button type="button" class="course-filter-btn" data-cat-filter="oficios">
+                    <i class="fas fa-tools"></i> Oficios & Arte
+                  </button>
+                </div>
+
+                <div class="course-grid" id="courses-container">
+                  <!-- Talleres cargados por JS -->
+                </div>
+              </div>
+              <div class="right-panel sticky-panel">
+                <div class="cal-header-strip">
+                  <div class="cal-title-box">
+                    <i class="far fa-calendar-alt cal-title-icon"></i>
+                    <div>
+                      <h3 class="cal-main-title">Mi Horario Semanal</h3>
+                      <p class="cal-sub-title">Verifica tus clases y evita cruces de horario</p>
+                    </div>
+                  </div>
+                  <span class="cal-count-badge" id="cal-count-badge">0 seleccionados</span>
+                </div>
+
+                <!-- Barra de Filtros Rápidos (Inspirada en calendario.png) -->
+                <div class="calendar-filter-bar" id="calendar-filter-bar">
+                  <button type="button" class="cal-filter-pill active" data-cal-filter="all">Semana Completa</button>
+                  <button type="button" class="cal-filter-pill" data-cal-filter="weekdays">Lun - Vie</button>
+                  <button type="button" class="cal-filter-pill" data-cal-filter="weekend">Sáb - Dom</button>
+                </div>
+
+                <div class="calendar-wrapper">
+                  <div id="calendar-area"></div>
+                </div>
+
+                <div class="conflict-alert hidden" id="conflict-alert">
+                  <i class="fas fa-exclamation-triangle"></i>
+                  <span>¡Cruce de horario detectado! Hay talleres seleccionados que coinciden en el mismo día y hora.</span>
+                </div>
+
+                <!-- Resumen de talleres seleccionados -->
+                <div class="selected-summary-area" id="selected-summary-area"></div>
+              </div>
+            </div>
+
+            <div class="form-actions mt-4">
+              <button type="button" class="btn-secondary" id="btn-back-taller">
+                <i class="fas fa-arrow-left"></i> Volver a Datos
+              </button>
+              <button
+                type="button"
+                class="btn-primary"
+                id="btn-to-pay"
+                disabled
+              >
+                Continuar al Pago Seguro <i class="fas fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Paso 3: Pago -->
+          <div id="step-payment" class="step hidden">
+            <h2 class="section-title">Finalizar Inscripción</h2>
+
+            <div class="payment-container" style="display: flex; gap: 1rem; flex-direction: column; align-items: center; margin-bottom: 1.5rem;">
+                
+                <!-- Mini Resumen en lugar del Voucher -->
+                <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; width: 100%; max-width: 500px; text-align: center;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text-main);"><i class="fas fa-shopping-cart"></i> Resumen de Pago</h3>
+                    <p style="color: var(--secondary-color); margin-bottom: 1rem;" id="mini-taller-name"></p>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary-color);" id="mini-taller-price"></div>
+                </div>
+
+                <!-- Formulario de Pago (Mitad 2) -->
+                <div id="payment-form-card" class="payment-form-card" style="width: 100%; max-width: 500px;">
+                    <p class="mb-4" id="pago-instrucciones" style="color: var(--text-muted); font-size: 0.95rem; text-align: center;">Complete su pago seguro por Izipay.</p>
+                    
+                    <div id="payment-fields" class="payment-card-ui" style="display:flex; justify-content:center;">
+                        <div id="izipay-loader" style="display:none; padding: 2rem;">Cargando pasarela de pago...</div>
+                        <!-- NUEVO CONTENEDOR IZIPAY -->
+                        <div id="izi-container-pay-form"></div>
+                    </div>
+
+                    <div id="free-message" class="hidden" style="background: #ecfdf5; border: 1px solid #10b981; padding: 1.25rem; border-radius: 12px; display: flex; align-items: flex-start; gap: 1rem;">
+                        <i class="fas fa-check-circle" style="color: #10b981; font-size: 1.5rem; margin-top: 0.1rem;"></i>
+                        <span style="color: #047857; font-weight: 500; font-size: 0.95rem;">La inscripción a esta selección de talleres es GRATUITA. Completa tu proceso directamente.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions mt-4">
+              <button type="button" class="btn-secondary" id="btn-back-payment">
+                <i class="fas fa-arrow-left"></i> Modificar Talleres
+              </button>
+              <button type="submit" class="btn-submit-premium" id="btn-submit">
+                Pagar e Inscribirse <i class="fas fa-lock"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="step-success" class="step hidden text-center">
+            <div class="success-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>¡Inscripción Exitosa!</h2>
+            <p>Los datos han sido guardados y el pago procesado correctamente.</p>
+            
+            <!-- EL VOUCHER MOVIDO AQUI -->
+            <div style="display: flex; justify-content: center; width: 100%; margin: 1rem 0;">
+                <div id="voucher-card" style="
+                    position: relative;
+                    width: 100%;
+                    max-width: 380px;
+                    background: #ffffff;
+                    padding: 2.5rem 2rem;
+                    border-radius: 8px;
+                    box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+                    text-align: center;
+                    border-top: 6px solid var(--primary-color);
+                    border-bottom: 2px dashed #cbd5e1;
+                    overflow: hidden;
+                ">
+                    <!-- Stamp "Pagado" -->
+                    <div style="
+                        position: absolute; 
+                        top: 40px; 
+                        right: -15px; 
+                        transform: rotate(15deg); 
+                        border: 3px solid #10b981; 
+                        color: #10b981; 
+                        font-weight: 800; 
+                        font-size: 1.2rem; 
+                        padding: 0.2rem 1.5rem; 
+                        border-radius: 6px; 
+                        opacity: 0.85;
+                        letter-spacing: 2px;
+                    ">¡PAGADO!</div>
+
+                    <div style="margin-bottom: 1rem;">
+                        <i class="fas fa-ticket-alt" style="font-size: 2.5rem; color: var(--primary-color);"></i>
+                    </div>
+                    <h3 style="margin-bottom: 0.5rem; color: var(--text-main); font-size: 1.4rem; font-family: 'Outfit', sans-serif;">Ticket de Reserva</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Conserva esta captura como comprobante</p>
+                    
+                    <div style="text-align: left; font-size: 0.95rem;">
+                        <div style="margin-bottom: 0.75rem;">
+                            <span style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Talleres</span>
+                            <div id="voucher-taller-name" style="color: var(--text-main); font-weight: 600; margin-top: 0.35rem;"></div>
+                        </div>
+                        <div style="margin-bottom: 0.75rem;">
+                            <span style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Horarios</span>
+                            <div id="voucher-taller-schedule" style="color: var(--text-main); font-weight: 600; margin-top: 0.35rem;"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="height: 1px; border-top: 2px dashed #e2e8f0; margin: 0.9rem 0;"></div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                        <span style="font-weight: bold; color: var(--text-muted); font-size: 1rem; text-transform: uppercase;">Total</span>
+                        <span id="voucher-taller-price" style="color: #10b981; font-size: 2.2rem; font-weight: 800; font-family: 'Outfit', sans-serif;"></span>
+                    </div>
+                    
+                    <!-- Barcode falso visual -->
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #f1f5f9;">
+                        <div style="height: 35px; background-image: repeating-linear-gradient(to right, #334155, #334155 2px, transparent 2px, transparent 4px, #334155 4px, #334155 6px, transparent 6px, transparent 8px, #334155 8px, #334155 12px, transparent 12px, transparent 14px); opacity: 0.25;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1rem;">
+                <button type="button" class="btn-primary" id="btn-restart">Volver al Inicio</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <script src="src/core/api/apiClient.js"></script>
+    <script src="src/core/state/store.js"></script>
+    <script src="data.js?v=5"></script>
+    <script src="common.js?v=5"></script>
+  </body>
+</html>

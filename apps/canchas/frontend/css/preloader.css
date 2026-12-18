@@ -1,0 +1,87 @@
+/* PRELOADER MINIMALISTA INSTITUCIONAL (Zero FOUC) */
+#mcdl-preloader-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #04213c;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s ease;
+  pointer-events: all;
+  user-select: none;
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.mcdl-preloader-minimal {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mcdl-preloader-glow {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 175, 49, 0.28) 0%, rgba(4, 33, 60, 0) 70%);
+  animation: mcdl-pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  pointer-events: none;
+}
+
+.mcdl-preloader-spinner {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px solid rgba(180, 194, 209, 0.15);
+  border-top-color: #f5af31;
+  border-right-color: #f5af31;
+  animation: mcdl-spin 0.9s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite;
+}
+
+.mcdl-preloader-emblem {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #072e51;
+  border: 1px solid rgba(180, 194, 209, 0.2);
+  border-radius: 50%;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+  font-size: 22px;
+}
+
+.mcdl-preloader-title {
+  margin-top: 18px;
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@keyframes mcdl-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes mcdl-pulse-glow {
+  0%, 100% { opacity: 0.4; transform: scale(0.96); }
+  50% { opacity: 0.9; transform: scale(1.06); }
+}
+
+#mcdl-preloader-overlay.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}

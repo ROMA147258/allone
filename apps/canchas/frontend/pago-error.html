@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pago No Completado | Reservas Deportivas</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="alternate icon" href="favicon.svg">
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Inicialización Anti-FOUC con Colores Oficiales (#04213c / #072e51 / #f5af31) -->
+  <script>
+    (function () {
+      const tema = localStorage.getItem("mcdl_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", tema);
+    })();
+  </script>
+</head>
+
+<body>
+
+<header>
+  <div class="header-container" style="justify-content:space-between;align-items:center;">
+    <div style="min-width:40px;" class="nav-spacer"></div>
+    <div class="header-brand" style="justify-content:center;text-align:center;">
+      <div class="header-logo-badge">⚠️</div>
+      <div class="header-titles">
+        <h1>Sistema de Reserva de Instalaciones</h1>
+        <p>Aviso de Transacción No Concretada</p>
+      </div>
+    </div>
+    <div class="header-nav">
+      <button type="button" class="btn-theme-toggle" id="btnThemeToggle" aria-label="Cambiar tema">
+        <span class="theme-icon">☀️</span>
+        <span class="theme-text">Modo Día</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main style="max-width:680px;margin-top:30px;margin-bottom:30px;">
+  <div class="card" style="box-shadow:var(--shadow-hover);border-radius:12px;padding:32px;text-align:center;">
+    <div style="font-size:52px;margin-bottom:12px;">⚠️</div>
+    <h2 style="font-family:var(--f-display);font-size:24px;font-weight:700;text-transform:uppercase;letter-spacing:0.02em;color:#f87171;margin-bottom:8px;">Transacción Cancelada o Pendiente</h2>
+    <p style="color:var(--suave);font-size:14.5px;line-height:1.5;">
+      El proceso de pago no fue completado. Si cerró la pasarela o hubo un inconveniente con su entidad bancaria, puede intentarlo nuevamente.
+    </p>
+
+    <div style="background:var(--tinta);border:1px solid var(--linea);border-radius:10px;padding:20px;margin:24px 0;text-align:left;">
+      <div style="font-family:var(--f-mono);font-size:12px;font-weight:700;color:var(--verde);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:12px;border-bottom:1px solid var(--linea);padding-bottom:6px;">
+        📌 Estado de la Solicitud
+      </div>
+      <div class="detalle-recibo-grid">
+        <div>
+          <span style="color:var(--suave);display:block;font-size:12px;">Código de Reserva:</span>
+          <strong id="reservaTxt" style="font-family:var(--f-mono);font-size:15px;color:var(--texto);">-</strong>
+        </div>
+        <div>
+          <span style="color:var(--suave);display:block;font-size:12px;">Número de Orden:</span>
+          <strong id="orderTxt" style="font-family:var(--f-mono);font-size:15px;color:var(--texto);">-</strong>
+        </div>
+        <div style="grid-column:1 / -1;">
+          <span class="badge badge-hold">PENDIENTE DE PAGO</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" id="btnReintentar" style="max-width:220px;">
+        <span>🔄</span> Reintentar pago
+      </button>
+      <a class="btn btn-secondary" href="index.html" style="max-width:220px;">
+        <span>🏠</span> Volver al inicio
+      </a>
+    </div>
+
+    <p style="font-size:12.5px;color:#64748b;margin-top:20px;">
+      Nota: Los bloqueos temporales tienen una vigencia de 10 minutos. Transcurrido ese tiempo, el turno se liberará automáticamente.
+    </p>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-content" style="justify-content:center;">
+    <p style="font-size:12px;">Sistema de Reservas Deportivas © 2026</p>
+  </div>
+</footer>
+
+<script>
+  const PAGOS_URL = window.location.origin.includes("http") ? window.location.origin : "http://127.0.0.1:3000";
+  const params = new URLSearchParams(location.search);
+  const reservaId = params.get("reservaId");
+  const orderId = params.get("orderId");
+
+  document.getElementById("reservaTxt").textContent = reservaId || "-";
+  document.getElementById("orderTxt").textContent = orderId || "-";
+
+  const $btn = document.getElementById("btnReintentar");
+
+  $btn.onclick = async () => {
+    try {
+      if (!reservaId) {
+        alert("Falta el código de reserva. Por favor inicie una nueva reserva desde el inicio.");
+        location.href = "index.html";
+        return;
+      }
+
+      $btn.disabled = true;
+      $btn.textContent = "Preparando pago...";
+
+      const res = await fetch(`${PAGOS_URL}/reintentar-pago`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reservaId, orderId: orderId || null })
+      });
+
+      const data = await res.json().catch(() => null);
+
+      if (data?.token && window.Izipay) {
+        // Cargar checkout
+        location.href = `pago.html?token=${encodeURIComponent(data.token)}&reservaId=${encodeURIComponent(reservaId)}&orderId=${encodeURIComponent(orderId || data.orderId)}&transactionId=${encodeURIComponent(data.transactionId)}&amountFormat=${encodeURIComponent(data.amountFormat)}`;
+      } else {
+        alert("No se pudo regenerar el intento de pago. Vuelva a seleccionar el horario.");
+        location.href = "index.html";
+      }
+    } catch (e) {
+      alert("Inconveniente al reintentar: " + e.message);
+      $btn.disabled = false;
+      $btn.textContent = "🔄 Reintentar pago";
+    }
+  };
+</script>
+<!-- GESTOR DE TEMA -->
+<script src="src/theme.js"></script>
+</body>
+</html>
+

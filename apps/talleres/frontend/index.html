@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inscripciones a Talleres - Goberna</title>
+    <meta
+      name="description"
+      content="Portal oficial para la inscripción en talleres deportivos y culturales de Goberna."
+    />
+    
+    <!-- Favicon Oficial con Símbolo de Talleres -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="alternate icon" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="favicon.svg" />
+    
+    <!-- Tipografías Oficiales Goberna-Tech (Barlow Condensed, IBM Plex Sans, IBM Plex Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    
+    <link rel="stylesheet" href="styles.css?v=6" />
+    <link rel="stylesheet" href="css/preloader.css" />
+    <script src="src/components/Preloader.js"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Motor de Animación Motion (Motion Division) -->
+    <script src="vendor/motion.js"></script>
+    <script type="module" src="src/core/motion/motionEffects.js"></script>
+
+    <!-- Script de Sincronización de Tema Modo Día / Modo Oscuro -->
+    <script>
+      (function() {
+        const savedTheme = localStorage.getItem("mcdl_theme") || "light";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      })();
+
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute("data-theme") || "light";
+        const next = current === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("mcdl_theme", next);
+        updateThemeButton(next);
+      }
+
+      function updateThemeButton(theme) {
+        const icon = document.getElementById("theme-icon");
+        const label = document.getElementById("theme-label");
+        if (theme === "dark") {
+          if (icon) icon.className = "fas fa-sun";
+          if (label) label.textContent = "Modo Día";
+        } else {
+          if (icon) icon.className = "fas fa-moon";
+          if (label) label.textContent = "Modo Oscuro";
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const theme = localStorage.getItem("mcdl_theme") || "light";
+        updateThemeButton(theme);
+      });
+    </script>
+  </head>
+  <body>
+    <!-- Fondo Acelerado por GPU -->
+    <div class="background-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+
+    <main class="container">
+      <div class="glass-card step">
+        <!-- Barra de Controles Superiores: Insignia Oficial y Botón Modo Día / Oscuro -->
+        <div class="card-top-controls">
+          <span class="muni-brand-badge" style="margin-bottom: 0;">
+            <i class="fas fa-landmark"></i> Goberna
+          </span>
+          <button id="theme-toggle-btn" class="theme-toggle-pill" onclick="toggleTheme()" aria-label="Cambiar tema">
+            <i class="fas fa-moon" id="theme-icon"></i>
+            <span id="theme-label">Modo Oscuro</span>
+          </button>
+        </div>
+
+        <header class="form-header">
+          <!-- Píldora de Anuncio Skiper UI -->
+          <div>
+            <div class="hero-announcement">
+              <span class="badge-dot badge-pulse"></span>
+              <span>Temporada 2026 • Inscripciones Digitales Abiertas</span>
+            </div>
+          </div>
+
+          <h1>Talleres Municipales</h1>
+          <p>
+            Fomentando el deporte, arte, tecnología y desarrollo integral en nuestra comunidad. 
+            Selecciona tu modalidad de inscripción para comenzar.
+          </p>
+        </header>
+
+        <!-- Bento Grid Selection Cards -->
+        <div class="type-selection">
+          <!-- Opción 1: Adultos -->
+          <a
+            href="adulto.html"
+            class="type-card"
+            title="Inscripción para mayores de 18 años"
+          >
+            <div class="card-content">
+              <i class="fas fa-user-check card-main-icon"></i>
+              <span class="card-title">Registro Adulto</span>
+              <small class="card-desc">Inscripción directa para ciudadanos mayores de 18 años con DNI.</small>
+
+              <div class="features-list">
+                <div class="feature-tag">
+                  <i class="fas fa-id-card"></i>
+                  <span>DNI y registro personal</span>
+                </div>
+                <div class="feature-tag">
+                  <i class="fas fa-swimmer"></i>
+                  <span>35 talleres en 6 sedes</span>
+                </div>
+                <div class="feature-tag">
+                  <i class="fas fa-shield-alt"></i>
+                  <span>Pago seguro y comprobante digital</span>
+                </div>
+              </div>
+
+              <div class="card-action-btn">
+                <span>Continuar como Adulto</span>
+                <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+          </a>
+
+          <!-- Opción 2: Menores de Edad -->
+          <a
+            href="menor.html"
+            class="type-card"
+            title="Inscripción para menores de edad gestionada por apoderado"
+          >
+            <div class="card-content">
+              <i class="fas fa-child card-main-icon"></i>
+              <span class="card-title">Registro Menor de Edad</span>
+              <small class="card-desc">Inscripción gestionada por padre, madre o apoderado legal autorizado.</small>
+
+              <div class="features-list">
+                <div class="feature-tag">
+                  <i class="fas fa-user-friends"></i>
+                  <span>Datos del apoderado y del menor</span>
+                </div>
+                <div class="feature-tag">
+                  <i class="fas fa-award"></i>
+                  <span>Formación infantil y juvenil</span>
+                </div>
+                <div class="feature-tag">
+                  <i class="fas fa-calendar-check"></i>
+                  <span>Horarios flexibles y vacacionales</span>
+                </div>
+              </div>
+
+              <div class="card-action-btn">
+                <span>Continuar como Menor</span>
+                <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Tira de Destacados Bento (Métricas y Confianza Municipal) -->
+        <div class="stats-highlights-grid">
+          <div class="stat-pill">
+            <div class="stat-pill-icon">
+              <i class="fas fa-map-marked-alt"></i>
+            </div>
+            <div class="stat-pill-info">
+              <span class="stat-pill-title">6 Sedes</span>
+              <span class="stat-pill-sub">Piscina, Complejo, CIAM</span>
+            </div>
+          </div>
+
+          <div class="stat-pill">
+            <div class="stat-pill-icon">
+              <i class="fas fa-futbol"></i>
+            </div>
+            <div class="stat-pill-info">
+              <span class="stat-pill-title">35 Talleres</span>
+              <span class="stat-pill-sub">Deportes, danza y cultura</span>
+            </div>
+          </div>
+
+          <div class="stat-pill">
+            <div class="stat-pill-icon">
+              <i class="fas fa-qrcode"></i>
+            </div>
+            <div class="stat-pill-info">
+              <span class="stat-pill-title">Ticket QR</span>
+              <span class="stat-pill-sub">Constancia inmediata</span>
+            </div>
+          </div>
+
+          <div class="stat-pill">
+            <div class="stat-pill-icon">
+              <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="stat-pill-info">
+              <span class="stat-pill-title">Ley N° 29733</span>
+              <span class="stat-pill-sub">Datos 100% protegidos</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Institucional Oficial -->
+        <footer style="margin-top: 1.25rem; text-align: center; border-top: 1px solid var(--border-color); padding-top: 0.9rem; color: var(--suave); font-size: 0.82rem;">
+          <p style="margin: 0 0 0.5rem 0; font-weight: 500;">
+            Goberna • Gerencia de Desarrollo Social y Deporte
+          </p>
+          <p style="margin: 0; font-size: 0.78rem; line-height: 1.6;">
+            Tratamiento conforme a la <strong>Ley N° 29733</strong> (Protección de Datos Personales).
+          </p>
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>

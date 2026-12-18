@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="/portal/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/portal/css/portal.css">
+  <title>Goberna | Servicios en línea</title>
+  <meta name="description" content="Inscríbete en talleres, reserva canchas y consulta al asistente virtual desde un solo lugar.">
+  <script type="module" src="/portal/js/portal.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#servicios">Ir a los servicios</a>
+  <header class="barra">
+    <a class="marca" href="/" aria-label="Goberna, inicio"><img src="/portal/img/goberna-logo-dark.svg" alt="Goberna" width="168" height="48"></a>
+    <a class="boton boton-borde" id="entrar" href="/acceso">Iniciar sesión</a>
+    <button class="boton boton-borde" id="salir" type="button" hidden>Cerrar sesión</button>
+  </header>
+
+  <main>
+    <h1>Todos los servicios, un solo lugar</h1>
+    <p class="entradilla">Inscríbete, reserva o consulta. Elige por dónde empezar.</p>
+
+    <section id="servicios" aria-labelledby="t-servicios">
+      <h2 id="t-servicios" class="oculto">Servicios para la comunidad</h2>
+      <ul class="servicios" id="lista-publicos" aria-busy="true">
+        <li class="hueco"></li><li class="hueco"></li><li class="hueco"></li>
+      </ul>
+    </section>
+
+    <section class="gestion" aria-labelledby="t-gestion">
+      <div>
+        <h2 id="t-gestion">Gestión interna</h2>
+        <p id="nota-gestion">Solo para personal autorizado.</p>
+      </div>
+      <ul class="internos" id="lista-internos" aria-busy="true">
+        <li class="hueco"></li><li class="hueco"></li>
+      </ul>
+    </section>
+    <p class="aviso" id="aviso" role="alert" hidden></p>
+  </main>
+
+  <footer>© 2026 Goberna</footer>
+  <noscript><p class="aviso">Activa JavaScript en tu navegador para ver los servicios.</p></noscript>
+</body>
+</html>

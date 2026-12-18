@@ -1,0 +1,26 @@
+node_modules/
+.env
+**/.env
+*.log
+bin/cloudflared.exe*
+
+# Datos personales (Ley 29733): nunca al repositorio
+apps/talleres/backend/data/
+apps/canchas/backend/src/data/
+apps/dashboard-chat/backend/data/
+apps/dashboard/backend/data/
+apps/dashboard/frontend/data/
+
+# Lleva la clave de la hoja de Google
+PEGAR_EN_GOOGLE.gs
+scriptantiguo.md
+
+# Datos antiguos del Dashboard con nombres, DNI y pagos (ya no se usan)
+apps/dashboard/frontend/js/dataDefault.js
+apps/dashboard/frontend/js/auditDataDefault.js
+
+# Lista de claves y datos que se tapan al subir (ver scripts/limpiar-github.js)
+.no-subir.json
+
+# Capturas de referencia que la página no usa
+apps/dashboard/frontend/images/

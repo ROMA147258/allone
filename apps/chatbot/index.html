@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goberna - Asistente Virtual Inteligente</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="Diseña interfaz.css?v=3.0.0">
+</head>
+<body>
+
+<!-- BOTÓN PERSONAJE FLOTANDO GOBERNA -->
+<div id="chat-button" onclick="toggleChat()" role="button" aria-label="Abrir asistente Goberna" title="Abrir Asistente Virtual Goberna">
+
+  <!-- PERSONAJE FLOTANDO (chat cerrado) -->
+  <img
+    src="goberna/goberna-isotipo-flotando.gif"
+    class="icon-full"
+    alt="Asistente Virtual Goberna"
+  />
+
+  <!-- IMAGEN ISOTIPO (chat abierto) -->
+  <img
+    src="goberna/goberna-isotipo-circular.svg"
+    class="icon-head"
+    alt="Cerrar chat"
+  />
+
+</div>
+
+<!-- CHAT -->
+<div id="chat-widget" class="chat-hidden">
+  <div class="chat-header">
+    <div class="chat-header-center">
+      <img src="goberna/goberna-isotipo-circular.svg" class="header-logo" alt="Goberna" />
+      <div class="header-text-group">
+        <span class="header-title">GOBERNA ASISTENTE</span>
+        <span class="header-status"><span class="status-dot"></span>En línea</span>
+      </div>
+    </div>
+
+    <!-- ACCIONES CABECERA: BOTÓN ÚNICO DE HERRAMIENTAS Y BOTÓN CERRAR -->
+    <div class="chat-header-actions">
+      <!-- BOTÓN ÚNICO DE HERRAMIENTAS CON PANEL FLOTANTE DELGADO -->
+      <div class="chat-tools-wrapper" id="chat-tools-wrapper">
+        <button
+          class="chat-tools-menu-btn"
+          id="chat-tools-menu-btn"
+          type="button"
+          onclick="toggleToolsMenu(event)"
+          aria-label="Más opciones"
+          title="Herramientas y opciones (Accesibilidad, Inicio, Sonido, Emergencia)"
+          aria-expanded="false"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="2.2" />
+            <circle cx="12" cy="12" r="2.2" />
+            <circle cx="12" cy="19" r="2.2" />
+          </svg>
+        </button>
+
+        <!-- PANEL FLOTANTE DELGADO CON LAS OPCIONES -->
+        <div class="chat-tools-dropdown tools-menu-hidden" id="chat-tools-dropdown" role="menu">
+          <button
+            class="chat-a11y-toggle"
+            id="chat-a11y-toggle"
+            type="button"
+            onclick="toggleA11yPanel(); cerrarToolsMenu();"
+            aria-label="Opciones de Accesibilidad"
+            title="♿ Accesibilidad e Inclusión (Texto, Contraste, Voz)"
+          >
+            ♿
+          </button>
+
+          <button
+            class="chat-theme-btn"
+            id="chat-theme-btn"
+            type="button"
+            onclick="toggleModoDiaOscuro()"
+            aria-label="Cambiar entre modo día y modo oscuro"
+            title="☀️ Cambiar a Modo Día"
+          >
+            ☀️
+          </button>
+
+          <button
+            class="chat-home-btn"
+            id="chat-home-btn"
+            type="button"
+            onclick="irAlInicioChat(); cerrarToolsMenu();"
+            aria-label="Volver al menú principal"
+            title="🏠 Volver al Menú Principal (Inicio)"
+          >
+            🏠
+          </button>
+
+          <button
+            class="chat-sound-btn"
+            id="chat-sound-btn"
+            type="button"
+            onclick="toggleSonidoChat()"
+            aria-label="Activar o silenciar sonido"
+            title="🔔 Sonido activado (clic para silenciar)"
+          >
+            🔔
+          </button>
+
+          <button
+            class="chat-sos-btn"
+            id="chat-sos-btn"
+            type="button"
+            onclick="abrirModalEmergencia(); cerrarToolsMenu();"
+            aria-label="Emergencia SOS Serenazgo"
+            title="🚨 Central de Emergencias SOS Carmen de la Legua"
+          >
+            🚨
+          </button>
+        </div>
+      </div>
+
+      <button
+        class="chat-close"
+        type="button"
+        onclick="toggleChat()"
+        aria-label="Cerrar chat"
+        title="Cerrar ventana de chat"
+      >
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- BARRA DE HERRAMIENTAS DE ACCESIBILIDAD PRO (USERWAY STYLE) -->
+  <div id="chat-a11y-panel" class="chat-a11y-panel a11y-hidden" role="region" aria-label="Herramientas de accesibilidad">
+    <div class="chat-a11y-topbar">
+      <div class="chat-a11y-title">
+        <span class="a11y-badge">♿</span>
+        <span>Opciones de Accesibilidad</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:5px;">
+        <button type="button" class="a11y-reset-chip" id="a11y-theme-chip" onclick="toggleModoDiaOscuro()" title="Alternar Modo Día / Noche">
+          <span id="a11y-theme-icon">☀️</span> <span id="a11y-theme-label">Día</span>
+        </button>
+        <button type="button" class="a11y-reset-chip" id="a11y-reset-btn" onclick="resetChatA11y()" title="Restablecer todas las configuraciones">
+          <span class="reset-icon">↺</span> Restablecer
+        </button>
+      </div>
+    </div>
+
+    <div class="chat-a11y-grid">
+      <button type="button" class="a11y-card" id="a11y-font-dec" onclick="adjustChatFontSize(-1)" title="Reducir tamaño de letra" aria-label="Reducir tamaño de letra">
+        <span class="a11y-card-icon">A-</span>
+        <span class="a11y-card-text">Reducir</span>
+      </button>
+
+      <button type="button" class="a11y-card" id="a11y-font-inc" onclick="adjustChatFontSize(1)" title="Aumentar tamaño de letra" aria-label="Aumentar tamaño de letra">
+        <span class="a11y-card-icon">A+</span>
+        <span class="a11y-card-text">Aumentar</span>
+      </button>
+
+      <button type="button" class="a11y-card" id="a11y-contrast-btn" onclick="toggleChatContrast()" title="Alto Contraste WCAG AAA (Negro Puro y Blanco)">
+        <span class="a11y-card-icon">👁️</span>
+        <span class="a11y-card-text">Contraste</span>
+      </button>
+
+      <button type="button" class="a11y-card" id="a11y-motion-btn" onclick="toggleChatMotion()" title="Detener o pausar animaciones y video">
+        <span class="a11y-card-icon">⏸️</span>
+        <span class="a11y-card-text">Animación</span>
+      </button>
+
+      <button type="button" class="a11y-card" id="a11y-links-btn" onclick="toggleChatLinks()" title="Resaltar todos los enlaces y botones">
+        <span class="a11y-card-icon">🔗</span>
+        <span class="a11y-card-text">Enlaces</span>
+      </button>
+
+      <button type="button" class="a11y-card" id="a11y-spacing-btn" onclick="toggleChatSpacing()" title="Espaciado amplio entre líneas y letras">
+        <span class="a11y-card-icon">↔️</span>
+        <span class="a11y-card-text">Espaciado</span>
+      </button>
+
+      <button type="button" class="a11y-card" id="a11y-font-btn" onclick="toggleChatDyslexia()" title="Tipografía amigable / Lectura fácil">
+        <span class="a11y-card-icon">🔤</span>
+        <span class="a11y-card-text">Dislexia</span>
+      </button>
+
+      <button type="button" class="a11y-card" id="a11y-voice-btn" onclick="toggleChatVoice()" title="Lectura de respuestas en voz alta">
+        <span class="a11y-card-icon">🔊</span>
+        <span class="a11y-card-text">Voz</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="chat-box" class="chat-box"></div>
+
+  <div class="chat-input">
+    <!-- BOTÓN ADJUNTAR FOTO (CLIP) -->
+    <button
+      id="chat-attach-btn"
+      class="chat-attach-btn"
+      type="button"
+      disabled
+      onclick="if(!this.disabled) document.getElementById('chat-photo-input').click()"
+      title="Disponible únicamente en Limpieza Pública para adjuntar fotos"
+      aria-label="Adjuntar foto"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 8v9a6 6 0 0 0 12 0V6a4 4 0 0 0-8 0v10a2 2 0 0 0 4 0V8"></path>
+      </svg>
+    </button>
+    <input
+      type="file"
+      id="chat-photo-input"
+      accept="image/*"
+      style="display: none;"
+      onchange="handlePhotoUpload(event)"
+    />
+
+    <!-- BOTÓN COMPARTIR UBICACIÓN GPS -->
+    <button
+      id="chat-location-btn"
+      class="chat-location-btn"
+      type="button"
+      disabled
+      onclick="if(!this.disabled) solicitarUbicacionGPS()"
+      title="Disponible en Limpieza Pública para enviar tu ubicación exacta por GPS"
+      aria-label="Compartir ubicación GPS"
+    >
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+        <circle cx="12" cy="10" r="3"></circle>
+      </svg>
+    </button>
+
+    <!-- BOTÓN MICRÓFONO (DICTADO POR VOZ / SPEECH-TO-TEXT) -->
+    <button
+      id="chat-mic-btn"
+      class="chat-mic-btn"
+      type="button"
+      onclick="toggleGrabacionVoz()"
+      title="Dictar por voz (Presiona para hablar)"
+      aria-label="Dictar consulta por voz"
+    >
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        <line x1="12" y1="19" x2="12" y2="23"></line>
+        <line x1="8" y1="23" x2="16" y2="23"></line>
+      </svg>
+    </button>
+
+    <div class="textarea-wrapper">
+      <textarea
+        id="message"
+        placeholder="Escribe aquí..."
+        rows="1"
+      ></textarea>
+
+      <!-- ISOTIPO GOBERNA / SELECTOR DE EMOJIS (clic para abrir emojis) -->
+      <img
+        src="goberna/goberna-isotipo-circular.svg"
+        class="icon-head-input"
+        id="icon-head-input"
+        alt="Emojis"
+        title="Toca para ver emojis 😊"
+        onclick="toggleEmojiPicker(event)"
+        role="button"
+        tabindex="0"
+      />
+    </div>
+
+    <button id="send-button" onclick="sendMessage()">➤</button>
+  </div>
+
+  <!-- MODAL INFERIOR DE OPCIONES (ESTILO WHATSAPP) -->
+  <div id="chat-bottom-sheet" class="chat-bottom-sheet" onclick="if(event.target===this) cerrarBottomSheet()">
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <button class="sheet-close-btn" type="button" onclick="cerrarBottomSheet()" aria-label="Cerrar">✕</button>
+        <div class="sheet-title" id="sheet-title">Opciones</div>
+      </div>
+      <div class="sheet-list" id="sheet-list"></div>
+      <div class="sheet-footer">Toca para seleccionar un elemento</div>
+    </div>
+  </div>
+
+  <!-- MODAL DE EMERGENCIA MUNICIPAL DIRECTO (ALERTA CARMEN / SERENAZGO) -->
+  <div id="chat-emergency-modal" class="chat-emergency-modal" style="display:none;" onclick="if(event.target===this) cerrarModalEmergencia()">
+    <div class="emergency-modal-content">
+      <div class="emergency-modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:22px;">🚨</span>
+          <div>
+            <h3 style="margin:0; font-size:15px; color:#b91c1c; font-weight:800;">Central de Emergencias</h3>
+            <span style="font-size:11px; color:#64748b;">Municipalidad de Carmen de la Legua Reynoso</span>
+          </div>
+        </div>
+        <button type="button" class="emergency-close-btn" onclick="cerrarModalEmergencia()">✕</button>
+      </div>
+
+      <div class="emergency-modal-body">
+        <div class="emergency-card-row">
+          <div class="emergency-icon-circle" style="background:#fee2e2; color:#dc2626;">👮</div>
+          <div class="emergency-info">
+            <strong>Central Alerta Carmen (Serenazgo)</strong>
+            <span>Atención 24 horas ante cualquier incidente</span>
+          </div>
+          <a href="tel:017197900" class="emergency-call-btn">Llamar</a>
+        </div>
+
+        <div class="emergency-card-row">
+          <div class="emergency-icon-circle" style="background:#dcfce7; color:#16a34a;">💬</div>
+          <div class="emergency-info">
+            <strong>WhatsApp Emergencias Serenazgo</strong>
+            <span>Reporte rápido de auxilio distrital</span>
+          </div>
+          <a href="https://wa.me/51924974084?text=Emergencia%20en%20Carmen%20de%20la%20Legua" target="_blank" rel="noopener noreferrer" class="emergency-call-btn" style="background:#16a34a;">Chat</a>
+        </div>
+
+        <div class="emergency-card-row">
+          <div class="emergency-icon-circle" style="background:#e0f2fe; color:#0284c7;">🚑</div>
+          <div class="emergency-info">
+            <strong>Ambulancia Municipal</strong>
+            <span>Urgencias médicas y traslados de salud</span>
+          </div>
+          <a href="tel:017197900" class="emergency-call-btn" style="background:#0284c7;">Llamar</a>
+        </div>
+
+        <div class="emergency-card-row">
+          <div class="emergency-icon-circle" style="background:#ffedd5; color:#ea580c;">🚒</div>
+          <div class="emergency-info">
+            <strong>Bomberos Callao N° 34</strong>
+            <span>Incendios y rescates en el distrito</span>
+          </div>
+          <a href="tel:116" class="emergency-call-btn" style="background:#ea580c;">116</a>
+        </div>
+
+        <button type="button" class="emergency-gps-share-btn" onclick="compartirUbicacionEmergencia()">
+          📍 Compartir Mi Ubicación Actual para Auxilio
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LIBRERÍAS PARA PDF ================= -->
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- AutoTable -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+<!-- ================= TU SCRIPT ================= -->
+<script src="Muestra opciones.js?v=2.4.1"></script>
+<script src="Controlachat.js?v=2.4.1"></script>
+
+</body>
+</html>

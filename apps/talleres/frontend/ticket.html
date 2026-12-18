@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tu Ticket de Reserva</title>
+
+    <!-- Favicon Oficial con Símbolo de Talleres -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" href="favicon.svg">
+    <link rel="apple-touch-icon" href="favicon.svg">
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-color, #f4f7fb);
+            color: var(--texto, #04213c);
+            font-family: var(--f-texto, "IBM Plex Sans", sans-serif);
+            overflow-y: auto;
+            padding: 1.5rem 0.75rem;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8) translateY(40px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes stampStamp {
+            0% { opacity: 0; transform: scale(3) rotate(15deg); }
+            50% { opacity: 1; transform: scale(0.9) rotate(15deg); }
+            100% { opacity: 0.9; transform: scale(1) rotate(15deg); }
+        }
+
+        #voucher-card {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.1) forwards;
+        }
+
+        .stamp-animated {
+            animation: stampStamp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.4s both;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Contenedor centrado absoluto -->
+    <div style="position: relative; z-index: 10; width: 100%; display: flex; flex-direction: column; align-items: center;">
+        
+        <div id="voucher-card" style="
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            background: #ffffff;
+            padding: 2.5rem 2rem;
+            border-radius: 18px;
+            box-shadow: 0 20px 40px -10px rgba(4, 33, 60, 0.12);
+            text-align: center;
+            border: 1px solid var(--linea);
+            border-top: 6px solid var(--ambar, #f5af31);
+            border-bottom: 2px dashed var(--linea);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        ">
+            <!-- Stamp "Pagado" -->
+            <div class="stamp-animated" style="
+                position: absolute; 
+                top: 36px; 
+                right: -15px; 
+                transform: rotate(15deg); 
+                border: 2px solid var(--ambar, #f5af31); 
+                color: #04213c; 
+                font-family: var(--f-mono, monospace);
+                font-weight: 800; 
+                font-size: 0.95rem; 
+                padding: 0.25rem 1.4rem; 
+                border-radius: 6px; 
+                opacity: 0;
+                letter-spacing: 2px;
+                background: #fef3c7;
+            ">¡CONFIRMADO!</div>
+
+            <div style="margin-bottom: 1rem;">
+                <i class="fas fa-ticket-alt" style="font-size: 2.5rem; color: #c8810e;"></i>
+            </div>
+            <h3 style="margin-bottom: 0.5rem; color: var(--tinta, #04213c); font-size: 1.65rem; font-family: var(--f-display, 'Barlow Condensed', sans-serif); text-transform: uppercase; font-weight: 700; letter-spacing: 0.02em;">Ticket de Reserva</h3>
+            <p style="color: var(--suave, #576f86); font-size: 0.88rem; margin-bottom: 2rem;">¡Inscripción exitosa! Guarda este comprobante oficial.</p>
+            
+            <div style="text-align: left; font-size: 0.95rem;">
+                <div style="margin-bottom: 1.25rem;">
+                    <span style="color: var(--suave, #576f86); font-family: var(--f-mono); font-size: 0.76rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.08em;">Talleres</span>
+                    <div id="ticket-names" style="color: var(--tinta, #04213c); font-weight: 600; margin-top: 0.35rem; line-height: 1.5;"></div>
+                </div>
+                <div style="margin-bottom: 1.25rem;">
+                    <span style="color: var(--suave, #576f86); font-family: var(--f-mono); font-size: 0.76rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.08em;">Horarios</span>
+                    <div id="ticket-schedules" style="color: var(--tinta, #04213c); font-weight: 600; margin-top: 0.35rem; line-height: 1.5;"></div>
+                </div>
+            </div>
+            
+            <div style="height: 1px; border-top: 1px dashed var(--linea); margin: 1.5rem 0;"></div>
+            
+            <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                <span style="font-weight: 700; color: var(--suave, #576f86); font-family: var(--f-mono); font-size: 0.9rem; text-transform: uppercase;">Total</span>
+                <span id="ticket-price" style="color: #c8810e; font-size: 2.2rem; font-weight: 800; font-family: var(--f-display, 'Barlow Condensed', sans-serif);"></span>
+            </div>
+            
+            <!-- Barcode falso visual -->
+            <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--linea);">
+                <div style="height: 35px; background-image: repeating-linear-gradient(to right, #04213c, #04213c 2px, transparent 2px, transparent 4px, #04213c 4px, #04213c 6px, transparent 6px, transparent 8px, #04213c 8px, #04213c 12px, transparent 12px, transparent 14px); opacity: 0.25;"></div>
+            </div>
+        </div>
+
+        <a href="index.html" class="btn-primary" style="text-decoration: none;">
+            <i class="fas fa-home"></i> Volver al Inicio
+        </a>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const dataStr = localStorage.getItem("ticketData");
+            if (dataStr) {
+                try {
+                    const data = JSON.parse(dataStr);
+                    document.getElementById("ticket-names").innerHTML = data.names.join("<br>");
+                    document.getElementById("ticket-schedules").innerHTML = data.schedules.join("<br>");
+                    document.getElementById("ticket-price").textContent = data.total;
+                } catch (e) {
+                    console.error("Error leyendo ticketData");
+                }
+            } else {
+                document.getElementById("ticket-names").innerHTML = "No se encontraron datos.";
+            }
+        });
+    </script>
+</body>
+</html>

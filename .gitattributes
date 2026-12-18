@@ -1,0 +1,12 @@
+# Tapa claves y datos personales al subir (scripts/limpiar-github.js)
+*.js filter=limpiar
+*.jsx filter=limpiar
+*.mjs filter=limpiar
+*.cjs filter=limpiar
+*.json filter=limpiar
+*.html filter=limpiar
+*.css filter=limpiar
+*.md filter=limpiar
+*.example filter=limpiar
+*.sql filter=limpiar
+*.bat filter=limpiar text eol=crlf

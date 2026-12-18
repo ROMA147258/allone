@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel Administrador - Control Deportivo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Panel de administración y control de reservas deportivas.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="alternate icon" href="favicon.svg">
+
+  <!-- Estilos del Sistema de Diseño -->
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Inicialización Anti-FOUC con Colores Oficiales (#04213c / #072e51 / #f5af31) -->
+  <script>
+    (function () {
+      const tema = localStorage.getItem("mcdl_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", tema);
+    })();
+  </script>
+</head>
+
+<body>
+
+<header>
+  <div class="header-container">
+    <div class="header-brand">
+      <div class="header-logo-badge" aria-hidden="true">📊</div>
+      <div class="header-titles">
+        <h1>Panel de Administración y Control Deportivo</h1>
+        <p>Sistema Integral de Reservas Deportivas</p>
+      </div>
+    </div>
+    <div class="header-nav">
+      <button type="button" class="btn-theme-toggle" id="btnThemeToggle" aria-label="Cambiar tema">
+        <span class="theme-icon">☀️</span>
+        <span class="theme-text">Modo Día</span>
+      </button>
+      <a href="index.html" class="nav-link">
+        <span>🌐</span> <span>Portal Ciudadano</span>
+      </a>
+      <button onclick="logout()" class="nav-link btn-logout">
+        <span>🚪</span> <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main style="max-width:1240px;margin:12px auto 20px;padding:0 14px;">
+
+  <!-- FICHAS DE MÉTRICAS EJECUTIVAS (COMPACTAS, CERO ESPACIOS VACÍOS) -->
+  <div class="kpi-fichas-grid">
+    
+    <!-- FICHA 1: TOTAL DE RESERVAS -->
+    <div class="kpi-ficha ficha-total">
+      <div class="kpi-ficha-header">
+        <span class="kpi-ficha-title">Total de Reservas</span>
+        <div class="kpi-icon-badge badge-blue">📋</div>
+      </div>
+      <div class="kpi-ficha-val" id="kpiTotal">0</div>
+      <div class="kpi-ficha-footer">
+        <span class="kpi-footer-sub">Padrón general registrado</span>
+      </div>
+    </div>
+
+    <!-- FICHA 2: RESERVAS PAGADAS -->
+    <div class="kpi-ficha ficha-pagadas">
+      <div class="kpi-ficha-header">
+        <span class="kpi-ficha-title">Reservas Pagadas</span>
+        <div class="kpi-icon-badge badge-green">💳</div>
+      </div>
+      <div class="kpi-ficha-val val-green" id="kpiPagadas">0</div>
+      <div class="kpi-ficha-footer">
+        <span class="kpi-footer-tag tag-green">● Confirmadas</span>
+      </div>
+    </div>
+
+    <!-- FICHA 3: EN PROCESO / PENDIENTES -->
+    <div class="kpi-ficha ficha-pendientes">
+      <div class="kpi-ficha-header">
+        <span class="kpi-ficha-title">En Proceso / Pendientes</span>
+        <div class="kpi-icon-badge badge-amber">⏳</div>
+      </div>
+      <div class="kpi-ficha-val val-amber" id="kpiPendientes">0</div>
+      <div class="kpi-ficha-footer">
+        <span class="kpi-footer-tag tag-amber">● Hold en espera</span>
+      </div>
+    </div>
+
+    <!-- FICHA 4: RECAUDACIÓN ESTIMADA -->
+    <div class="kpi-ficha ficha-recaudacion">
+      <div class="kpi-ficha-header">
+        <span class="kpi-ficha-title">Recaudación Estimada</span>
+        <div class="kpi-icon-badge badge-indigo">💰</div>
+      </div>
+      <div class="kpi-ficha-val val-indigo" id="kpiRecaudacion">S/ 0.00</div>
+      <div class="kpi-ficha-footer">
+        <span class="kpi-footer-sub">Ingresos por turnos pagados</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PANEL UNIFICADO: FILTROS + PADRÓN EN UN SOLO BLOQUE INTEGRADO -->
+  <section class="card" style="padding:16px;margin-bottom:0;">
+    
+    <!-- BARRA DE OPERACIONES Y FILTROS COMPACTA (100% RESPONSIVA, CERO DESBORDES) -->
+    <div class="admin-toolbar-row">
+      <div class="toolbar-item toolbar-item-fecha">
+        <label for="filtroFecha" class="field-label">📅 Fecha del Turno</label>
+        <input type="date" id="filtroFecha" class="floating-input" aria-label="Filtrar por fecha">
+      </div>
+
+      <div class="toolbar-item toolbar-item-cancha">
+        <label for="filtroCancha" class="field-label">⚽ Instalación Deportiva</label>
+        <select id="filtroCancha" class="floating-input" aria-label="Filtrar por instalación deportiva">
+          <option value="">Todas las canchas</option>
+          <option>Grass Sintético Los Camarones</option>
+          <option>Grass Sintético Los Conquistadores</option>
+          <option>Grass Sintético Chumpitaz</option>
+          <option>Losa Deportiva Los Conquistadores</option>
+          <option>Losa Deportiva Chumpitaz</option>
+        </select>
+      </div>
+
+      <div class="toolbar-item toolbar-item-busqueda">
+        <label for="filtroTexto" class="field-label">🔍 Búsqueda Rápida</label>
+        <input type="text" id="filtroTexto" class="floating-input" placeholder="Buscar por DNI o Nombre..." aria-label="Búsqueda rápida por nombre o DNI">
+      </div>
+
+      <div class="toolbar-item toolbar-item-acciones">
+        <button class="btn btn-secondary btn-toolbar-exportar" id="btnExportar" title="Descargar registros filtrados en CSV">
+          <span>📥</span> <span>Descargar CSV</span>
+        </button>
+        <button class="btn btn-secondary btn-toolbar-limpiar" id="btnLimpiar" title="Restablecer todos los filtros">
+          <span>🔄</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENEDOR DIRECTO DE LA TABLA -->
+    <div id="lista" aria-live="polite">
+      <!-- Tabla cargada dinámicamente sin vacíos -->
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-content">
+    <div>Sistema de Reservas Deportivas © 2026</div>
+    <div class="footer-links">
+      <a href="index.html">Ir al Sistema de Reservas</a>
+    </div>
+  </div>
+</footer>
+
+<!-- SUPABASE JS CLIENT -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- GESTOR DE TEMA -->
+<script src="src/theme.js"></script>
+
+<!-- CONTROLADOR ADMIN -->
+<script src="src/admin.js"></script>
+
+</body>
+</html>

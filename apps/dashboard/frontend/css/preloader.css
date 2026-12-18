@@ -1,0 +1,254 @@
+/* ==========================================================================
+   SISTEMA DE PRELOADER MINIMALISTA C3 (SÓLO ÍCONO / SELLO LIMPIO)
+   Gestión Municipal — Control Presupuestal & Mando Central C3
+   Rendimiento Visual 10/10: GPU Hardware Acceleration, Zero Box Artifacts
+   ========================================================================== */
+
+#c3-preloader-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s ease;
+    user-select: none;
+    pointer-events: all;
+    contain: strict;
+    transform: translateZ(0);
+}
+
+body.dark-theme #c3-preloader-overlay,
+html.dark-theme #c3-preloader-overlay {
+    background: #0f172a;
+}
+
+/* Contenedor Central del Sello */
+.c3-preloader-minimal {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Ocultar halo para eliminar cualquier sombra cuadrada de fondo */
+.c3-preloader-glow {
+    display: none !important;
+}
+
+/* Anillo Perimetral Giratorio Sutil (100% Circular, sin esquinas ni cuadro) */
+.c3-preloader-spinner-ring {
+    position: absolute;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: var(--accent-blue, #2563eb);
+    border-right-color: rgba(37, 99, 235, 0.22);
+    animation: c3RingSpin 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+}
+
+/* Ícono del Sello Central (Sin caja ni cuadro de fondo) */
+.c3-preloader-icon {
+    width: auto;
+    height: auto;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--accent-blue, #2563eb);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    position: relative;
+    z-index: 2;
+    animation: c3IconBreath 2.2s ease-in-out infinite;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+}
+
+.c3-preloader-icon i {
+    color: var(--accent-blue, #2563eb);
+    filter: drop-shadow(0 4px 12px rgba(37, 99, 235, 0.22));
+}
+
+@keyframes c3IconBreath {
+    0%, 100% {
+        transform: scale3d(1, 1, 1);
+    }
+    50% {
+        transform: scale3d(1.08, 1.08, 1);
+    }
+}
+
+@keyframes c3RingSpin {
+    0% {
+        transform: rotate3d(0, 0, 1, 0deg);
+    }
+    100% {
+        transform: rotate3d(0, 0, 1, 360deg);
+    }
+}
+
+/* Desvanecimiento de Salida */
+#c3-preloader-overlay.fade-out {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* ── Accesibilidad: Respeto a Movimiento Reducido (WCAG 2.1 AAA) ── */
+@media (prefers-reduced-motion: reduce) {
+    #c3-preloader-overlay {
+        transition-duration: 0.01ms !important;
+    }
+    .c3-preloader-spinner-ring,
+    .c3-preloader-icon {
+        animation: none !important;
+        will-change: auto !important;
+        transform: none !important;
+    }
+    .c3-preloader-spinner-ring {
+        border-color: var(--accent-blue, #2563eb) !important;
+    }
+}
+
+
+/* ==========================================================================
+   ESTILOS OFICIALES DE PRELOADER GOBERNA TECH (100% SIMÉTRICO Y CONCÉNTRICO)
+   ========================================================================== */
+#c3-preloader-overlay {
+    background: #04213c !important; /* Deep Navy oficial Goberna */
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+body.light-theme #c3-preloader-overlay,
+html.light-theme #c3-preloader-overlay {
+    background: #ffffff !important;
+}
+
+.goberna-preloader-card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    height: auto !important;
+    gap: 16px !important;
+    text-align: center !important;
+    user-select: none !important;
+}
+
+/* Contenedor Concéntrico Cuadrado Exacto (104px × 104px) */
+.goberna-preloader-emblem {
+    position: relative !important;
+    width: 104px !important;
+    height: 104px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+}
+
+/* Anillo Perimetral Giratorio concéntrico al centro */
+.c3-preloader-spinner-ring {
+    position: absolute !important;
+    inset: 0 !important;
+    margin: auto !important;
+    width: 100px !important;
+    height: 100px !important;
+    border-radius: 50% !important;
+    border: 2.5px solid transparent !important;
+    border-top-color: #f5af31 !important; /* Dorado oficial Goberna */
+    border-right-color: rgba(245, 175, 49, 0.35) !important;
+    box-shadow: 0 0 20px rgba(245, 175, 49, 0.28) !important;
+    box-sizing: border-box !important;
+    animation: c3RingSpin 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+}
+
+/* Icono central perfectamente ubicado en el eje concéntrico */
+.c3-preloader-icon {
+    position: relative !important;
+    z-index: 2 !important;
+    width: 56px !important;
+    height: 56px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    animation: c3IconBreath 2.2s ease-in-out infinite !important;
+    transform-origin: center center !important;
+}
+
+.goberna-preloader-logo-wrapper {
+    width: 56px !important;
+    height: 56px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    aspect-ratio: 1 / 1 !important;
+    filter: drop-shadow(0 4px 14px rgba(245, 175, 49, 0.42)) !important;
+}
+
+.goberna-preloader-logo-wrapper svg {
+    width: 56px !important;
+    height: 56px !important;
+    max-width: 56px !important;
+    max-height: 56px !important;
+    display: block !important;
+    aspect-ratio: 1 / 1 !important;
+}
+
+.goberna-preloader-text {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    margin-top: 4px !important;
+}
+
+.goberna-preloader-title {
+    font-family: 'Barlow Condensed', 'Montserrat', sans-serif !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+    color: #ffffff !important;
+    text-transform: uppercase !important;
+}
+
+body.light-theme .goberna-preloader-title {
+    color: #04213c !important;
+}
+
+.goberna-preloader-sub {
+    font-family: 'IBM Plex Mono', monospace !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.08em !important;
+    color: #f5af31 !important; /* Ámbar Goberna */
+    text-transform: uppercase !important;
+}

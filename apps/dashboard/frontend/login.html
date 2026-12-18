@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Goberna Tech - Plataforma de control presupuestal, supervisión financiera y gestión pública.">
+    <title>Goberna Tech | Control Presupuestal & Finanzas</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" href="favicon.svg">
+    <script>
+        localStorage.setItem('theme', 'light');
+        document.documentElement.classList.remove('dark-theme');
+        document.documentElement.classList.add('light-theme');
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --color-ink-black: #04213c;
+            --color-paper-white: #ffffff;
+            --color-mist-gray: #f8fafc;
+            --color-fog-white: #f1f5f9;
+            --color-slate-gray: #64748b;
+            --color-ash-gray: #94a3b8;
+            --color-smoke-gray: #cbd5e1;
+            --color-blush-peach: #eff6ff;
+            --color-sienna-brown: #f5af31;
+            --color-stone-border: #e2e8f0;
+
+            --font-signifier: 'Montserrat', 'Barlow Condensed', sans-serif;
+            --font-sohne: 'IBM Plex Sans', sans-serif;
+            
+            --radius-cards: 24px;
+            --radius-inputs: 16px;
+            --radius-buttons: 9999px;
+            --shadow-subtle-3: rgba(4, 23, 43, 0.05) 0px 0px 0px 1px, rgba(0, 0, 0, 0.08) 0px 20px 25px -5px, rgba(0, 0, 0, 0.06) 0px 8px 10px -6px;
+            --spring-bounce: cubic-bezier(0.34, 1.4, 0.64, 1);
+            --spring-ease: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-sohne);
+        }
+
+        body {
+            background-color: #04213c;
+            background: radial-gradient(circle at 50% 15%, #072e51 0%, #04213c 100%);
+            color: var(--color-ink-black);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 24px;
+            line-height: 1.5;
+        }
+
+        .login-card {
+            background: #072e51;
+            border: 1px solid rgba(180, 194, 209, 0.2);
+            padding: 48px 40px;
+            border-radius: var(--radius-cards);
+            width: 100%;
+            max-width: 440px;
+            box-shadow: var(--shadow-subtle-3);
+            position: relative;
+            animation: cardFadeIn 0.85s var(--spring-ease) forwards;
+        }
+
+        @keyframes cardFadeIn {
+            0% { transform: translateY(20px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .brand-badge {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 16px auto;
+            border-radius: var(--radius-buttons);
+            background: #fafaf9;
+            border: 1px solid var(--color-stone-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--color-ink-black);
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .brand-badge i {
+            color: var(--color-cyan-edge);
+        }
+
+        .login-header h1 {
+            font-family: var(--font-signifier);
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--color-ink-black);
+            margin-bottom: 8px;
+            line-height: 1.25;
+        }
+
+        .highlight-span {
+            color: #1d4ed8;
+            background-color: #eff6ff;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            display: inline-block;
+            border: 1px solid #bfdbfe;
+        }
+
+        .login-header p {
+            font-size: 14px;
+            color: var(--color-slate-gray);
+            line-height: 1.45;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: var(--color-slate-gray);
+            font-weight: 450;
+            letter-spacing: 0.01em;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px 12px 42px;
+            background-color: #04213c;
+            border: 1px solid rgba(180, 194, 209, 0.25);
+            color: #ffffff;
+            border-radius: var(--radius-inputs);
+            color: var(--color-ink-black);
+            font-size: 14px;
+            font-family: var(--font-sohne);
+            outline: none;
+            transition: all 0.3s var(--spring-ease);
+        }
+
+        .form-control::placeholder {
+            color: var(--color-smoke-gray);
+        }
+
+        .form-control:focus {
+            border-color: var(--color-ink-black);
+            box-shadow: 0 0 0 3px rgba(23, 25, 28, 0.08);
+        }
+
+        .input-icon {
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            transform: translateY(-50%);
+            color: var(--color-ash-gray);
+            font-size: 14px;
+            pointer-events: none;
+            transition: color 0.3s;
+        }
+
+        .form-control:focus ~ .input-icon {
+            color: var(--color-ink-black);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px 22px;
+            background: var(--color-ink-black);
+            color: #ffffff;
+            border: 1px solid var(--color-ink-black);
+            border-radius: var(--radius-buttons);
+            font-size: 14.5px;
+            font-weight: 450;
+            font-family: var(--font-sohne);
+            cursor: pointer;
+            transition: transform 0.35s var(--spring-ease), background 0.3s, box-shadow 0.35s;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: none;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            background: #2b2e34;
+            box-shadow: 0 4px 16px rgba(23, 25, 28, 0.15);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .error-message {
+            color: #b91c1c;
+            background-color: #fef2f2;
+            padding: 10px 14px;
+            border-radius: var(--radius-inputs);
+            font-size: 12.5px;
+            font-weight: 500;
+            margin-bottom: 18px;
+            display: none;
+            text-align: center;
+            border: 1px solid #fecaca;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            50% { transform: translateX(4px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        .login-footer-meta {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid var(--color-stone-border);
+            font-size: 11.5px;
+            color: var(--color-ash-gray);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-header">
+            <div class="brand-logo-goberna" style="text-align: center; margin-bottom: 24px;">
+                <picture class="goberna-logo-picture" style="display: inline-block;">
+                    <source srcset="goberna-logo-dark.svg" type="image/svg+xml">
+                    <img src="goberna-logo-dark.svg" alt="Goberna Tech" width="220" height="54" fetchpriority="high" loading="eager" decoding="async" style="height: 54px; width: auto; margin: 0 auto; display: block;" />
+                </picture>
+            </div>
+            <h1 style="font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 24px; color: #ffffff; letter-spacing: -0.02em;">Control Presupuestal <span class="highlight-span" style="background: #f5af31; color: #04213c; border-color: #f5af31; font-weight: 700;">GOBERNA</span></h1>
+            <p style="color: #b4c2d1; font-size: 13.5px; margin-top: 6px;">Acceso a la plataforma integral de control de fondos públicos y analítica de gestión de Goberna.</p>
+        </div>
+
+        <div class="error-message" id="error-msg" role="alert">
+            <i class="fa-solid fa-circle-exclamation"></i> Identificador o clave incorrectos. Verifique sus datos.
+        </div>
+
+        <form id="login-form" novalidate>
+            <div class="form-group">
+                <label for="username">Identificador de Usuario</label>
+                <div class="input-wrapper">
+                    <input type="text" id="username" class="form-control" placeholder="Ingrese usuario o DNI" required autocomplete="username">
+                    <i class="fa-solid fa-user input-icon" aria-hidden="true"></i>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Contraseña de Acceso</label>
+                <div class="input-wrapper">
+                    <input type="password" id="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                    <i class="fa-solid fa-lock input-icon" aria-hidden="true"></i>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submit-btn">
+                <span>Ingresar al Sistema</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+
+            <button type="button" id="btn-demo-access" style="width: 100%; margin-top: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: var(--radius-buttons); padding: 10px 16px; color: #475569; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s;">
+                <i class="fa-solid fa-bolt" style="color: #2563eb;"></i>
+                <span>Acceso Rápido / Demostración (Admin)</span>
+            </button>
+        </form>
+
+        <div class="login-footer-meta">
+            <div>Sistema Blindado · Autenticación Unificada y Rol Automático</div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+            const btn = document.getElementById('submit-btn');
+            
+            if (!user || !pass) {
+                errorMsg.style.display = 'block';
+                errorMsg.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> Por favor complete todos los campos.';
+                return;
+            }
+
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Validando credenciales...';
+            btn.disabled = true;
+            errorMsg.style.display = 'none';
+
+            function completarIngreso(token, nombre, rol, dni) {
+                sessionStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('theme', 'light');
+                if (token) localStorage.setItem('auth_token', token);
+                localStorage.setItem('userRole', rol || 'ADMIN');
+                localStorage.setItem('userName', nombre || 'Administrador General');
+                if (dni) localStorage.setItem('userDni', dni);
+                sessionStorage.setItem('c3_login_transition', 'true');
+                window.location.href = 'index.html';
+            }
+
+            // Autenticación unificada y segura vía Backend API
+            try {
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Validando credenciales...';
+                const localController = new AbortController();
+                const timeoutId = setTimeout(() => localController.abort(), 12000);
+                const localRes = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        identifier: user, 
+                        password: pass
+                    }),
+                    signal: localController.signal
+                });
+                clearTimeout(timeoutId);
+
+                const localData = await localRes.json();
+                if (localRes.ok && localData.success) {
+                    completarIngreso(localData.token, localData.user?.name, localData.user?.role, localData.user?.dni);
+                    return;
+                } else {
+                    throw new Error(localData.error || localData.message || 'Usuario o contraseña incorrectos.');
+                }
+            } catch (authErr) {
+                errorMsg.style.display = 'block';
+                errorMsg.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${authErr.message || 'Credenciales incorrectas o error de conexión.'}`;
+                errorMsg.style.animation = 'none';
+                void errorMsg.offsetWidth; 
+                errorMsg.style.animation = 'shake 0.4s';
+
+                btn.innerHTML = '<span>Ingresar al Sistema</span><i class="fa-solid fa-arrow-right"></i>';
+                btn.disabled = false;
+            }
+        });
+
+        // Evento botón Acceso Rápido / Demostración
+        const demoBtn = document.getElementById('btn-demo-access');
+        if (demoBtn) {
+            demoBtn.addEventListener('click', () => {
+                document.getElementById('username').value = 'admin';
+                document.getElementById('password').value = 'admin1234';
+                document.getElementById('login-form').dispatchEvent(new Event('submit', { cancelable: true }));
+            });
+        }
+
+        // Auto-acceso si el link compartido incluye ?demo=1 o ?admin=1
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('demo') === '1' || urlParams.get('admin') === '1') {
+            document.getElementById('username').value = 'admin';
+            document.getElementById('password').value = 'admin1234';
+            setTimeout(() => {
+                document.getElementById('login-form').dispatchEvent(new Event('submit', { cancelable: true }));
+            }, 300);
+        }
+    </script>
+</body>
+</html>

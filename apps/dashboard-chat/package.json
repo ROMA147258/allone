@@ -1,0 +1,23 @@
+{
+  "name": "ecomclr-dashboard",
+  "version": "2.0.0",
+  "description": "Centro de Comando y Monitoreo Ambiental Integral - Gerencia de Desarrollo Ambiental MCLR",
+  "main": "backend/src/server.js",
+  "scripts": {
+    "start": "node backend/src/server.js",
+    "dev": "node backend/src/server.js",
+    "test": "node backend/test_suite.js",
+    "tunnel": "node bin/tunnel.js"
+  },
+  "author": "Ricardo Alonso Rodriguez Malaver",
+  "homepage": "https://github.com/ROMA147258",
+  "license": "ISC",
+  "dependencies": {
+    "motion": "^13.5.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "frontend",
+    "backend"
+  ]
+}

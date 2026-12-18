@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Acceso Administrativo | Control de Reservas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="alternate icon" href="favicon.svg">
+
+  <!-- Estilos del Sistema de Diseño -->
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Inicialización Anti-FOUC con Colores Oficiales (#04213c / #072e51 / #f5af31) -->
+  <script>
+    (function () {
+      const tema = localStorage.getItem("mcdl_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", tema);
+    })();
+  </script>
+</head>
+
+<body style="justify-content:center;">
+
+<header>
+  <div class="header-container" style="justify-content:space-between;align-items:center;">
+    <div style="min-width:40px;" class="nav-spacer"></div>
+    <div class="header-brand" style="flex-direction:column;gap:8px;text-align:center;">
+      <div class="header-logo-badge" style="margin:0 auto;" aria-hidden="true">⚽</div>
+      <div class="header-titles">
+        <h1>Sistema de Reserva de Canchas</h1>
+        <p>Módulo de Autenticación de Operadores y Administradores</p>
+      </div>
+    </div>
+    <div class="header-nav">
+      <button type="button" class="btn-theme-toggle" id="btnThemeToggle" aria-label="Cambiar tema">
+        <span class="theme-icon">☀️</span>
+        <span class="theme-text">Modo Día</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main style="max-width:440px;margin-top:30px;margin-bottom:30px;">
+
+  <section class="card login-card">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="font-size:36px;margin-bottom:6px;">🔐</div>
+      <h2 style="font-size:19px;margin-bottom:4px;">Iniciar sesión</h2>
+      <p style="font-size:13px;color:var(--text-muted);">Acceso reservado a personal autorizado</p>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <div class="floating-group" style="margin-bottom:16px;">
+        <label for="email" style="display:block;font-size:12.5px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">Usuario o Correo</label>
+        <input id="email" type="text" class="floating-input" placeholder="admin@canchas.com" required autocomplete="username">
+      </div>
+
+      <div class="floating-group" style="margin-bottom:20px;">
+        <label for="password" style="display:block;font-size:12.5px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">Contraseña de Seguridad</label>
+        <input id="password" type="password" class="floating-input" placeholder="••••••••••••" required autocomplete="current-password">
+      </div>
+
+      <button type="submit" class="btn" id="btnLogin">
+        <span>Ingresar al Panel</span>
+      </button>
+    </form>
+
+    <div id="msg" style="margin-top:16px;text-align:center;font-size:13px;font-weight:500;" aria-live="polite"></div>
+
+    <div style="text-align:center;margin-top:22px;border-top:1px solid var(--border-subtle);padding-top:16px;">
+      <a href="index.html" class="legal-link" style="font-size:13px;text-decoration:none;">
+        ← Volver al Portal Ciudadano
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-content" style="justify-content:center;">
+    <p style="font-size:12px;">Sistema de Reserva de Canchas © 2026</p>
+  </div>
+</footer>
+
+<!-- SUPABASE JS CLIENT -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- GESTOR DE TEMA -->
+<script src="src/theme.js"></script>
+
+<!-- CONTROLADOR LOGIN -->
+<script src="src/login.js"></script>
+
+</body>
+</html>
+

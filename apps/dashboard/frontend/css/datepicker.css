@@ -1,0 +1,508 @@
+/* ==========================================================================
+   SELECTOR DE RANGO DE FECHAS MODERNO & CALENDARIO INTERACTIVO (C3)
+   Basado en UI/UX Spec (calendario.png): Presets, Grid de Años y Rango Dinámico
+   ========================================================================== */
+
+/* Botón Trigger en Header / Toolbar */
+.c3-datepicker-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.c3-datepicker-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    background: var(--bg-card, #ffffff);
+    color: var(--text-primary, #0f172a);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-full, 9999px);
+    font-size: 12.5px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.c3-datepicker-trigger:hover {
+    border-color: var(--accent-blue, #2563eb);
+    color: var(--accent-blue, #2563eb);
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
+}
+
+.c3-datepicker-trigger .trigger-icon {
+    color: var(--accent-blue, #2563eb);
+    font-size: 13px;
+}
+
+.c3-datepicker-trigger .trigger-chevron {
+    font-size: 10px;
+    color: var(--text-muted, #64748b);
+    transition: transform 0.2s ease;
+}
+
+.c3-datepicker-wrapper.is-open .c3-datepicker-trigger .trigger-chevron {
+    transform: rotate(180deg);
+}
+
+/* Panel Popover Principal */
+.c3-datepicker-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 99999;
+    width: 380px;
+    max-width: 95vw;
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid rgba(226, 232, 240, 0.95);
+    box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.18), 0 0 1px 1px rgba(15, 23, 42, 0.04);
+    padding: 18px 20px 16px;
+    display: none;
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+}
+
+body.dark-theme .c3-datepicker-popover {
+    background: #1e293b;
+    border-color: #334155;
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+}
+
+.c3-datepicker-wrapper.is-open .c3-datepicker-popover {
+    display: block;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* Título de Sección "Select For" */
+.c3-dp-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+}
+
+body.dark-theme .c3-dp-title {
+    color: #f1f5f9;
+}
+
+/* Grupo de Presets Rápidos */
+.c3-dp-presets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.c3-dp-preset-btn {
+    padding: 6px 4px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.dark-theme .c3-dp-preset-btn {
+    background: #0f172a;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+.c3-dp-preset-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+body.dark-theme .c3-dp-preset-btn:hover {
+    background: #1e293b;
+    color: #f8fafc;
+}
+
+.c3-dp-preset-btn.active {
+    background: #ffffff;
+    border-color: #0f172a;
+    color: #0f172a;
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+body.dark-theme .c3-dp-preset-btn.active {
+    background: var(--accent-blue, #2563eb);
+    border-color: var(--accent-blue, #2563eb);
+    color: #ffffff;
+}
+
+/* Barra de Navegación de Mes y Año */
+.c3-dp-month-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 0 2px;
+    position: relative;
+}
+
+.c3-dp-nav-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.c3-dp-nav-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: transparent;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    transition: background 0.15s, color 0.15s;
+}
+
+.c3-dp-nav-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+body.dark-theme .c3-dp-nav-btn:hover {
+    background: #334155;
+    color: #ffffff;
+}
+
+.c3-dp-month-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+    min-width: 70px;
+    text-align: center;
+}
+
+body.dark-theme .c3-dp-month-label {
+    color: #f8fafc;
+}
+
+/* Selector de Año con botón interactivo */
+.c3-dp-year-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0f172a;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+body.dark-theme .c3-dp-year-trigger {
+    background: #0f172a;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+.c3-dp-year-trigger:hover,
+.c3-dp-year-trigger.active {
+    border-color: var(--accent-blue, #2563eb);
+    color: var(--accent-blue, #2563eb);
+}
+
+.c3-dp-year-trigger i {
+    font-size: 9px;
+    transition: transform 0.2s ease;
+}
+
+.c3-dp-year-trigger.active i {
+    transform: rotate(180deg);
+}
+
+/* Grid Emergente Selector de Años (Como en calendario.png) */
+.c3-dp-year-grid-popover {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 100;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+    padding: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    width: 240px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+body.dark-theme .c3-dp-year-grid-popover {
+    background: #0f172a;
+    border-color: #334155;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+}
+
+.c3-dp-year-item {
+    padding: 6px 0;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: #475569;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+}
+
+body.dark-theme .c3-dp-year-item {
+    color: #94a3b8;
+}
+
+.c3-dp-year-item:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+body.dark-theme .c3-dp-year-item:hover {
+    background: #1e293b;
+    color: #ffffff;
+}
+
+.c3-dp-year-item.active {
+    background: var(--accent-blue, #2563eb);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+/* Encabezados de días de la semana */
+.c3-dp-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-bottom: 6px;
+    text-align: center;
+}
+
+.c3-dp-weekday {
+    font-size: 11px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+}
+
+body.dark-theme .c3-dp-weekday {
+    color: #64748b;
+}
+
+/* Grid de Días */
+.c3-dp-days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 2px;
+    margin-bottom: 16px;
+}
+
+.c3-dp-day-cell {
+    position: relative;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: #1e293b;
+    user-select: none;
+    transition: background 0.15s, color 0.15s;
+}
+
+body.dark-theme .c3-dp-day-cell {
+    color: #cbd5e1;
+}
+
+.c3-dp-day-cell.is-other-month {
+    color: #cbd5e1;
+    cursor: default;
+}
+
+body.dark-theme .c3-dp-day-cell.is-other-month {
+    color: #475569;
+}
+
+.c3-dp-day-cell:not(.is-other-month):hover {
+    background: #f1f5f9;
+    border-radius: 8px;
+}
+
+body.dark-theme .c3-dp-day-cell:not(.is-other-month):hover {
+    background: #334155;
+}
+
+/* Estilos de Rango Seleccionado (Estilo moderno como en calendario.png) */
+.c3-dp-day-cell.in-range {
+    background: rgba(37, 99, 235, 0.12) !important;
+    color: var(--accent-blue, #2563eb) !important;
+    font-weight: 600;
+    border-radius: 0;
+}
+
+body.dark-theme .c3-dp-day-cell.in-range {
+    background: rgba(37, 99, 235, 0.28) !important;
+    color: #93c5fd !important;
+}
+
+.c3-dp-day-cell.range-start {
+    background: var(--accent-blue, #2563eb) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    border-top-left-radius: 10px !important;
+    border-bottom-left-radius: 10px !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+}
+
+.c3-dp-day-cell.range-end {
+    background: var(--accent-blue, #2563eb) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    border-top-right-radius: 10px !important;
+    border-bottom-right-radius: 10px !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+}
+
+.c3-dp-day-cell.range-start.range-end {
+    border-radius: 10px !important;
+}
+
+/* Barra Inferior del Popover (Rango seleccionado + Cancel / Apply) */
+.c3-dp-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 11.5px;
+}
+
+body.dark-theme .c3-dp-footer {
+    border-top-color: #334155;
+}
+
+.c3-dp-footer-range {
+    color: #64748b;
+    font-size: 11.5px;
+}
+
+.c3-dp-footer-range strong {
+    color: #0f172a;
+    font-weight: 600;
+}
+
+body.dark-theme .c3-dp-footer-range strong {
+    color: #f1f5f9;
+}
+
+.c3-dp-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.c3-dp-btn-cancel {
+    padding: 6px 12px;
+    background: transparent;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+body.dark-theme .c3-dp-btn-cancel {
+    border-color: #475569;
+    color: #cbd5e1;
+}
+
+.c3-dp-btn-cancel:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+body.dark-theme .c3-dp-btn-cancel:hover {
+    background: #334155;
+    color: #ffffff;
+}
+
+.c3-dp-btn-apply {
+    padding: 6px 16px;
+    background: var(--accent-blue, #2563eb);
+    border: 1px solid var(--accent-blue, #2563eb);
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3);
+    transition: all 0.15s ease;
+}
+
+.c3-dp-btn-apply:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.4);
+}
+
+/* Adaptabilidad Móvil */
+@media (max-width: 640px) {
+    .c3-datepicker-popover {
+        position: fixed;
+        top: 60px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-width: calc(100vw - 24px);
+        padding: 14px 16px;
+    }
+
+    .c3-dp-presets {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+    }
+
+    .c3-dp-preset-btn {
+        font-size: 10px;
+        padding: 5px 2px;
+    }
+
+    .c3-dp-day-cell {
+        height: 30px;
+        font-size: 11.5px;
+    }
+}
+

@@ -1,0 +1,197 @@
+/**
+ * PRELOADER GOBERNA-TECH DINÁMICO (SGTI MUNICIPAL / TALLERES)
+ * Blueprint Maestro: Sección 05 & Goberna Diseño
+ */
+
+#c3-preloader-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #072e51 0%, #04213c 100%);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0.5s ease,
+              transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.5s ease;
+  pointer-events: all;
+  user-select: none;
+}
+
+body.dark-theme #c3-preloader-overlay,
+html.dark-theme #c3-preloader-overlay {
+  background: radial-gradient(circle at center, #072e51 0%, #04213c 100%);
+}
+
+#c3-preloader-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(1.04);
+  filter: blur(8px);
+}
+
+.c3-preloader-workshop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+/* Aura de luz pulsante con colores ámbar de Goberna */
+.c3-preloader-glow {
+  position: absolute;
+  top: 30px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 175, 49, 0.35) 0%, rgba(7, 46, 81, 0.4) 60%, transparent 100%);
+  filter: blur(24px);
+  animation: c3GlowPulse 2s ease-in-out infinite;
+}
+
+@keyframes c3GlowPulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.5; }
+  50% { transform: scale(1.15); opacity: 0.9; }
+}
+
+/* Anillos Orbitales Giratorios */
+.c3-preloader-orbit-outer {
+  position: absolute;
+  top: 15px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2.5px dashed rgba(180, 194, 209, 0.35);
+  border-top-color: #f5af31;
+  border-right-color: rgba(245, 175, 49, 0.8);
+  animation: c3OrbitSpin 3s linear infinite;
+}
+
+.c3-preloader-orbit-inner {
+  position: absolute;
+  top: 25px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top: 2.5px solid #f5af31;
+  border-left: 2.5px solid rgba(180, 194, 209, 0.6);
+  animation: c3OrbitSpinReverse 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes c3OrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes c3OrbitSpinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+/* Insignia central del icono */
+.c3-preloader-badge {
+  position: relative;
+  z-index: 2;
+  width: 82px;
+  height: 82px;
+  border-radius: 24px;
+  background: #072e51;
+  border: 1.5px solid rgba(180, 194, 209, 0.25);
+  box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.5), 0 0 20px rgba(245, 175, 49, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.c3-preloader-icon {
+  font-size: 34px;
+  color: #f5af31;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+}
+
+.icon-cycle-anim {
+  animation: c3IconPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes c3IconPop {
+  0% { transform: scale(0.6) rotate(-15deg); opacity: 0; }
+  60% { transform: scale(1.18) rotate(5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Textos informativos de Talleres */
+.c3-preloader-text-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 1.25rem;
+  z-index: 2;
+}
+
+.c3-preloader-muni {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #b4c2d1;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.c3-preloader-muni i {
+  color: #f5af31;
+}
+
+.c3-preloader-title {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.c3-preloader-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(245, 175, 49, 0.12);
+  border: 1px solid rgba(245, 175, 49, 0.3);
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #f5af31;
+  margin-top: 0.25rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.c3-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f5af31;
+  animation: c3PulseAmber 1.5s infinite;
+}
+
+@keyframes c3PulseAmber {
+  0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(245, 175, 49, 0.7); }
+  70% { transform: scale(1.2); box-shadow: 0 0 0 6px rgba(245, 175, 49, 0); }
+  100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(245, 175, 49, 0); }
+}

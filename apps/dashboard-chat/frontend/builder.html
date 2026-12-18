@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de Gráficas y Distribución - GOBERNA | SGTI Municipal</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <script>
+        if (localStorage.getItem('isLoggedIn') !== 'true') { window.location.href = 'login.html'; }
+        if (localStorage.getItem('sidebarCollapsed') === 'true') {
+            document.documentElement.classList.add('sidebar-collapsed');
+        }
+    </script>
+    <link rel="stylesheet" href="css/styles.css?v=2.2.5">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-treemap@3.1.0/dist/chartjs-chart-treemap.min.js"></script>
+    <style>
+        /* Divisores de sección */
+        .section-divider {
+            display: flex; align-items: center; gap: 14px;
+            margin: 36px 0 20px;
+        }
+        .section-divider::before, .section-divider::after {
+            content: ''; flex: 1; height: 1px; background: var(--card-border);
+        }
+        .section-divider span {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+            color: var(--green-mint); white-space: nowrap;
+            background: var(--bg-main); padding: 0 10px;
+        }
+
+        .edit-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .edit-panel {
+            position: relative;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 0;
+            box-shadow: var(--shadow-card);
+            transition: box-shadow .2s, border-color .2s;
+            cursor: default;
+            box-sizing: border-box;
+            flex: 0 0 auto;
+            min-width: 280px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .edit-panel [data-chart-body] {
+            flex: 1;
+            min-height: 0;
+            padding: 12px 16px 16px;
+        }
+        .edit-panel:hover {
+            border-color: var(--green-bright);
+            box-shadow: 0 0 0 2px rgba(74, 222, 128, .2), var(--shadow-md);
+        }
+        .edit-panel.drag-over {
+            border-color: var(--green-mint);
+            background: rgba(74, 222, 128, .06);
+        }
+        .edit-panel.dragging {
+            opacity: .4;
+            transform: scale(.98);
+        }
+        .edit-panel .chart-header { padding: 12px 16px 0; }
+        .edit-panel .activity-feed,
+        .edit-panel .progress-container { padding: 0 16px 16px; }
+
+        /* Barra de tipos */
+        .type-toolbar {
+            display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--card-border);
+            background: rgba(74, 222, 128, .04);
+            border-radius: 14px 14px 0 0;
+        }
+        .type-toolbar .toolbar-label {
+            font-size: 10px; font-weight: 700; color: var(--text-muted);
+            letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+            margin-right: 2px;
+        }
+
+        .tp-btn {
+            display: flex; align-items: center; gap: 4px;
+            padding: 4px 8px; border-radius: 6px;
+            border: 1px solid var(--card-border);
+            background: transparent; color: var(--text-secondary);
+            cursor: pointer; font-size: 11px; font-weight: 600; transition: .15s;
+        }
+        .tp-btn i { font-size: 12px; }
+        .tp-btn:hover { background: rgba(74, 222, 128, .12); color: var(--green-bright); border-color: var(--green-bright); }
+        .tp-btn.active { background: var(--green-bright); color: #022c22; font-weight: 700; border-color: var(--green-bright); box-shadow: 0 2px 8px rgba(74, 222, 128, .35); }
+
+        /* Resize handles */
+        .rh {
+            position: absolute; z-index: 110;
+            background: #fff; border: 2px solid var(--green-bright);
+            opacity: 0; transition: opacity .2s;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .edit-panel:hover .rh, .edit-panel.resizing .rh { opacity: 1; }
+
+        .rh.nw, .rh.ne, .rh.sw, .rh.se { width: 10px; height: 10px; border-radius: 50%; }
+        .rh.nw { top: -5px; left: -5px; cursor: nw-resize; }
+        .rh.ne { top: -5px; right: -5px; cursor: ne-resize; }
+        .rh.sw { bottom: -5px; left: -5px; cursor: sw-resize; }
+        .rh.se { bottom: -5px; right: -5px; cursor: se-resize; }
+
+        .rh.n, .rh.s { width: 24px; height: 6px; border-radius: 4px; left: 50%; transform: translateX(-50%); }
+        .rh.n { top: -3px; cursor: n-resize; }
+        .rh.s { bottom: -3px; cursor: s-resize; }
+
+        .rh.w, .rh.e { width: 6px; height: 24px; border-radius: 4px; top: 50%; transform: translateY(-50%); }
+        .rh.w { left: -3px; cursor: w-resize; }
+        .rh.e { right: -3px; cursor: e-resize; }
+
+        .drag-hint {
+            display: flex; align-items: center; gap: 4px;
+            font-size: 10.5px; color: var(--text-muted);
+            padding: 4px 14px 8px; opacity: .8;
+        }
+
+        .btn-remove-panel {
+            position: absolute; right: 8px; top: 8px; z-index: 50;
+            width: 28px; height: 28px; border-radius: 6px; border: none;
+            background: rgba(239, 68, 68, 0.12); color: var(--status-danger);
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            opacity: 0; transition: .2s;
+        }
+        .edit-panel:hover .btn-remove-panel { opacity: 1; }
+        .btn-remove-panel:hover { background: var(--status-danger); color: #fff; }
+
+        /* Modal PBI */
+        .pbi-modal-body { display: flex; height: 550px; background: var(--card-bg); }
+        .pbi-canvas-col { flex: 1; padding: 24px; display: flex; flex-direction: column; }
+        .pbi-config-col { width: 300px; border-left: 1px solid var(--card-border); display: flex; flex-direction: column; background: var(--bg-main); overflow-y: auto; }
+        .pbi-data-col { width: 240px; border-left: 1px solid var(--card-border); display: flex; flex-direction: column; background: var(--card-bg); }
+        .pbi-header-sm { font-size: 11px; font-weight: 700; padding: 12px 16px; border-bottom: 1px solid var(--card-border); color: var(--green-mint); text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px; }
+        .pbi-viz-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 14px; border-bottom: 1px solid var(--card-border); background: var(--card-bg); }
+        .pbi-viz-icon { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; border: 1px solid transparent; border-radius: 6px; color: var(--text-secondary); transition: .15s; }
+        .pbi-viz-icon:hover { background: var(--bg-main); border-color: var(--card-border); color: var(--text-primary); }
+        .pbi-viz-icon.selected { background: var(--card-bg); border-color: var(--green-bright); color: var(--green-bright); box-shadow: 0 0 0 1px var(--green-bright); }
+        .pbi-fields { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+        .pbi-bucket { display: flex; flex-direction: column; gap: 6px; }
+        .pbi-bucket label { font-size: 11px; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+        .pbi-dropzone { min-height: 36px; background: var(--card-bg); border: 1px dashed var(--card-border); border-radius: 6px; display: flex; align-items: center; padding: 4px 8px; font-size: 12px; color: var(--text-secondary); transition: .2s; }
+        .pbi-dropzone.empty::before { content: attr(data-placeholder); opacity: 0.6; }
+        .pbi-dropzone.drag-over { background: rgba(74,222,128,0.1); border-color: var(--green-bright); border-style: solid; }
+        .field-tag { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 3px solid var(--green-bright); padding: 4px 8px; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; width: 100%; color: var(--text-primary); font-weight: 500; font-size: 12px; }
+        .field-tag .fa-times { cursor: pointer; color: var(--text-secondary); transition: .2s; }
+        .field-tag .fa-times:hover { color: var(--status-danger); }
+        .pbi-data-list { list-style: none; padding: 0; margin: 0; overflow-y: auto; flex: 1; }
+        .pbi-data-list li { padding: 10px 16px; font-size: 12px; display: flex; align-items: center; gap: 8px; cursor: grab; border-bottom: 1px solid var(--card-border); color: var(--text-primary); transition: .2s; }
+        .pbi-data-list li:hover { background: var(--bg-main); color: var(--green-bright); }
+        .pbi-data-list li i { color: var(--green-bright); font-size: 13px; }
+    </style>
+</head>
+<body>
+<script>
+    if (localStorage.getItem('sidebarCollapsed') === 'true') {
+        document.body.classList.add('sidebar-collapsed');
+    }
+</script>
+
+<div class="dashboard-container">
+    <!-- SIDEBAR RETRÁCTIL -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="logo">
+                <div class="logo-icon-wrapper">
+                    <img src="img/goberna-isotipo.svg" alt="Goberna Emblem" style="width: 34px; height: 34px;">
+                </div>
+                <div class="logo-text">
+                    <h2>GOBERNA</h2>
+                    <span>SGTI Municipal</span>
+                </div>
+            </a>
+        </div>
+        <div class="sidebar-section-title">Navegación</div>
+        <ul class="nav-links">
+            <li data-tooltip="Centro de Comando"><a href="index.html"><i class="fa-solid fa-gauge-high"></i> <span>Centro de Comando</span></a></li>
+            <li data-tooltip="Preferencias"><a href="settings.html"><i class="fa-solid fa-gear"></i> <span>Preferencias</span></a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <button class="btn-toggle-sidebar" id="sidebar-toggle" title="Reducir / Aumentar panel izquierdo" aria-label="Reducir / Aumentar panel izquierdo">
+                    <i class="fa-solid fa-bars-staggered"></i>
+                </button>
+                <div class="live-status-chip">
+                    <span class="pulse-dot"></span>
+                    <span>Editor Visual Espejo Activo</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="profile-pill">
+                    <div class="profile-avatar"><i class="fa-solid fa-user-tie"></i></div>
+                    <div class="profile-info">
+                        <span class="profile-name">Gerencia Ambiental</span>
+                        <span class="profile-role">Diseñador de Panel</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="content-wrapper">
+            <!-- Header con botones de acción -->
+            <div class="welcome-section">
+                <div class="welcome-text">
+                    <h1><i class="fa-solid fa-pen-ruler" style="color:var(--green-bright);margin-right:10px;"></i>Editor Visual del Dashboard</h1>
+                    <p>Cambia el tipo de gráfica, arrastra para mover y redimensiona cada widget en tiempo real con datos en vivo.</p>
+                </div>
+                <div class="welcome-actions">
+                    <button class="btn-secondary" id="btn-open-add-chart">
+                        <i class="fa-solid fa-plus"></i> Añadir Gráfica
+                    </button>
+                    <button class="btn-primary" id="btn-save-builder">
+                        <i class="fa-solid fa-floppy-disk"></i> Guardar y Aplicar al Dashboard
+                    </button>
+                </div>
+            </div>
+
+            <!-- ════════ SECCIÓN DASHBOARD ════════ -->
+            <div class="section-divider">
+                <span><i class="fa-solid fa-gauge-high"></i> Sección 1: Centro de Comando (Métricas Principales)</span>
+            </div>
+
+            <div class="edit-section" id="grid-dashboard" data-section="dashboard">
+                
+                <!-- Servicios -->
+                <div class="edit-panel" id="container-servicios" draggable="true" data-section="dashboard" style="width:calc(60% - 12px);">
+                    <div class="type-toolbar" data-group="chartServiciosType">
+                        <span class="toolbar-label">Tipo:</span>
+                        <button class="tp-btn" data-type="bar" title="Barras Verticales"><i class="fa-solid fa-chart-simple"></i></button>
+                        <button class="tp-btn" data-type="horizontalBar" title="Barras Horizontales"><i class="fa-solid fa-bars-staggered"></i></button>
+                        <button class="tp-btn" data-type="line" title="Línea"><i class="fa-solid fa-chart-line"></i></button>
+                        <button class="tp-btn" data-type="area" title="Área"><i class="fa-solid fa-chart-area"></i></button>
+                        <button class="tp-btn" data-type="doughnut" title="Dona"><i class="fa-solid fa-circle-notch"></i></button>
+                        <button class="tp-btn" data-type="pie" title="Pastel"><i class="fa-solid fa-chart-pie"></i></button>
+                        <button class="tp-btn" data-type="polarArea" title="Polar"><i class="fa-solid fa-circle-nodes"></i></button>
+                        <button class="tp-btn" data-type="radar" title="Radar"><i class="fa-solid fa-spider"></i></button>
+                        <button class="tp-btn" data-type="funnel" title="Embudo"><i class="fa-solid fa-filter"></i></button>
+                        <button class="tp-btn" data-type="treemap" title="Mapa de árbol"><i class="fa-solid fa-border-all"></i></button>
+                        <button class="tp-btn" data-type="table" title="Tabla de Datos"><i class="fa-solid fa-table"></i></button>
+                        <button class="tp-btn" data-type="kpi" title="Tarjeta KPI"><i class="fa-solid fa-square-poll-vertical"></i></button>
+                    </div>
+                    <div class="chart-header"><h2>Distribución de Servicios Ambientales</h2></div>
+                    <div data-chart-body style="height:320px;position:relative;"><canvas id="chart-servicios"></canvas></div>
+                    <div class="drag-hint"><i class="fa-solid fa-grip-dots-vertical"></i> Arrastra para mover o usa los bordes para redimensionar</div>
+                    <div class="rh nw"></div><div class="rh n"></div><div class="rh ne"></div>
+                    <div class="rh w"></div><div class="rh e"></div>
+                    <div class="rh sw"></div><div class="rh s"></div><div class="rh se"></div>
+                </div>
+
+                <!-- Estados -->
+                <div class="edit-panel" id="container-estados" draggable="true" data-section="dashboard" style="width:calc(40% - 12px);">
+                    <div class="type-toolbar" data-group="chartEstadosType">
+                        <span class="toolbar-label">Tipo:</span>
+                        <button class="tp-btn" data-type="doughnut" title="Dona"><i class="fa-solid fa-circle-notch"></i></button>
+                        <button class="tp-btn" data-type="pie" title="Pastel"><i class="fa-solid fa-chart-pie"></i></button>
+                        <button class="tp-btn" data-type="bar" title="Barras Verticales"><i class="fa-solid fa-chart-simple"></i></button>
+                        <button class="tp-btn" data-type="horizontalBar" title="Barras Horizontales"><i class="fa-solid fa-bars-staggered"></i></button>
+                        <button class="tp-btn" data-type="polarArea" title="Polar"><i class="fa-solid fa-circle-nodes"></i></button>
+                        <button class="tp-btn" data-type="gauge" title="Indicador"><i class="fa-solid fa-gauge-high"></i></button>
+                        <button class="tp-btn" data-type="table" title="Tabla de Datos"><i class="fa-solid fa-table"></i></button>
+                        <button class="tp-btn" data-type="kpi" title="Tarjeta KPI"><i class="fa-solid fa-square-poll-vertical"></i></button>
+                    </div>
+                    <div class="chart-header"><h2>Estado Operativo de Solicitudes</h2></div>
+                    <div data-chart-body style="height:320px;position:relative;"><canvas id="chart-estados"></canvas></div>
+                    <div class="drag-hint"><i class="fa-solid fa-grip-dots-vertical"></i> Arrastra para mover o usa los bordes para redimensionar</div>
+                    <div class="rh nw"></div><div class="rh n"></div><div class="rh ne"></div>
+                    <div class="rh w"></div><div class="rh e"></div>
+                    <div class="rh sw"></div><div class="rh s"></div><div class="rh se"></div>
+                </div>
+
+                <!-- Actividad -->
+                <div class="edit-panel" id="container-activity" draggable="true" data-section="dashboard" style="width:calc(50% - 12px);">
+                    <div class="type-toolbar"><span class="toolbar-label"><i class="fa-solid fa-lock"></i> Feed en Vivo</span></div>
+                    <div class="chart-header"><h2>Últimas Alertas e Incidencias</h2></div>
+                    <div class="activity-feed" id="activity-feed-container" data-chart-body style="min-height:220px; max-height: 350px; overflow-y: auto;">
+                        <p style="color: var(--text-secondary); text-align: center; margin-top: 50px;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</p>
+                    </div>
+                    <div class="drag-hint"><i class="fa-solid fa-grip-dots-vertical"></i> Arrastra para mover</div>
+                    <div class="rh nw"></div><div class="rh n"></div><div class="rh ne"></div>
+                    <div class="rh w"></div><div class="rh e"></div>
+                    <div class="rh sw"></div><div class="rh s"></div><div class="rh se"></div>
+                </div>
+
+                <!-- Calles -->
+                <div class="edit-panel" id="container-calles" draggable="true" data-section="dashboard" style="width:calc(50% - 12px);">
+                    <div class="type-toolbar"><span class="toolbar-label"><i class="fa-solid fa-lock"></i> Monitor de Vías</span></div>
+                    <div class="chart-header"><h2>Puntos Críticos y Avenidas Principales</h2></div>
+                    <div class="progress-container" id="calles-container" data-chart-body style="min-height:220px; max-height: 350px; overflow-y: auto;">
+                        <p style="color: var(--text-secondary); text-align: center; margin-top: 50px;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</p>
+                    </div>
+                    <div class="drag-hint"><i class="fa-solid fa-grip-dots-vertical"></i> Arrastra para mover</div>
+                    <div class="rh nw"></div><div class="rh n"></div><div class="rh ne"></div>
+                    <div class="rh w"></div><div class="rh e"></div>
+                    <div class="rh sw"></div><div class="rh s"></div><div class="rh se"></div>
+                </div>
+            </div>
+
+            <!-- ════════ SECCIÓN ANALÍTICAS ════════ -->
+            <div class="section-divider">
+                <span><i class="fa-solid fa-chart-line"></i> Sección 2: Analíticas Ambientales & Tendencias</span>
+            </div>
+
+            <div class="edit-section" id="grid-analiticas" data-section="analiticas">
+                
+                <!-- Tendencia -->
+                <div class="edit-panel" id="container-tendencia" draggable="true" data-section="analiticas" style="width:100%;">
+                    <div class="type-toolbar" data-group="chartTendenciaType">
+                        <span class="toolbar-label">Tipo:</span>
+                        <button class="tp-btn" data-type="line" title="Línea"><i class="fa-solid fa-chart-line"></i></button>
+                        <button class="tp-btn" data-type="area" title="Área"><i class="fa-solid fa-chart-area"></i></button>
+                        <button class="tp-btn" data-type="bar" title="Barras"><i class="fa-solid fa-chart-simple"></i></button>
+                        <button class="tp-btn" data-type="horizontalBar" title="Barras Horizontales"><i class="fa-solid fa-bars-staggered"></i></button>
+                        <button class="tp-btn" data-type="table" title="Tabla"><i class="fa-solid fa-table"></i></button>
+                        <button class="tp-btn" data-type="kpi" title="KPI"><i class="fa-solid fa-square-poll-vertical"></i></button>
+                    </div>
+                    <div class="chart-header"><h2>Frecuencia Diaria de Solicitudes Ambientales</h2></div>
+                    <div data-chart-body style="position:relative;height:340px;width:100%;"><canvas id="chart-tendencia"></canvas></div>
+                    <div class="drag-hint"><i class="fa-solid fa-grip-dots-vertical"></i> Arrastra para mover o redimensionar</div>
+                    <div class="rh nw"></div><div class="rh n"></div><div class="rh ne"></div>
+                    <div class="rh w"></div><div class="rh e"></div>
+                    <div class="rh sw"></div><div class="rh s"></div><div class="rh se"></div>
+                </div>
+
+                <!-- Subgerencias -->
+                <div class="edit-panel" id="container-subgerencias" draggable="true" data-section="analiticas" style="width:calc(50% - 12px);">
+                    <div class="type-toolbar" data-group="chartSubgerenciasType">
+                        <span class="toolbar-label">Tipo:</span>
+                        <button class="tp-btn" data-type="bar" title="Barras"><i class="fa-solid fa-chart-simple"></i></button>
+                        <button class="tp-btn" data-type="doughnut" title="Dona"><i class="fa-solid fa-circle-notch"></i></button>
+                        <button class="tp-btn" data-type="pie" title="Pastel"><i class="fa-solid fa-chart-pie"></i></button>
+                        <button class="tp-btn" data-type="polarArea" title="Polar"><i class="fa-solid fa-circle-nodes"></i></button>
+                        <button class="tp-btn" data-type="horizontalBar" title="Barras H"><i class="fa-solid fa-bars-staggered"></i></button>
+                    </div>
+                    <div class="chart-header"><h2>Solicitudes por Subgerencia</h2></div>
+                    <div data-chart-body style="position:relative;height:320px;width:100%;"><canvas id="chart-subgerencias"></canvas></div>
+                    <div class="drag-hint"><i class="fa-solid fa-grip-dots-vertical"></i> Arrastra para mover</div>
+                    <div class="rh nw"></div><div class="rh n"></div><div class="rh ne"></div>
+                    <div class="rh w"></div><div class="rh e"></div>
+                    <div class="rh sw"></div><div class="rh s"></div><div class="rh se"></div>
+                </div>
+
+                <!-- Balance Ecológico -->
+                <div class="edit-panel" id="container-balance-eco" draggable="true" data-section="analiticas" style="width:calc(50% - 12px);">
+                    <div class="type-toolbar" data-group="chartBalanceEcoType">
+                        <span class="toolbar-label">Tipo:</span>
+                        <button class="tp-btn" data-type="pie" title="Pastel"><i class="fa-solid fa-chart-pie"></i></button>
+                        <button class="tp-btn" data-type="doughnut" title="Dona"><i class="fa-solid fa-circle-notch"></i></button>
+                        <button class="tp-btn" data-type="bar" title="Barras"><i class="fa-solid fa-chart-simple"></i></button>
+                        <button class="tp-btn" data-type="polarArea" title="Polar"><i class="fa-solid fa-circle-nodes"></i></button>
+                    </div>
+                    <div class="chart-header"><h2>Matriz de Valorización Ecológica</h2></div>
+                    <div data-chart-body style="position:relative;height:320px;width:100%;"><canvas id="chart-balance-eco"></canvas></div>
+                    <div class="drag-hint"><i class="fa-solid fa-grip-dots-vertical"></i> Arrastra para mover</div>
+                    <div class="rh nw"></div><div class="rh n"></div><div class="rh ne"></div>
+                    <div class="rh w"></div><div class="rh e"></div>
+                    <div class="rh sw"></div><div class="rh s"></div><div class="rh se"></div>
+                </div>
+
+            </div>
+
+            <!-- Tabla oculta para main.js -->
+            <div style="display:none;"><table id="tabla-body"></table></div>
+        </div>
+    </main>
+</div>
+
+<!-- Modal Añadir Gráfica (Constructor Power BI) -->
+<div class="modal-overlay" id="modal-add-chart">
+    <div class="modal-container" style="max-width: 960px; max-height: 85vh;">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-chart-pie"></i> Constructor de Nueva Gráfica Personalizada</h3>
+            <button class="btn-close-modal" id="btn-close-modal">&times;</button>
+        </div>
+        
+        <div class="pbi-modal-body">
+            <div class="pbi-canvas-col">
+                <input type="text" id="new-chart-title" placeholder="Título de la gráfica..." style="border:none; border-bottom:2px solid var(--card-border); font-size:16px; font-weight:700; padding:8px 0; outline:none; color:var(--text-primary); background:transparent;">
+                <div style="flex:1; position:relative; margin-top:16px; display:flex; align-items:center; justify-content:center; border:1px dashed var(--card-border); border-radius:10px;" id="preview-wrapper">
+                    <canvas id="preview-canvas"></canvas>
+                </div>
+            </div>
+            
+            <div class="pbi-config-col">
+                <div class="pbi-header-sm"><i class="fa-solid fa-layer-group"></i> Tipos de Gráfica</div>
+                <div class="pbi-viz-grid" id="new-chart-type-grid">
+                    <div class="pbi-viz-icon selected" data-type="bar" title="Barras Verticales"><i class="fa-solid fa-chart-simple"></i></div>
+                    <div class="pbi-viz-icon" data-type="horizontalBar" title="Barras Horizontales"><i class="fa-solid fa-bars-staggered"></i></div>
+                    <div class="pbi-viz-icon" data-type="line" title="Línea"><i class="fa-solid fa-chart-line"></i></div>
+                    <div class="pbi-viz-icon" data-type="area" title="Área"><i class="fa-solid fa-chart-area"></i></div>
+                    <div class="pbi-viz-icon" data-type="doughnut" title="Dona"><i class="fa-solid fa-circle-notch"></i></div>
+                    <div class="pbi-viz-icon" data-type="pie" title="Pastel"><i class="fa-solid fa-chart-pie"></i></div>
+                    <div class="pbi-viz-icon" data-type="polarArea" title="Área Polar"><i class="fa-solid fa-circle-nodes"></i></div>
+                    <div class="pbi-viz-icon" data-type="radar" title="Radar"><i class="fa-solid fa-spider"></i></div>
+                    <div class="pbi-viz-icon" data-type="funnel" title="Embudo (HTML)"><i class="fa-solid fa-filter"></i></div>
+                    <div class="pbi-viz-icon" data-type="treemap" title="Mapa de árbol (HTML)"><i class="fa-solid fa-border-all"></i></div>
+                    <div class="pbi-viz-icon" data-type="table" title="Tabla"><i class="fa-solid fa-table"></i></div>
+                    <div class="pbi-viz-icon" data-type="kpi" title="KPI"><i class="fa-solid fa-square-poll-vertical"></i></div>
+                </div>
+                
+                <div class="pbi-header-sm" style="border-top:1px solid var(--card-border);"><i class="fa-solid fa-sliders"></i> Campos del Eje</div>
+                <div class="pbi-fields">
+                    <div class="pbi-bucket">
+                        <label><i class="fa-solid fa-ruler-horizontal"></i> Eje X (Categoría / Agrupación)</label>
+                        <div class="pbi-dropzone empty" id="dz-x" data-bucket="x" data-placeholder="Arrastrar campo aquí..."></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pbi-data-col">
+                <div class="pbi-header-sm"><i class="fa-solid fa-database"></i> Campos Disponibles</div>
+                <ul class="pbi-data-list" id="pbi-columns-list">
+                    <!-- Dinámico -->
+                </ul>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-secondary" id="btn-cancel-modal">Cancelar</button>
+            <button class="btn-primary" id="btn-confirm-add-chart"><i class="fa-solid fa-check"></i> Incrustar Gráfica</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/globals.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/main.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Configuración actual
+    let dashConfig = JSON.parse(localStorage.getItem('dashboardConfig')) || {
+        chartServiciosType: 'bar', chartEstadosType: 'doughnut', chartTendenciaType: 'line',
+        chartSubgerenciasType: 'bar', chartBalanceEcoType: 'pie',
+        orderDashboard: [], orderAnaliticas: [], sizes: {}, customCharts: {}
+    };
+
+    // Restaurar orden
+    function restoreOrder(ids, parentEl) {
+        if (!ids?.length || !parentEl) return;
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.parentElement === parentEl) parentEl.appendChild(el);
+        });
+    }
+    restoreOrder(dashConfig.orderDashboard, document.getElementById('grid-dashboard'));
+    restoreOrder(dashConfig.orderAnaliticas, document.getElementById('grid-analiticas'));
+
+    // Marcar botones activos
+    function refreshActiveButtons() {
+        document.querySelectorAll('.tp-btn').forEach(b => {
+            const grp = b.closest('.type-toolbar')?.getAttribute('data-group');
+            if (!grp) return;
+            b.classList.toggle('active', dashConfig[grp] === b.getAttribute('data-type'));
+        });
+    }
+    refreshActiveButtons();
+
+    // Cambio de tipo de gráfico en vivo
+    document.addEventListener('click', e => {
+        const btn = e.target.closest('.tp-btn');
+        if (btn) {
+            e.stopPropagation();
+            const toolbar = btn.closest('.type-toolbar');
+            const grp = toolbar?.getAttribute('data-group');
+            const type = btn.getAttribute('data-type');
+            if (!grp || !type) return;
+
+            dashConfig[grp] = type;
+            toolbar.querySelectorAll('.tp-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            localStorage.setItem('dashboardConfig', JSON.stringify(dashConfig));
+
+            // Si es custom chart, actualizar config
+            const customId = grp.replace('Type', '');
+            if (dashConfig.customCharts && dashConfig.customCharts[customId]) {
+                dashConfig.customCharts[customId].type = type;
+                localStorage.setItem('dashboardConfig', JSON.stringify(dashConfig));
+            }
+
+            if (window.renderizarDashboard && window.dataGlobalSolicitudes) {
+                window.renderizarDashboard(window.dataGlobalSolicitudes);
+            }
+        }
+    });
+
+    // Drag & Drop para reordenar paneles
+    let dragged = null;
+    function initDragAndDrop(panel) {
+        panel.addEventListener('dragstart', e => {
+            dragged = panel;
+            setTimeout(() => panel.classList.add('dragging'), 0);
+            e.dataTransfer.effectAllowed = 'move';
+        });
+        panel.addEventListener('dragend', () => {
+            panel.classList.remove('dragging');
+            document.querySelectorAll('.edit-panel').forEach(p => p.classList.remove('drag-over'));
+            dragged = null;
+            saveOrder();
+        });
+        panel.addEventListener('dragover', e => {
+            e.preventDefault();
+            if (!dragged || dragged === panel) return;
+
+            const r = panel.getBoundingClientRect();
+            const parent = panel.parentElement;
+            const isLeft = e.clientX < r.left + r.width / 2;
+            parent.insertBefore(dragged, isLeft ? panel : panel.nextSibling);
+
+            document.querySelectorAll('.edit-panel').forEach(p => p.classList.remove('drag-over'));
+            panel.classList.add('drag-over');
+        });
+        panel.addEventListener('dragleave', () => panel.classList.remove('drag-over'));
+        panel.addEventListener('drop', e => { e.preventDefault(); panel.classList.remove('drag-over'); });
+    }
+
+    // Resize de 8 handles
+    function initResizing(panel) {
+        panel.querySelectorAll('.rh').forEach(handle => {
+            handle.addEventListener('mousedown', e => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const dir = [...handle.classList].find(c => ['nw','n','ne','w','e','sw','s','se'].includes(c));
+                panel.setAttribute('draggable', 'false');
+
+                const sx = e.clientX, sy = e.clientY;
+                const startW = panel.offsetWidth;
+                const startH = panel.offsetHeight;
+
+                panel.classList.add('resizing');
+                document.body.style.userSelect = 'none';
+
+                const onMove = ev => {
+                    const dx = ev.clientX - sx;
+                    const dy = ev.clientY - sy;
+
+                    if (dir.includes('e') || dir.includes('w')) {
+                        const parentW = panel.parentElement?.offsetWidth || 9999;
+                        const newW = Math.min(parentW - 24, Math.max(280, dir.includes('e') ? startW + dx : startW - dx));
+                        panel.style.width = newW + 'px';
+                        panel.style.flex = `0 0 ${newW}px`;
+                    }
+
+                    if (dir.includes('s') || dir.includes('n')) {
+                        panel.style.height = Math.max(180, dir.includes('s') ? startH + dy : startH - dy) + 'px';
+                    }
+
+                    clearTimeout(resizeDebounce);
+                    resizeDebounce = setTimeout(() => {
+                        Object.keys(window).forEach(k => {
+                            if (k.startsWith('chart') && window[k] && window[k].resize) window[k].resize();
+                        });
+                    }, 40);
+                };
+
+                const onUp = () => {
+                    panel.classList.remove('resizing');
+                    panel.setAttribute('draggable', 'true');
+                    document.body.style.userSelect = '';
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('mouseup', onUp);
+
+                    if (!dashConfig.sizes) dashConfig.sizes = {};
+                    const parentW = panel.parentElement?.offsetWidth || 1;
+                    const flexBasis = (panel.offsetWidth / parentW * 100).toFixed(2) + '%';
+                    
+                    dashConfig.sizes[panel.id] = {
+                        w: panel.style.width,
+                        flexBasis: flexBasis,
+                        h: panel.style.height
+                    };
+                    localStorage.setItem('dashboardConfig', JSON.stringify(dashConfig));
+                };
+
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup', onUp);
+            });
+        });
+    }
+
+    let resizeDebounce;
+    function initAllPanels() {
+        document.querySelectorAll('.edit-panel').forEach(p => {
+            initResizing(p);
+            initDragAndDrop(p);
+        });
+    }
+    initAllPanels();
+
+    function saveOrder() {
+        const dash = [...document.getElementById('grid-dashboard').querySelectorAll('.edit-panel')].map(p => p.id);
+        const anali = [...document.getElementById('grid-analiticas').querySelectorAll('.edit-panel')].map(p => p.id);
+        dashConfig.orderDashboard = dash;
+        dashConfig.orderAnaliticas = anali;
+        localStorage.setItem('dashboardConfig', JSON.stringify(dashConfig));
+    }
+
+    // Guardar y Aplicar
+    document.getElementById('btn-save-builder').addEventListener('click', function() {
+        saveOrder();
+        localStorage.setItem('dashboardConfig', JSON.stringify(dashConfig));
+        this.innerHTML = '<i class="fa-solid fa-check"></i> ¡Configuración Guardada!';
+        this.style.background = 'var(--green-bright)';
+        this.style.color = '#022c22';
+        setTimeout(() => { window.location.href = 'index.html'; }, 600);
+    });
+
+    // Eliminar panel
+    document.addEventListener('click', e => {
+        if (e.target.closest('.btn-remove-panel')) {
+            const panel = e.target.closest('.edit-panel');
+            if (confirm('¿Deseas quitar esta gráfica del panel?')) {
+                const id = panel.id;
+                panel.remove();
+                if (dashConfig.customCharts && dashConfig.customCharts[id]) {
+                    delete dashConfig.customCharts[id];
+                }
+                saveOrder();
+            }
+        }
+    });
+
+    document.querySelectorAll('.edit-panel').forEach(p => {
+        if (!p.querySelector('.btn-remove-panel') && !p.querySelector('.activity-feed')) {
+            p.insertAdjacentHTML('beforeend', '<button class="btn-remove-panel" title="Quitar gráfica"><i class="fa-solid fa-trash"></i></button>');
+        }
+    });
+
+    // Renderizado inmediato si los datos ya están en memoria
+    if (window.dataGlobalSolicitudes && window.dataGlobalSolicitudes.length > 0) {
+        window.renderizarDashboard(window.dataGlobalSolicitudes);
+    }
+
+    // Modal PBI Add Chart
+    const modal = document.getElementById('modal-add-chart');
+    let pbiState = { x: [] };
+    let previewChartInstance = null;
+
+    function populateFields() {
+        const list = document.getElementById('pbi-columns-list');
+        list.innerHTML = '';
+        const fields = ['tipo_servicio', 'subgerencia', 'estado', 'direccion', 'nombre', 'contacto'];
+        fields.forEach(k => {
+            const li = document.createElement('li');
+            li.draggable = true;
+            li.innerHTML = `<i class="fa-solid fa-square-check"></i> ${k}`;
+            li.dataset.field = k;
+            li.addEventListener('dragstart', () => { window.draggedField = k; });
+            list.appendChild(li);
+        });
+    }
+
+    function renderPreview() {
+        const typeEl = document.querySelector('.pbi-viz-icon.selected');
+        const titleInput = document.getElementById('new-chart-title');
+        const canvas = document.getElementById('preview-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        if (previewChartInstance) {
+            previewChartInstance.destroy();
+            previewChartInstance = null;
+        }
+
+        if (pbiState.x.length === 0 || !typeEl) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#94a3b8"; ctx.textAlign = "center"; ctx.font = "13px Inter";
+            ctx.fillText("Arrastra un campo al Eje X para previsualizar", canvas.width/2, canvas.height/2);
+            return;
+        }
+
+        const type = typeEl.dataset.type;
+        const col = pbiState.x[0];
+        if (!titleInput.value) titleInput.value = 'Distribución por ' + col;
+
+        const conteo = {};
+        (window.dataGlobalSolicitudes || []).forEach(s => {
+            const val = (s[col] || 'Otros').toString();
+            conteo[val] = (conteo[val] || 0) + 1;
+        });
+
+        const labels = Object.keys(conteo).slice(0, 10);
+        const data = Object.values(conteo).slice(0, 10);
+
+        const isHorizPreview = type === 'horizontalBar' || type === 'funnel';
+        const isAreaPreview = type === 'area';
+        const isRadialPreview = ['doughnut', 'pie', 'polarArea', 'radar'].includes(type);
+        const chartJsType = isAreaPreview ? 'line' : (isRadialPreview ? type : (type === 'gauge' ? 'doughnut' : 'bar'));
+
+        previewChartInstance = new Chart(ctx, {
+            type: chartJsType,
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Cantidad',
+                    data: data,
+                    backgroundColor: isAreaPreview ? 'rgba(74, 222, 128, 0.28)' : ['#4ade80cc', '#34d399cc', '#a3e635cc', '#2dd4bfcc', '#38bdf8cc', '#facc15cc'],
+                    borderColor: '#4ade80',
+                    borderWidth: 2,
+                    borderRadius: 6,
+                    fill: isAreaPreview,
+                    tension: isAreaPreview ? 0.35 : 0,
+                    ...(type === 'gauge' ? { circumference: 180, rotation: 270, cutout: '65%' } : {})
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: isHorizPreview ? 'y' : 'x',
+                scales: (isRadialPreview || type === 'gauge') ? {} : {
+                    x: { beginAtZero: true, min: 0 },
+                    y: { beginAtZero: true, min: 0 }
+                },
+                plugins: { legend: { display: isRadialPreview || type === 'gauge' } }
+            }
+        });
+    }
+
+    document.querySelectorAll('.pbi-viz-icon').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.pbi-viz-icon').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            renderPreview();
+        });
+    });
+
+    const dzX = document.getElementById('dz-x');
+    if (dzX) {
+        dzX.addEventListener('dragover', e => { e.preventDefault(); dzX.classList.add('drag-over'); });
+        dzX.addEventListener('dragleave', () => dzX.classList.remove('drag-over'));
+        dzX.addEventListener('drop', e => {
+            e.preventDefault();
+            dzX.classList.remove('drag-over');
+            if (window.draggedField) {
+                pbiState.x = [window.draggedField];
+                dzX.classList.remove('empty');
+                dzX.innerHTML = `<div class="field-tag"><span><i class="fa-solid fa-filter"></i> ${window.draggedField}</span></div>`;
+                renderPreview();
+            }
+        });
+    }
+
+    document.getElementById('btn-open-add-chart')?.addEventListener('click', () => {
+        populateFields();
+        modal.classList.add('active');
+        setTimeout(renderPreview, 80);
+    });
+
+    document.getElementById('btn-close-modal')?.addEventListener('click', () => modal.classList.remove('active'));
+    document.getElementById('btn-cancel-modal')?.addEventListener('click', () => modal.classList.remove('active'));
+
+    document.getElementById('btn-confirm-add-chart')?.addEventListener('click', () => {
+        if (pbiState.x.length === 0) {
+            alert('Por favor arrastra un campo al Eje X');
+            return;
+        }
+        const col = pbiState.x;
+        const title = document.getElementById('new-chart-title').value || ('Análisis de ' + col.join(' - '));
+        const type = document.querySelector('.pbi-viz-icon.selected').dataset.type;
+        const customId = 'custom-chart-' + Date.now();
+
+        if (!dashConfig.customCharts) dashConfig.customCharts = {};
+        dashConfig.customCharts[customId] = { column: col, title: title, type: type };
+
+        const targetGrid = document.getElementById('grid-dashboard');
+        const html = `
+            <div class="edit-panel" id="${customId}" draggable="true" data-section="dashboard" style="width:calc(50% - 12px);">
+                <button class="btn-remove-panel" title="Quitar gráfica"><i class="fa-solid fa-trash"></i></button>
+                <div class="type-toolbar" data-group="${customId}Type">
+                    <span class="toolbar-label">Tipo:</span>
+                    <button class="tp-btn ${type==='bar'?'active':''}" data-type="bar" title="Barras Verticales"><i class="fa-solid fa-chart-simple"></i></button>
+                    <button class="tp-btn ${type==='horizontalBar'?'active':''}" data-type="horizontalBar" title="Barras Horizontales"><i class="fa-solid fa-bars-staggered"></i></button>
+                    <button class="tp-btn ${type==='line'?'active':''}" data-type="line" title="Línea"><i class="fa-solid fa-chart-line"></i></button>
+                    <button class="tp-btn ${type==='area'?'active':''}" data-type="area" title="Área"><i class="fa-solid fa-chart-area"></i></button>
+                    <button class="tp-btn ${type==='doughnut'?'active':''}" data-type="doughnut" title="Dona"><i class="fa-solid fa-circle-notch"></i></button>
+                    <button class="tp-btn ${type==='pie'?'active':''}" data-type="pie" title="Pastel"><i class="fa-solid fa-chart-pie"></i></button>
+                    <button class="tp-btn ${type==='polarArea'?'active':''}" data-type="polarArea" title="Polar"><i class="fa-solid fa-circle-nodes"></i></button>
+                    <button class="tp-btn ${type==='funnel'?'active':''}" data-type="funnel" title="Embudo"><i class="fa-solid fa-filter"></i></button>
+                    <button class="tp-btn ${type==='table'?'active':''}" data-type="table" title="Tabla"><i class="fa-solid fa-table"></i></button>
+                    <button class="tp-btn ${type==='kpi'?'active':''}" data-type="kpi" title="KPI"><i class="fa-solid fa-square-poll-vertical"></i></button>
+                </div>
+                <div class="chart-header"><h2>${title}</h2></div>
+                <div data-chart-body style="height:320px;position:relative;overflow:auto;" id="inner-${customId}">
+                    <canvas id="canvas-${customId}"></canvas>
+                </div>
+                <div class="drag-hint"><i class="fa-solid fa-grip-dots-vertical"></i> Arrastra para mover o redimensionar</div>
+                <div class="rh nw"></div><div class="rh n"></div><div class="rh ne"></div>
+                <div class="rh w"></div><div class="rh e"></div>
+                <div class="rh sw"></div><div class="rh s"></div><div class="rh se"></div>
+            </div>
+        `;
+        targetGrid.insertAdjacentHTML('beforeend', html);
+
+        const newPanel = document.getElementById(customId);
+        initResizing(newPanel);
+        initDragAndDrop(newPanel);
+
+        modal.classList.remove('active');
+        saveOrder();
+        if (window.renderizarDashboard && window.dataGlobalSolicitudes) {
+            window.renderizarDashboard(window.dataGlobalSolicitudes);
+        }
+    });
+});
+</script>
+<script src="js/vendor/motion.js"></script>
+</body>
+</html>

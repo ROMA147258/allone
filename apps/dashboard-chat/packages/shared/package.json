@@ -1,0 +1,9 @@
+{
+  "name": "@mcdl/shared",
+  "version": "2.0.0",
+  "description": "Contratos, constantes oficiales y utilidades matemáticas compartidas - MCDL",
+  "main": "src/index.js",
+  "author": "Ricardo Alonso Rodriguez Malaver",
+  "homepage": "https://github.com/ROMA147258",
+  "license": "ISC"
+}

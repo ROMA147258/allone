@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pago Cancelado</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="background-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+
+    <main class="container">
+      <div class="glass-card text-center">
+        <div
+          class="success-icon"
+          style="
+            color: var(--error-color);
+            font-size: 4rem;
+            margin-bottom: 1rem;
+          "
+        >
+          <i class="fas fa-times-circle"></i>
+        </div>
+        <h2 id="titulo" style="color: var(--error-color); margin-bottom: 1rem">
+          Pago cancelado / no completado
+        </h2>
+        <p id="mensaje" class="mb-4">
+          Tu reserva quedó como <b>PENDIENTE</b>. Puedes intentar pagar otra
+          vez.
+        </p>
+
+        <div
+          style="
+            background: #ffffff;
+            border: 1px solid var(--linea);
+            padding: 1.5rem;
+            border-radius: 14px;
+            margin-bottom: 1.5rem;
+            text-align: left;
+            box-shadow: var(--shadow-sm);
+          "
+        >
+          <p>
+            <b>Reserva:</b>
+            <span
+              id="reservaTxt"
+              style="color: var(--primary-color); font-weight: 500"
+              >-</span
+            >
+          </p>
+          <p>
+            <b>Orden:</b>
+            <span
+              id="orderTxt"
+              style="color: var(--primary-color); font-weight: 500"
+              >-</span
+            >
+          </p>
+          <div
+            id="estadoPill"
+            class="hidden"
+            style="
+              display: inline-block;
+              background: #fff7ed;
+              border: 1px solid #fed7aa;
+              color: #9a3412;
+              padding: 6px 10px;
+              border-radius: 999px;
+              font-size: 12px;
+              margin-top: 1rem;
+            "
+          ></div>
+        </div>
+
+        <div
+          class="form-actions"
+          style="justify-content: center; gap: 1rem; flex-wrap: wrap"
+        >
+          <button class="btn-primary" id="btnReintentar">
+            <i class="fas fa-redo"></i> Reintentar pago
+          </button>
+          <a
+            class="btn-secondary"
+            href="index.html"
+            style="text-decoration: none"
+            >Volver al inicio</a
+          >
+        </div>
+
+        <div
+          style="
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 1.5rem;
+          "
+        >
+          Si ya pagaste y por error te salió cancelado, vuelve al inicio y
+          verifica tu reserva.
+        </div>
+
+        <div
+          id="debugWrap"
+          style="display: none; margin-top: 14px; text-align: left"
+        >
+          <div style="color: var(--text-muted); font-size: 0.8rem">
+            Detalle (debug):
+          </div>
+          <pre
+            id="debug"
+            style="
+              background: #0b1220;
+              color: #dbeafe;
+              padding: 12px;
+              border-radius: 10px;
+              overflow: auto;
+              font-size: 12px;
+            "
+          ></pre>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const PAGOS_URL = window.location.origin;
+
+      const params = new URLSearchParams(location.search);
+      const reservaId = params.get("reservaId");
+      const orderId = params.get("orderId");
+
+      document.getElementById("reservaTxt").textContent = reservaId || "-";
+      document.getElementById("orderTxt").textContent = orderId || "-";
+
+      const $pill = document.getElementById("estadoPill");
+      const $btn = document.getElementById("btnReintentar");
+      const $debugWrap = document.getElementById("debugWrap");
+      const $debug = document.getElementById("debug");
+
+      function showDebug(obj) {
+        const VER_DEBUG = false;
+        if (!VER_DEBUG) return;
+        $debugWrap.style.display = "block";
+        $debug.textContent = JSON.stringify(obj, null, 2);
+      }
+
+      $btn.onclick = async () => {
+        try {
+          if (!reservaId) {
+            alert("Falta reservaId. Vuelve al inicio y reserva de nuevo.");
+            return;
+          }
+
+          $btn.disabled = true;
+          $btn.innerHTML =
+            '<i class="fas fa-spinner fa-spin"></i> Generando pago...';
+
+          // Pedimos un nuevo formToken al backend
+          const res = await fetch(`${PAGOS_URL}/reintentar-pago`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reservaId, orderId: orderId || null }),
+          });
+
+          const data = await res.json();
+          showDebug(data);
+
+          if (!data || data.status !== "SUCCESS" || !data.formToken) {
+            console.error("reintentar-pago error:", data);
+            alert("No se pudo generar el pago. Revisa consola del servidor.");
+            $btn.disabled = false;
+            $btn.innerHTML = '<i class="fas fa-redo"></i> Reintentar pago';
+            return;
+          }
+
+          const newOrderId = data.orderId || orderId || "";
+
+          // Redirigir a pago.html con token nuevo
+          location.href =
+            `pago.html?token=${encodeURIComponent(data.formToken)}` +
+            `&reservaId=${encodeURIComponent(reservaId)}` +
+            `&orderId=${encodeURIComponent(newOrderId)}`;
+        } catch (err) {
+          console.error(err);
+          alert(
+            "Error conectando con el servidor de pagos (¿npm start está activo?)",
+          );
+          $btn.disabled = false;
+          $btn.innerHTML = '<i class="fas fa-redo"></i> Reintentar pago';
+        }
+      };
+    </script>
+  </body>
+</html>

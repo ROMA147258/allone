@@ -1,0 +1,14 @@
+{
+  "name": "ecomclr-backend",
+  "version": "2.0.0",
+  "description": "API REST & Ingesta Google Sheets - Gerencia de Desarrollo Ambiental MCLR",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js",
+    "test": "node test_suite.js"
+  },
+  "author": "Ricardo Alonso Rodriguez Malaver",
+  "homepage": "https://github.com/ROMA147258",
+  "license": "ISC"
+}

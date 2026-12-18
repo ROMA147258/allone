@@ -1,0 +1,12 @@
+{
+  "name": "@mcdl/frontend",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Frontend Modular de Inscripciones a Talleres Municipales y Panel Administrativo MCDL",
+  "author": "Ricardo Alonso Rodriguez Malaver",
+  "dependencies": {
+    "@mcdl/shared": "*",
+    "motion": "^14.9.0"
+  },
+  "license": "ISC"
+}

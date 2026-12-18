@@ -1,0 +1,10 @@
+{
+  "name": "@mcdl/shared",
+  "version": "1.0.0",
+  "description": "Contratos, constantes, validadores y utilidades compartidas - Canchas MCDL",
+  "author": "Ricardo Alonso Rodriguez Malaver",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "license": "ISC"
+}
+
