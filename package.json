@@ -10,6 +10,8 @@
     "dev": "node bin/start.js",
     "tunnel": "node bin/tunnel.js",
     "instalar": "node scripts/instalar.js",
+    "postinstall": "node scripts/instalar.js",
+    "build": "node scripts/instalar.js",
     "test": "node --test backend/test/portal.test.js"
   }
 }
