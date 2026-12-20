@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="/portal/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/portal/css/portal.css">
+  <link rel="stylesheet" href="/portal/css/interaccion.css">
+  <link rel="stylesheet" href="/portal/css/vitrina.css">
+  <title>Goberna para instituciones | Cinco sistemas municipales</title>
+  <meta name="description" content="Talleres, canchas, asistente virtual, centro de comando y control presupuestal. Pruébalos y arma tu propuesta.">
+  <script src="/portal/js/interaccion.js" defer></script>
+  <script type="module" src="/portal/js/vitrina.js"></script>
+</head>
+<body class="vitrina">
+  <a class="saltar" href="#propuesta">Ir a la propuesta</a>
+  <header class="barra">
+    <a class="marca" href="/" aria-label="Goberna, ir al portal"><img src="/portal/img/goberna-logo-dark.svg" alt="Goberna" width="168" height="48"></a>
+    <a class="boton boton-lleno" href="#propuesta">Pedir una propuesta</a>
+  </header>
+
+  <main>
+    <section class="mostrador" aria-labelledby="titulo">
+      <div class="mesa">
+        <div class="titular">
+          <h1 id="titulo">Tu municipio, sin colas ni papeles</h1>
+          <p>Cinco sistemas para inscribir, reservar, responder, atender y controlar el gasto. Pruébalos aquí mismo.</p>
+          <a class="boton boton-lleno" href="#propuesta">Armar mi propuesta</a>
+        </div>
+
+        <article class="ventana v-canchas" aria-labelledby="v-canchas">
+          <h2 id="v-canchas">Canchas</h2>
+          <p class="apoyo">Elige un turno</p>
+          <div class="turnos" id="turnos"></div>
+          <p class="resultado" id="r-canchas" role="status"></p>
+        </article>
+
+        <article class="ventana v-talleres" aria-labelledby="v-talleres">
+          <h2 id="v-talleres">Talleres</h2>
+          <label for="edad">Edad: <output id="r-edad" for="edad">9 años</output></label>
+          <input type="range" id="edad" min="3" max="70" value="9">
+          <ul id="r-talleres" aria-live="polite"></ul>
+        </article>
+
+        <article class="ventana v-comando" aria-labelledby="v-comando">
+          <h2 id="v-comando">Centro de comando</h2>
+          <dl class="conteo">
+            <div><dt>Pendientes</dt><dd id="n-pendientes">5</dd></div>
+            <div><dt>En camino</dt><dd id="n-camino">2</dd></div>
+            <div><dt>Resueltas</dt><dd id="n-resueltas">8</dd></div>
+          </dl>
+          <p class="resultado" id="r-comando" role="status">Siguiente: recojo de desmonte</p>
+          <button class="demo" id="atender" type="button">Atender la siguiente</button>
+          <p class="nota">Datos de ejemplo</p>
+        </article>
+
+        <article class="ventana v-chatbot" aria-labelledby="v-chatbot">
+          <h2 id="v-chatbot">Asistente virtual</h2>
+          <p class="burbuja" id="r-chat" role="status">¡Hola! ¿En qué te ayudo?</p>
+          <div class="temas" id="temas"></div>
+        </article>
+
+        <article class="ventana v-presupuesto" aria-labelledby="v-presupuesto">
+          <h2 id="v-presupuesto">Control presupuestal</h2>
+          <div class="areas" id="areas"></div>
+          <p class="resultado" id="r-areas" role="status"></p>
+          <p class="nota">Datos de ejemplo</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="franja franja-clara f-talleres" aria-labelledby="f-talleres">
+      <div class="texto">
+        <h2 id="f-talleres">Talleres llenos desde el celular</h2>
+        <p>Cada familia filtra por edad y horario, se inscribe y recibe su constancia con código QR. Tu equipo ve los cupos al momento.</p>
+        <ul><li>35 talleres en 6 sedes, ya cargados</li><li>Adultos y menores con su apoderado</li><li>Pago en línea y panel de inscritos</li></ul>
+        <a class="boton boton-lleno" href="/talleres/">Probar Talleres</a>
+      </div>
+      <img class="captura" src="/portal/img/talleres.jpg" alt="Portada de Talleres Municipales con las opciones de registro para adulto y menor de edad" width="800" height="500" loading="lazy">
+    </section>
+
+    <section class="franja f-canchas" aria-labelledby="f-canchas">
+      <div class="texto">
+        <h2 id="f-canchas">Canchas reservadas, sin cuaderno</h2>
+        <p>El vecino ve los turnos libres, elige y paga. Cada turno se guarda 10 minutos mientras se completa el pago.</p>
+        <ul><li>5 canchas de grass y losa con su mapa</li><li>Precio distinto de día y de noche</li><li>Pago en línea con Izipay</li></ul>
+        <a class="boton boton-lleno" href="/canchas/">Probar Canchas</a>
+      </div>
+      <img class="captura" src="/portal/img/canchas.jpg" alt="Sistema de Reserva de Canchas y Lozas Deportivas con tarifas, mapa y selección de turno" width="800" height="500" loading="lazy">
+    </section>
+
+    <section class="franja franja-clara f-chatbot" aria-labelledby="f-chatbot">
+      <div class="texto">
+        <h2 id="f-chatbot">Respuestas a cualquier hora</h2>
+        <p>El asistente guía paso a paso en rentas, registro civil, limpieza, fiscalización y transporte. También recibe solicitudes y dice cómo van.</p>
+        <ul><li>6 temas listos para usar</li><li>Solicitudes con foto y ubicación</li><li>Seguimiento por número de ticket</li></ul>
+        <a class="boton boton-lleno" href="/chatbot/">Probar el asistente</a>
+      </div>
+      <img class="captura" src="/portal/img/chatbot.jpg" alt="Ventana del Asistente Virtual Goberna con el botón de opciones" width="800" height="500" loading="lazy">
+    </section>
+
+    <section class="pareja" aria-label="Sistemas para tu equipo">
+      <article class="bloque f-comando">
+        <img src="/portal/img/dashboard-chat.jpg" alt="Panel de Centro de comando con indicadores, gráficas de servicios y estado operativo" width="800" height="500" loading="lazy">
+        <h2>Cada solicitud, en el mapa</h2>
+        <p>Lo que llega por el asistente aparece en una bandeja con estado, zona y plazo. Tu equipo asigna la cuadrilla y la cierra.</p>
+        <p class="privado">Centro de comando. Lo mostramos en la demostración.</p>
+      </article>
+      <article class="bloque f-presupuesto">
+        <img src="/portal/img/dashboard.jpg" alt="Panel de Control presupuestal con métricas de personal, sedes y distribución por área" width="800" height="500" loading="lazy">
+        <h2>El presupuesto, claro como un diario</h2>
+        <p>14 secciones reúnen gasto, logística, tesorería, proveedores y personal. Los datos salen de una hoja de Google que tu equipo ya sabe editar.</p>
+        <p class="privado">Control presupuestal. Lo mostramos en la demostración.</p>
+      </article>
+    </section>
+
+    <section class="propuesta" id="propuesta" aria-labelledby="t-propuesta">
+      <div>
+        <h2 id="t-propuesta">Arma tu propuesta</h2>
+        <p>Marca lo que necesitas. Puedes empezar con un sistema y sumar los demás después: todos comparten el mismo portal y una sola clave.</p>
+        <form id="pedido">
+          <fieldset><legend>Sistemas</legend><div class="opciones" id="opciones"></div></fieldset>
+          <label for="entidad">Nombre de tu institución</label>
+          <input id="entidad" type="text" autocomplete="organization" maxlength="90" placeholder="Municipalidad de…">
+        </form>
+      </div>
+      <div class="carta">
+        <h3>Tu mensaje</h3>
+        <p id="mensaje" aria-live="polite"></p>
+        <div class="envio">
+          <a class="boton boton-lleno" id="por-whatsapp" target="_blank" rel="noopener" hidden>Enviar por WhatsApp</a>
+          <a class="boton boton-lleno" id="por-correo" hidden>Enviar por correo</a>
+          <button class="boton boton-lleno" id="copiar" type="button">Copiar mensaje</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>© 2026 Goberna</span> <a href="/">Ir al portal de servicios</a></footer>
+  <noscript><p class="aviso">Activa JavaScript en tu navegador para probar las demostraciones.</p></noscript>
+</body>
+</html>

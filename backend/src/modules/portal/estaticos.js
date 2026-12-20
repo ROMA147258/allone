@@ -13,12 +13,16 @@ const CSP = [
 
 export function crearEstaticos(carpeta) {
   const archivos = new Map();
-  const agregar = (url, ruta) => archivos.set(url, { ruta, tipo: TIPOS[path.extname(ruta)] });
+  const agregar = (url, ruta) => {
+    const tipo = TIPOS[path.extname(ruta).toLowerCase()];
+    if (tipo) archivos.set(url, { ruta, tipo });
+  };
   for (const sub of ['css', 'js', 'img']) {
     for (const nombre of fs.readdirSync(path.join(carpeta, sub))) agregar(`/portal/${sub}/${nombre}`, path.join(carpeta, sub, nombre));
   }
   agregar('/', path.join(carpeta, 'index.html'));
   agregar('/acceso', path.join(carpeta, 'acceso.html'));
+  agregar('/vitrina', path.join(carpeta, 'vitrina.html'));
   agregar('/no-disponible', path.join(carpeta, 'no-disponible.html'));
   agregar('/favicon.ico', path.join(carpeta, 'img', 'favicon.svg'));
 

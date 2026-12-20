@@ -1,0 +1,21 @@
+/* Respuesta visual común a los cinco sistemas. Todo lleva el prefijo gx- para no chocar con sus estilos. */
+.gx-luz { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(260px circle at var(--gx-x, 50%) var(--gx-y, 50%), rgb(245 175 49 / .2), transparent 70%); }
+:hover > .gx-luz { opacity: 1; }
+.gx-enlace { cursor: pointer; }
+.gx-enlace:focus-visible { outline: 3px solid #f5af31; outline-offset: 3px; }
+
+.gx-mensaje { display: block; margin-top: 6px; font-size: 14px; line-height: 1.35; text-align: left; color: #b42318; }
+.gx-mensaje:empty { display: none; }
+[data-theme="dark"] .gx-mensaje { color: #ffb4a8; }
+input.gx-mal, .gx-mal .custom-select-trigger { border-color: #d92d20 !important; }
+[data-theme="dark"] input.gx-mal { border-color: #ff9d8f !important; }
+input.gx-bien { border-color: #12a071 !important; }
+input.gx-bien:not([type="date"]) { padding-right: 42px !important; background-repeat: no-repeat !important; background-position: right 13px center !important; background-size: 18px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312a071' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 13 5 5L20 6'/%3E%3C/svg%3E") !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .gx-luz { transition: opacity .25s; }
+  .gx-enlace { transition: transform .18s, border-color .18s, box-shadow .18s; }
+  .gx-enlace:active { transform: scale(.98); }
+}

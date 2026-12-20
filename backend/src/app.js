@@ -1,4 +1,5 @@
 // Puerta de entrada única: portal, login y reparto hacia cada sistema.
+import { CONTACTO } from '../sistemas.config.js';
 import { crearAcceso } from './modules/acceso/acceso.controller.js';
 import { crearControlIntentos } from './modules/acceso/intentos.js';
 import { crearSesiones } from './modules/acceso/sesion.js';
@@ -11,10 +12,10 @@ export function crearApp({ env, sistemas, procesos, servirEstatico }) {
   const acceso = crearAcceso({ env, sesiones, intentos: crearControlIntentos() });
 
   function listar(req, res) {
-    const lista = sistemas.map(({ id, nombre, descripcion, accion, privado = false }) => (
-      { id, nombre, descripcion, accion, privado, url: `/${id}/`, disponible: procesos.puerto(id) !== null }
+    const lista = sistemas.map(({ id, nombre, descripcion, accion, tareas = [], privado = false }) => (
+      { id, nombre, descripcion, accion, tareas, privado, url: `/${id}/`, disponible: procesos.puerto(id) !== null }
     ));
-    json(res, 200, { sesion: sesiones.valida(req), sistemas: lista });
+    json(res, 200, { sesion: sesiones.valida(req), sistemas: lista, contacto: CONTACTO });
   }
 
   function atenderSistema(req, res, { sistema, interna, comparable }, consulta, cliente) {

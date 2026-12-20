@@ -50,7 +50,8 @@ function enviarHtml(req, res, respuesta, cabeceras, sistema, privado) {
   });
 }
 
-export function reenviar(req, res, { sistema, puerto, destino, privado, cliente, alFallar }) {
+export function reenviar(req, res, opciones, repetida = false) {
+  const { sistema, puerto, destino, privado, cliente, alFallar } = opciones;
   const ida = http.request(
     { host: '127.0.0.1', port: puerto, method: req.method, path: destino, headers: cabecerasIda(req, cliente), agent: agente, timeout: 120_000 },
     (respuesta) => {
@@ -65,9 +66,15 @@ export function reenviar(req, res, { sistema, puerto, destino, privado, cliente,
   );
   ida.on('timeout', () => ida.destroy(new Error('tiempo agotado')));
   ida.on('error', (e) => {
+    if (res.destroyed) return; // la persona cerró la página
+    // El sistema cerró una conexión guardada justo al reutilizarla: se pide otra vez, si repetir no cambia datos.
+    if (!repetida && ida.reusedSocket && e.code === 'ECONNRESET' && !res.headersSent && ['GET', 'HEAD'].includes(req.method)) {
+      reenviar(req, res, opciones, true);
+      return;
+    }
     console.error(`[portal] ${sistema.id}: ${e.message}`);
     if (res.headersSent) res.destroy(); else alFallar();
   });
   res.on('close', () => { if (!res.writableFinished) ida.destroy(); });
-  pipeline(req, ida, () => {});
+  if (repetida) ida.end(); else pipeline(req, ida, () => {});
 }

@@ -5,7 +5,7 @@ function destino() {
   const pedido = new URLSearchParams(location.search).get('volver') || '/';
   try {
     const url = new URL(pedido, location.origin);
-    return url.origin === location.origin ? url.pathname + url.search + url.hash : '/';
+    return url.origin === location.origin ? url.pathname + url.search + (url.hash || location.hash) : '/';
   } catch {
     return '/';
   }
@@ -27,11 +27,23 @@ $('mostrar').addEventListener('click', () => {
   $('mostrar').setAttribute('aria-pressed', String(!visible));
 });
 
+for (const tipo of ['keydown', 'keyup']) {
+  $('clave').addEventListener(tipo, (e) => { $('mayusculas').hidden = !e.getModifierState?.('CapsLock'); });
+}
+
+function mostrarError(texto) {
+  $('error').textContent = texto;
+  $('formulario').classList.remove('sacude');
+  void $('formulario').offsetWidth; // reinicia la animación
+  $('formulario').classList.add('sacude');
+}
+
 $('formulario').addEventListener('submit', async (evento) => {
   evento.preventDefault();
   const boton = $('enviar');
   if (boton.disabled) return;
   boton.disabled = true;
+  boton.textContent = 'Comprobando…';
   $('error').textContent = '';
   try {
     const r = await fetch('/portal/entrar', {
@@ -43,11 +55,12 @@ $('formulario').addEventListener('submit', async (evento) => {
       try { olvidarSesionesAnteriores(); } catch { /* almacenamiento bloqueado */ }
       return location.replace(destino());
     }
-    $('error').textContent = (await r.json()).error;
+    mostrarError((await r.json()).error);
     $('clave').select();
   } catch {
-    $('error').textContent = 'No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.';
+    mostrarError('No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.');
   }
   boton.disabled = false;
+  boton.textContent = 'Iniciar sesión';
   return undefined;
 });

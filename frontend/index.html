@@ -7,43 +7,101 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="/portal/css/portal.css">
+  <link rel="stylesheet" href="/portal/css/portal.css?v=6">
+  <link rel="stylesheet" href="/portal/css/interaccion.css">
   <title>Goberna | Servicios en línea</title>
   <meta name="description" content="Inscríbete en talleres, reserva canchas y consulta al asistente virtual desde un solo lugar.">
-  <script type="module" src="/portal/js/portal.js"></script>
+  <script src="/portal/js/interaccion.js" defer></script>
+  <script type="module" src="/portal/js/portal.js?v=6"></script>
 </head>
-<body>
+<body class="portal">
   <a class="saltar" href="#servicios">Ir a los servicios</a>
-  <header class="barra">
-    <a class="marca" href="/" aria-label="Goberna, inicio"><img src="/portal/img/goberna-logo-dark.svg" alt="Goberna" width="168" height="48"></a>
-    <a class="boton boton-borde" id="entrar" href="/acceso">Iniciar sesión</a>
-    <button class="boton boton-borde" id="salir" type="button" hidden>Cerrar sesión</button>
+  <header class="cabecera">
+    <div class="barra">
+      <a class="marca" href="/" aria-label="Goberna, inicio"><img src="/portal/img/goberna-logo-dark.svg" alt="Goberna" width="168" height="48"></a>
+      <nav class="atajos" aria-label="Secciones">
+        <a href="#servicios">Para la comunidad</a>
+        <a href="#gestion">Gestión interna</a>
+        <a href="/vitrina">Para municipalidades</a>
+      </nav>
+      <div class="acciones">
+        <button class="icono" id="buscar-barra" type="button" aria-label="Buscar en el portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+        <a class="boton boton-borde" id="entrar" href="/acceso">Iniciar sesión</a>
+        <button class="boton boton-borde" id="salir" type="button" hidden>Cerrar sesión</button>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <h1>Todos los servicios, un solo lugar</h1>
-    <p class="entradilla">Inscríbete, reserva o consulta. Elige por dónde empezar.</p>
-
-    <section id="servicios" aria-labelledby="t-servicios">
-      <h2 id="t-servicios" class="oculto">Servicios para la comunidad</h2>
-      <ul class="servicios" id="lista-publicos" aria-busy="true">
-        <li class="hueco"></li><li class="hueco"></li><li class="hueco"></li>
-      </ul>
-    </section>
-
-    <section class="gestion" aria-labelledby="t-gestion">
-      <div>
-        <h2 id="t-gestion">Gestión interna</h2>
-        <p id="nota-gestion">Solo para personal autorizado.</p>
+  <main class="inicio">
+    <section class="portada" aria-labelledby="titulo">
+      <div class="saludo">
+        <p class="enlinea" id="enlinea" data-estado="espera"><i aria-hidden="true"></i><span>Conectando con los sistemas…</span></p>
+        <h1 id="titulo" tabindex="-1">Todos los servicios, <em>un solo lugar</em></h1>
+        <p class="entradilla">Inscríbete en un taller, reserva una cancha o resuelve una consulta desde aquí.</p>
+        <button class="busqueda" id="buscar" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <span>¿Qué necesitas hacer?</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <div class="rapidos" id="rapidos" hidden><span>Accesos rápidos</span><ul></ul></div>
       </div>
-      <ul class="internos" id="lista-internos" aria-busy="true">
-        <li class="hueco"></li><li class="hueco"></li>
-      </ul>
+      <div class="escenario" id="escenario" role="group" aria-label="Presentación de los sistemas">
+        <div class="vista">
+        <ul class="laminas">
+          <li class="lamina" data-id="talleres"><svg viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sube d1"><rect class="b" x="56" y="64" width="392" height="96" rx="12"/><text class="to" x="82" y="107" font-size="30" font-weight="600" >Vóley</text><text class="ts" x="82" y="138" font-size="20" font-weight="400" >Desde 5 años</text><circle class="hueca" cx="404" cy="112" r="20"/></g><g class="sube d2"><rect class="b" x="56" y="176" width="392" height="96" rx="12"/><text class="to" x="82" y="219" font-size="30" font-weight="600" >Baile moderno</text><text class="ts" x="82" y="250" font-size="20" font-weight="400" >Desde 5 años</text><circle class="hueca" cx="404" cy="224" r="20"/></g><g class="sube d3"><rect class="b" x="56" y="288" width="392" height="96" rx="12"/><text class="to" x="82" y="331" font-size="30" font-weight="600" >Fútbol</text><text class="ts" x="82" y="362" font-size="20" font-weight="400" >Desde 6 años</text><circle class="a" cx="404" cy="336" r="20"/><path class="trazo-o dibuja d6" pathLength="1" d="m394 337 8 8 14-16"/></g><g class="sube d4"><rect class="b" x="56" y="400" width="392" height="96" rx="12"/><text class="to" x="82" y="443" font-size="30" font-weight="600" >Carpintería</text><text class="ts" x="82" y="474" font-size="20" font-weight="400" >Desde 18 años</text><circle class="hueca" cx="404" cy="448" r="20"/></g><g class="entra-der d6"><path class="a" d="M500 92h232a14 14 0 0 1 14 14v272a18 18 0 0 0 0 36v58a14 14 0 0 1-14 14H500a14 14 0 0 1-14-14v-58a18 18 0 0 0 0-36V106a14 14 0 0 1 14-14z"/><text class="to" x="616" y="142" font-size="32" font-weight="700" text-anchor="middle">Constancia</text><text class="to" x="616" y="174" font-size="22" font-weight="400" text-anchor="middle">Fútbol</text><path class="o" d="M539.5 204h9.2v9.2h-9.2zM548.5 204h9.2v9.2h-9.2zM557.5 204h9.2v9.2h-9.2zM566.5 204h9.2v9.2h-9.2zM575.5 204h9.2v9.2h-9.2zM593.5 204h9.2v9.2h-9.2zM602.5 204h9.2v9.2h-9.2zM611.5 204h9.2v9.2h-9.2zM620.5 204h9.2v9.2h-9.2zM629.5 204h9.2v9.2h-9.2zM647.5 204h9.2v9.2h-9.2zM656.5 204h9.2v9.2h-9.2zM665.5 204h9.2v9.2h-9.2zM674.5 204h9.2v9.2h-9.2zM683.5 204h9.2v9.2h-9.2zM539.5 213h9.2v9.2h-9.2zM575.5 213h9.2v9.2h-9.2zM593.5 213h9.2v9.2h-9.2zM629.5 213h9.2v9.2h-9.2zM647.5 213h9.2v9.2h-9.2zM683.5 213h9.2v9.2h-9.2zM539.5 222h9.2v9.2h-9.2zM557.5 222h9.2v9.2h-9.2zM575.5 222h9.2v9.2h-9.2zM602.5 222h9.2v9.2h-9.2zM611.5 222h9.2v9.2h-9.2zM620.5 222h9.2v9.2h-9.2zM629.5 222h9.2v9.2h-9.2zM647.5 222h9.2v9.2h-9.2zM665.5 222h9.2v9.2h-9.2zM683.5 222h9.2v9.2h-9.2zM539.5 231h9.2v9.2h-9.2zM575.5 231h9.2v9.2h-9.2zM629.5 231h9.2v9.2h-9.2zM647.5 231h9.2v9.2h-9.2zM683.5 231h9.2v9.2h-9.2zM539.5 240h9.2v9.2h-9.2zM548.5 240h9.2v9.2h-9.2zM557.5 240h9.2v9.2h-9.2zM566.5 240h9.2v9.2h-9.2zM575.5 240h9.2v9.2h-9.2zM593.5 240h9.2v9.2h-9.2zM647.5 240h9.2v9.2h-9.2zM656.5 240h9.2v9.2h-9.2zM665.5 240h9.2v9.2h-9.2zM674.5 240h9.2v9.2h-9.2zM683.5 240h9.2v9.2h-9.2zM593.5 249h9.2v9.2h-9.2zM629.5 249h9.2v9.2h-9.2zM539.5 258h9.2v9.2h-9.2zM548.5 258h9.2v9.2h-9.2zM584.5 258h9.2v9.2h-9.2zM638.5 258h9.2v9.2h-9.2zM656.5 258h9.2v9.2h-9.2zM665.5 258h9.2v9.2h-9.2zM674.5 258h9.2v9.2h-9.2zM539.5 267h9.2v9.2h-9.2zM548.5 267h9.2v9.2h-9.2zM566.5 267h9.2v9.2h-9.2zM584.5 267h9.2v9.2h-9.2zM593.5 267h9.2v9.2h-9.2zM611.5 267h9.2v9.2h-9.2zM620.5 267h9.2v9.2h-9.2zM629.5 267h9.2v9.2h-9.2zM647.5 267h9.2v9.2h-9.2zM656.5 267h9.2v9.2h-9.2zM674.5 267h9.2v9.2h-9.2zM548.5 276h9.2v9.2h-9.2zM557.5 276h9.2v9.2h-9.2zM566.5 276h9.2v9.2h-9.2zM593.5 276h9.2v9.2h-9.2zM602.5 276h9.2v9.2h-9.2zM611.5 276h9.2v9.2h-9.2zM620.5 276h9.2v9.2h-9.2zM629.5 276h9.2v9.2h-9.2zM683.5 276h9.2v9.2h-9.2zM539.5 285h9.2v9.2h-9.2zM566.5 285h9.2v9.2h-9.2zM602.5 285h9.2v9.2h-9.2zM611.5 285h9.2v9.2h-9.2zM620.5 285h9.2v9.2h-9.2zM629.5 285h9.2v9.2h-9.2zM638.5 285h9.2v9.2h-9.2zM656.5 285h9.2v9.2h-9.2zM665.5 285h9.2v9.2h-9.2zM674.5 285h9.2v9.2h-9.2zM683.5 285h9.2v9.2h-9.2zM548.5 294h9.2v9.2h-9.2zM557.5 294h9.2v9.2h-9.2zM566.5 294h9.2v9.2h-9.2zM584.5 294h9.2v9.2h-9.2zM593.5 294h9.2v9.2h-9.2zM602.5 294h9.2v9.2h-9.2zM611.5 294h9.2v9.2h-9.2zM620.5 294h9.2v9.2h-9.2zM638.5 294h9.2v9.2h-9.2zM647.5 294h9.2v9.2h-9.2zM656.5 294h9.2v9.2h-9.2zM665.5 294h9.2v9.2h-9.2zM683.5 294h9.2v9.2h-9.2zM611.5 303h9.2v9.2h-9.2zM629.5 303h9.2v9.2h-9.2zM638.5 303h9.2v9.2h-9.2zM647.5 303h9.2v9.2h-9.2zM656.5 303h9.2v9.2h-9.2zM665.5 303h9.2v9.2h-9.2zM674.5 303h9.2v9.2h-9.2zM539.5 312h9.2v9.2h-9.2zM548.5 312h9.2v9.2h-9.2zM557.5 312h9.2v9.2h-9.2zM566.5 312h9.2v9.2h-9.2zM575.5 312h9.2v9.2h-9.2zM602.5 312h9.2v9.2h-9.2zM611.5 312h9.2v9.2h-9.2zM620.5 312h9.2v9.2h-9.2zM629.5 312h9.2v9.2h-9.2zM638.5 312h9.2v9.2h-9.2zM647.5 312h9.2v9.2h-9.2zM665.5 312h9.2v9.2h-9.2zM674.5 312h9.2v9.2h-9.2zM539.5 321h9.2v9.2h-9.2zM575.5 321h9.2v9.2h-9.2zM611.5 321h9.2v9.2h-9.2zM656.5 321h9.2v9.2h-9.2zM665.5 321h9.2v9.2h-9.2zM674.5 321h9.2v9.2h-9.2zM539.5 330h9.2v9.2h-9.2zM557.5 330h9.2v9.2h-9.2zM575.5 330h9.2v9.2h-9.2zM611.5 330h9.2v9.2h-9.2zM683.5 330h9.2v9.2h-9.2zM539.5 339h9.2v9.2h-9.2zM575.5 339h9.2v9.2h-9.2zM611.5 339h9.2v9.2h-9.2zM647.5 339h9.2v9.2h-9.2zM665.5 339h9.2v9.2h-9.2zM539.5 348h9.2v9.2h-9.2zM548.5 348h9.2v9.2h-9.2zM557.5 348h9.2v9.2h-9.2zM566.5 348h9.2v9.2h-9.2zM575.5 348h9.2v9.2h-9.2zM593.5 348h9.2v9.2h-9.2zM602.5 348h9.2v9.2h-9.2zM647.5 348h9.2v9.2h-9.2zM656.5 348h9.2v9.2h-9.2zM674.5 348h9.2v9.2h-9.2z"/><path class="trazo-o" stroke-dasharray="3 12" d="M514 396h204"/><text class="to" x="616" y="448" font-size="24" font-weight="600" text-anchor="middle">Inscripción lista</text></g></svg></li>
+          <li class="lamina" data-id="canchas"><svg viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="trazo-b"><path class="dibuja" pathLength="1" d="M-20 56h840M-20 504h840"/><path class="dibuja d2" pathLength="1" d="M400 56v448"/><circle class="dibuja d2" pathLength="1" cx="400" cy="280" r="96"/><path class="dibuja d3" pathLength="1" d="M0 150h150v260H0M0 214h62v132H0M150 220a74 74 0 0 1 0 120"/></g><path class="estela" d="M96 452C170 330 250 420 330 250"/><g class="rueda"><g transform="translate(330 250)"><circle class="b" r="50"/><path class="o" d="m0-20 19 14-7 22h-24l-7-22zM-11-49h22L0-36zM43-25l5 22-13-6zM-43-25l-5 22 13-6zM32 38l-22 10 3-17zM-32 38l22 10-3-17z"/><path class="trazo-o fino" d="M0-20v-17m19 31 18-6M12 16l10 18M-12 16l-10 18M-19-6l-18-6"/></g></g><g class="entra-der d3"><rect class="b" x="444" y="100" width="306" height="360" rx="16"/><text class="to" x="470" y="162" font-size="32" font-weight="700" >Elige tu turno</text><rect class="linea-o" x="470" y="190" width="120" height="70" rx="8"/><text class="to" x="530" y="235" font-size="28" font-weight="600" text-anchor="middle">9:00</text><rect class="linea-o" x="604" y="190" width="120" height="70" rx="8"/><text class="to" x="664" y="235" font-size="28" font-weight="600" text-anchor="middle">11:00</text><rect class="linea-o" x="470" y="276" width="120" height="70" rx="8"/><text class="to" x="530" y="321" font-size="28" font-weight="600" text-anchor="middle">15:00</text><rect class="linea-o" x="604" y="276" width="120" height="70" rx="8"/><text class="to" x="664" y="321" font-size="28" font-weight="600" text-anchor="middle">17:00</text><rect class="linea-o" x="470" y="362" width="120" height="70" rx="8"/><rect class="a salta d6" x="470" y="362" width="120" height="70" rx="8"/><text class="to" x="530" y="407" font-size="28" font-weight="600" text-anchor="middle">19:00</text><rect class="linea-o" x="604" y="362" width="120" height="70" rx="8"/><text class="to" x="664" y="407" font-size="28" font-weight="600" text-anchor="middle">21:00</text></g></svg></li>
+          <li class="lamina" data-id="chatbot"><svg viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sube d1"><rect class="a" x="330" y="44" width="414" height="76" rx="18"/><path class="a" d="M704 100h40v42z"/><text class="to" x="358" y="88" font-size="26" font-weight="600" >Hay desmonte en mi calle</text></g><g class="sube d3"><rect class="b" x="56" y="156" width="440" height="110" rx="18"/><path class="b" d="M56 246h40l-40 42z"/><text class="to" x="84" y="200" font-size="26" font-weight="600" >¿En qué calle está?</text><text class="to" x="84" y="234" font-size="26" font-weight="400" >Puedes adjuntar una foto.</text></g><g class="sube d5"><rect class="a" x="400" y="302" width="344" height="76" rx="18"/><path class="a" d="M704 358h40v42z"/><text class="to" x="428" y="346" font-size="26" font-weight="600" >Jr. Los Pinos, cuadra 3</text></g><g class="sube d7"><rect class="b" x="56" y="408" width="470" height="110" rx="18"/><path class="b" d="M56 498h40l-40 42z"/><text class="to" x="84" y="452" font-size="26" font-weight="600" >Listo. Tu ticket es el 1042</text><text class="to" x="84" y="486" font-size="26" font-weight="400" >Úsalo para ver cómo va.</text></g></svg></li>
+          <li class="lamina" data-id="dashboard-chat"><svg viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="rotate(-12 400 280)"><path class="m" d="M-90 -160h150v150h-150zM-90 10h150v120h-150zM-90 150h150v170h-150zM-90 340h150v120h-150zM-90 480h150v190h-150zM80 -160h170v150h-170zM80 10h170v120h-170zM80 150h170v170h-170zM80 340h170v120h-170zM80 480h170v190h-170zM270 -160h110v150h-110zM270 10h110v120h-110zM270 150h110v170h-110zM270 340h110v120h-110zM270 480h110v190h-110zM400 -160h210v150h-210zM400 10h210v120h-210zM400 150h210v170h-210zM400 340h210v120h-210zM400 480h210v190h-210zM630 -160h130v150h-130zM630 10h130v120h-130zM630 150h130v170h-130zM630 340h130v120h-130zM630 480h130v190h-130zM780 -160h170v150h-170zM780 10h170v120h-170zM780 150h170v170h-170zM780 340h170v120h-170zM780 480h170v190h-170z"/></g><g class="ondas"><circle class="onda" cx="400" cy="250" r="150"/><circle class="onda d4" cx="400" cy="250" r="150"/></g><path class="estela" d="M160 330 270 305 305 395 620 330"/><g transform="translate(160 330) scale(0.95)"><ellipse class="sombra" rx="26" ry="8"/><g class="cae d2"><path class="b" d="M0 0c-32-40-44-58-44-78a44 44 0 0 1 88 0c0 20-12 38-44 78z" transform="translate(0 0)"/><path class="trazo-o" d="m-14-79 9 9 18-20"/></g></g><g transform="translate(640 180) scale(0.95)"><ellipse class="sombra" rx="26" ry="8"/><g class="cae d3"><path class="b" d="M0 0c-32-40-44-58-44-78a44 44 0 0 1 88 0c0 20-12 38-44 78z" transform="translate(0 0)"/><circle class="o" cy="-78" r="13"/></g></g><g transform="translate(620 330) scale(0.95)"><ellipse class="sombra" rx="26" ry="8"/><g class="cae d4"><path class="b" d="M0 0c-32-40-44-58-44-78a44 44 0 0 1 88 0c0 20-12 38-44 78z" transform="translate(0 0)"/><path class="trazo-o" d="m-14-79 9 9 18-20"/></g></g><g transform="translate(400 262) scale(1.7)"><ellipse class="sombra" rx="26" ry="8"/><g class="cae d5"><path class="a" d="M0 0c-32-40-44-58-44-78a44 44 0 0 1 88 0c0 20-12 38-44 78z" transform="translate(0 0)"/><circle class="o" cy="-78" r="13"/></g></g><g class="sube d6"><rect class="b" x="56" y="412" width="688" height="112" rx="16"/><text class="to" x="86" y="484" font-size="54" font-weight="700" >5</text><text class="to" x="124" y="478" font-size="24" font-weight="400" >Pendientes</text><text class="to" x="322" y="484" font-size="54" font-weight="700" >2</text><text class="to" x="360" y="478" font-size="24" font-weight="400" >En camino</text><text class="to" x="540" y="484" font-size="54" font-weight="700" >8</text><text class="to" x="578" y="478" font-size="24" font-weight="400" >Resueltas</text></g></svg></li>
+          <li class="lamina" data-id="dashboard"><svg viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><text class="tb" x="76" y="62" font-size="28" font-weight="600" >Gasto del presupuesto por área</text><rect class="m" x="76" y="96" width="132" height="360"/><rect class="b crece d1" x="76" y="161" width="132" height="295"/><text class="to" x="142" y="207" font-size="34" font-weight="700" text-anchor="middle">82 %</text><text class="tb" x="142" y="502" font-size="26" font-weight="600" text-anchor="middle">Limpieza</text><rect class="m" x="248" y="96" width="132" height="360"/><rect class="b crece d2" x="248" y="262" width="132" height="194"/><text class="to" x="314" y="308" font-size="34" font-weight="700" text-anchor="middle">54 %</text><text class="tb" x="314" y="502" font-size="26" font-weight="600" text-anchor="middle">Obras</text><rect class="m" x="420" y="96" width="132" height="360"/><rect class="a crece d3" x="420" y="139" width="132" height="317"/><text class="to" x="486" y="185" font-size="34" font-weight="700" text-anchor="middle">88 %</text><text class="tb" x="486" y="502" font-size="26" font-weight="600" text-anchor="middle">Seguridad</text><rect class="m" x="592" y="96" width="132" height="360"/><rect class="b crece d4" x="592" y="323" width="132" height="133"/><text class="to" x="658" y="369" font-size="34" font-weight="700" text-anchor="middle">37 %</text><text class="tb" x="658" y="502" font-size="26" font-weight="600" text-anchor="middle">Deportes</text><path class="trazo-b" d="M56 458h688"/></svg></li>
+        </ul>
+        <button class="flecha" id="anterior" type="button" aria-label="Sistema anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
+        <button class="flecha" id="siguiente" type="button" aria-label="Sistema siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+        </div>
+        <div class="leyenda">
+          <div><h2 id="l-nombre"></h2><p id="l-texto"></p></div>
+          <a class="boton boton-lleno" id="l-enlace" hidden></a>
+        </div>
+        <div class="mando">
+          <div class="pestanas" id="pestanas"></div>
+        <button class="pausa" id="pausa" type="button" aria-label="Pausar la presentación"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pausa" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="i-sigue" d="M8 5v14l11-7z"/></svg></button>
+        </div>
+      </div>
     </section>
-    <p class="aviso" id="aviso" role="alert" hidden></p>
+
+    <section class="directorio" id="servicios" aria-labelledby="t-servicios">
+      <div class="cabeza">
+        <div>
+          <p class="sobre">Sin iniciar sesión</p>
+          <h2 id="t-servicios">Para la comunidad</h2>
+        </div>
+        <p class="apoyo">Elige un servicio o entra directo a lo que necesitas hacer.</p>
+      </div>
+      <ul class="tarjetas" id="lista-publicos" aria-busy="true"><li class="hueco"></li><li class="hueco"></li><li class="hueco"></li></ul>
+      <p class="aviso" id="aviso" role="alert" hidden></p>
+    </section>
+
+    <section class="directorio interno" id="gestion" aria-labelledby="t-gestion">
+      <div class="cabeza">
+        <div>
+          <p class="sobre">Personal autorizado</p>
+          <h2 id="t-gestion">Gestión interna</h2>
+        </div>
+        <div class="sesion">
+          <p class="apoyo" id="nota-gestion">Una sola clave abre los dos sistemas.</p>
+          <a class="boton boton-lleno" id="entrar-gestion" href="/acceso">Iniciar sesión</a>
+        </div>
+      </div>
+      <ul class="tarjetas" id="lista-internos" aria-busy="true"><li class="hueco"></li><li class="hueco"></li></ul>
+      <a class="invitacion" href="/vitrina"><span>¿Trabajas en una municipalidad?</span> <span>Lleva estos sistemas a la tuya <i aria-hidden="true">→</i></span></a>
+    </section>
   </main>
 
-  <footer>© 2026 Goberna</footer>
+  <footer>
+    <span>© 2026 Goberna</span>
+    <nav class="pie" aria-label="Enlaces del pie"><a href="#servicios">Para la comunidad</a><a href="#gestion">Gestión interna</a><a href="/vitrina">Para municipalidades</a></nav>
+    <span>Los datos de la presentación son de ejemplo.</span>
+  </footer>
+  <button class="arriba" id="arriba" type="button" aria-label="Volver arriba" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14.5 7-7 7 7"/></svg></button>
   <noscript><p class="aviso">Activa JavaScript en tu navegador para ver los servicios.</p></noscript>
 </body>
 </html>

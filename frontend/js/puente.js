@@ -1,7 +1,7 @@
 // Se inserta en las páginas de cada sistema para que convivan bajo un mismo enlace:
 //   1. separa lo que cada uno guarda en el navegador (varios usan las mismas claves);
 //   2. dirige sus llamadas "/api/..." a su propio prefijo;
-//   3. añade el botón para volver al portal;
+//   3. añade los botones para volver al portal y para buscar en todo él;
 //   4. marca la sesión como iniciada, si el sistema lo pide (el portal ya comprobó la clave);
 //   5. pulsa el elemento inicial, si el sistema lo pide (el asistente abre su chat).
 (function () {
@@ -77,21 +77,36 @@
     var raiz = caja.attachShadow({ mode: 'closed' });
     var estilo = document.createElement('style');
     estilo.textContent =
-      'a{position:fixed;left:0;bottom:80px;z-index:2147483000;display:flex;align-items:center;min-height:48px;padding:0 12px 0 10px;' +
-      'border-radius:0 10px 10px 0;background:#04213c;color:#fff;border:1px solid #f5af31;border-left:0;' +
-      'font:600 14px/1 "IBM Plex Sans",system-ui,sans-serif;text-decoration:none}' +
-      'a:hover{background:#f5af31;color:#04213c}a:focus-visible{outline:3px solid #f5af31;outline-offset:3px}' +
-      'a.arriba{bottom:auto;top:16px}' +
-      'span{margin-left:8px}@media(max-width:700px){a{padding:0 10px}span{display:none}}@media print{a{display:none}}';
-    var enlace = document.createElement('a');
-    enlace.href = '/';
-    if ('arriba' in guion.dataset) enlace.className = 'arriba';
-    enlace.setAttribute('aria-label', 'Volver al portal');
-    enlace.textContent = '←';
-    var texto = document.createElement('span');
-    texto.textContent = 'Portal';
-    enlace.appendChild(texto);
-    raiz.append(estilo, enlace);
+      'nav{position:fixed;left:0;bottom:80px;z-index:2147483000;display:grid;justify-items:start;font:600 14px/1 "IBM Plex Sans",system-ui,sans-serif}' +
+      'nav.arriba{bottom:auto;top:6px}' +
+      'a,button{display:flex;align-items:center;box-sizing:border-box;width:32px;height:44px;margin:0;padding:0 0 0 7px;overflow:hidden;white-space:nowrap;' +
+      'background:#04213c;color:#fff;border:1px solid #f5af31;border-left:0;font:inherit;text-decoration:none;cursor:pointer}' +
+      'a{border-radius:0 10px 0 0;border-bottom:0}button{border-radius:0 0 10px}' +
+      'a:hover,button:hover{background:#f5af31;color:#04213c}a:focus-visible,button:focus-visible{outline:3px solid #f5af31;outline-offset:2px}' +
+      'svg{flex:none;width:17px;height:17px}span{margin-left:9px;opacity:0}' +
+      '@media(hover:hover){nav:hover :is(a,button),nav:focus-within :is(a,button){width:104px}nav:hover span,nav:focus-within span{opacity:1}}' +
+      '@media(prefers-reduced-motion:no-preference){a,button{transition:width .2s cubic-bezier(.16,1,.3,1),background-color .15s}span{transition:opacity .15s}}' +
+      // En el celular se aparta al bajar por la página y vuelve al subir
+      '@media(hover:none){nav{transition:transform .25s}nav.fuera{transform:translateX(-100%)}}' +
+      '@media(max-width:899px){nav.arriba button{display:none}nav.arriba a{border-bottom:1px solid #f5af31;border-radius:0 10px 10px 0}}' +
+      '@media print{nav{display:none}}';
+    var barra = document.createElement('nav');
+    barra.setAttribute('aria-label', 'Portal');
+    if ('arriba' in guion.dataset) barra.className = 'arriba';
+    var dibujo = function (trazo) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + trazo + '</svg>';
+    };
+    barra.innerHTML = '<a href="/" aria-label="Volver al portal">' + dibujo('<path d="M20 12H5m6-7-7 7 7 7"/>') + '<span>Portal</span></a>' +
+      '<button type="button" aria-label="Buscar en todo el portal (Ctrl+K)">' + dibujo('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>') + '<span>Buscar</span></button>';
+    barra.lastChild.onclick = function (e) { e.stopPropagation(); window.Goberna.buscador(); };
+    raiz.append(estilo, barra);
+    var previo = 0;
+    if (!barra.className) document.addEventListener('scroll', function (e) {
+      var y = e.target === document ? window.scrollY : e.target.scrollTop;
+      if (Math.abs(y - previo) < 8) return;
+      barra.classList.toggle('fuera', y > previo && y > 40);
+      previo = y;
+    }, { capture: true, passive: true });
     document.body.appendChild(caja);
   }
   if (guion.dataset.clic) {

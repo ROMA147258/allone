@@ -11,7 +11,7 @@ import { crearEstaticos } from '../src/modules/portal/estaticos.js';
 
 const FRONTEND = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../frontend');
 const CLAVE = 'clave-de-prueba';
-let falso, portal, puerto, recibidas = [];
+let falso, portal, puerto, recibidas = [], cortes = 0;
 
 const escuchar = (s) => new Promise((r) => s.listen(0, '127.0.0.1', () => r(s.address().port)));
 
@@ -35,6 +35,7 @@ before(async () => {
   falso = http.createServer((req, res) => {
     recibidas.push(req);
     if (req.url === '/salto') return res.writeHead(302, { Location: '/otra' }).end();
+    if (req.url === '/cortada' && (cortes += 1) === 1) return req.socket.destroy();
     if (req.url.startsWith('/api')) return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' }).end('{"dato":1}');
     return res.writeHead(200, { 'Content-Type': 'text/html', ETag: 'x' }).end('<html><head lang="es"><title>á</title></head></html>');
   });
@@ -51,6 +52,23 @@ test('un sistema público abre sin sesión y recibe el puente', async () => {
   assert.equal(r.estado, 200);
   assert.match(r.texto, /<head lang="es"><script src="\/portal\/js\/puente\.js" data-base="\/talleres"/);
   assert.equal(r.cabeceras.etag, undefined);
+});
+
+test('cada página recibe el buscador general y el portal anuncia qué se puede hacer', async () => {
+  const pagina = await pedir('/talleres/', { cabeceras: { accept: 'text/html' } });
+  assert.match(pagina.texto, /\/portal\/js\/interaccion\.js/);
+  assert.match(pagina.texto, /\/portal\/css\/interaccion\.css/);
+  for (const archivo of ['/portal/js/interaccion.js', '/portal/css/interaccion.css', '/portal/css/capa.css']) {
+    assert.equal((await pedir(archivo)).estado, 200, archivo);
+  }
+  const { sistemas } = JSON.parse((await pedir('/portal/sistemas')).texto);
+  assert.ok(sistemas.find((s) => s.id === 'talleres').tareas.some((t) => t.ruta === 'menor.html'));
+});
+
+test('si el sistema corta una conexión guardada, la página se pide otra vez', async () => {
+  await pedir('/talleres/'); // deja una conexión lista para reutilizar
+  assert.equal((await pedir('/talleres/cortada')).estado, 200);
+  assert.equal(cortes, 2);
 });
 
 test('lo privado exige sesión, también con mayúsculas y otros métodos', async () => {
@@ -127,4 +145,15 @@ test('bloquea la fuerza bruta por visitante', async () => {
   for (let i = 0; i < 8; i += 1) assert.equal((await entrar('mala', atacante)).estado, 401);
   assert.equal((await entrar(CLAVE, atacante)).estado, 429);
   assert.equal((await entrar(CLAVE, { 'x-forwarded-for': '9.9.9.9, 2.2.2.2' })).estado, 200);
+});
+
+test('la página para instituciones se sirve y solo usa archivos que existen', async () => {
+  const r = await pedir('/vitrina');
+  assert.equal(r.estado, 200);
+  assert.match(r.cabeceras['content-security-policy'], /default-src 'self'/);
+  const propios = [...r.texto.matchAll(/(?:src|href)="(\/portal\/[^"]+)"/g)].map((m) => m[1]);
+  assert.ok(propios.length > 5);
+  for (const ruta of propios) assert.equal((await pedir(ruta)).estado, 200, ruta);
+  const { contacto } = JSON.parse((await pedir('/portal/sistemas')).texto);
+  assert.deepEqual(Object.keys(contacto).sort(), ['correo', 'whatsapp']);
 });
