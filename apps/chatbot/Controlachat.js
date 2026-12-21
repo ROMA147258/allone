@@ -784,6 +784,8 @@ function registrarEventoTelemetria(payload) {
       if (mensajeInactividadEnviado) return;
       const sigueAbierto = document.body.classList.contains("chat-open") || (chatWidget && !chatWidget.classList.contains("chat-hidden"));
       if (!sigueAbierto) return;
+      // La bienvenida a pantalla completa sigue visible: no hay conversación que retomar
+      if (chatWidget.classList.contains("chat-expandido") && chatWidget.classList.contains("chat-bienvenida")) return;
 
       mensajeInactividadEnviado = true;
       esperandoTicket = false; // Resetear para que el usuario pueda escribir cualquier consulta (ej. limpieza) sin forzar búsqueda de ticket
@@ -840,7 +842,58 @@ function registrarEventoTelemetria(payload) {
 
   window.toggleTamanoChat = function () {
     aplicarTamanoChat(!chatWidget.classList.contains("chat-expandido"));
+    enfocarEntrada();
+  };
+
+  // ================= BIENVENIDA A PANTALLA COMPLETA =================
+  // Se muestra mientras la conversación solo tenga el saludo inicial
+  function actualizarBienvenida() {
+    const sinConversacion = chatBox.querySelectorAll(".message-wrapper").length <= 1
+      && !chatBox.querySelector(".message-wrapper.user");
+    chatWidget.classList.toggle("chat-bienvenida", sinConversacion);
+  }
+
+  function crearTarjetasBienvenida() {
+    const grid = document.getElementById("chat-welcome-grid");
+    const cfg = window.menuConfigs && window.menuConfigs.menuAreas;
+    if (!grid || !cfg) return;
+    cfg.options.forEach(opt => {
+      const espacio = opt.text.indexOf(" ");
+      const tarjeta = document.createElement("button");
+      tarjeta.type = "button";
+      tarjeta.className = "chat-welcome-card";
+
+      const icono = document.createElement("span");
+      icono.className = "chat-welcome-icon";
+      icono.setAttribute("aria-hidden", "true");
+      icono.textContent = opt.text.slice(0, espacio);
+
+      const nombre = document.createElement("span");
+      nombre.textContent = opt.text.slice(espacio + 1);
+
+      tarjeta.append(icono, nombre);
+      tarjeta.addEventListener("click", () => {
+        resetearContextoAtencion("menuAreas");
+        window.seleccionarOpcion(cfg.key, opt.text, opt.action);
+      });
+      grid.appendChild(tarjeta);
+    });
+  }
+
+  crearTarjetasBienvenida();
+  actualizarBienvenida();
+  new MutationObserver(actualizarBienvenida).observe(chatBox, { childList: true });
+
+  // En pantallas táctiles no se enfoca solo: el teclado taparía el contenido
+  function enfocarEntrada() {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     input.focus();
+  }
+
+  window.nuevaConversacionChat = function () {
+    window.irAlInicioChat();
+    usarTecladoTexto();
+    enfocarEntrada();
   };
 
   // ================= CHAT TOGGLE =================
@@ -882,7 +935,7 @@ function registrarEventoTelemetria(payload) {
       });
 
       setTimeout(() => {
-        input.focus();
+        enfocarEntrada();
         input.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }, 100);
       reiniciarTemporizadorInactividad();
@@ -897,27 +950,12 @@ function registrarEventoTelemetria(payload) {
       cerrarChat();
       chatAbierto = false;
       eliminarTooltip();  
-      return;
     }
-
-    const path = e.composedPath ? e.composedPath() : [];
-    const isInsideChat = path.includes(chatWidget) || 
-                         path.includes(chatButton) || 
-                         (chatWidget && chatWidget.contains(e.target)) || 
-                         (chatButton && chatButton.contains(e.target)) ||
-                         (e.target && e.target.closest && (e.target.closest('#chat-widget') || e.target.closest('#chat-button') || e.target.closest('.csat-stars-card') || e.target.closest('.csat-low-rating-feedback')));
-    if (isInsideChat) return;
-
-    if (!chatWidget.classList.contains("chat-hidden")) {
-      chatWidget.classList.add("chat-hidden");
-      document.body.classList.remove("chat-open");
-      cerrarChat();
-      chatAbierto = false;
-      eliminarTooltip(); 
-    }
+    // Un clic fuera no cierra el chat: cerrar borra la conversación y solo lo hace la ✕
   });
 
   function cerrarChat() {
+    generacionChat++;
     if (temporizadorInactividad) {
       clearTimeout(temporizadorInactividad);
       temporizadorInactividad = null;
@@ -1198,7 +1236,7 @@ function registrarEventoTelemetria(payload) {
     });
 
     // 2. Ejecutar procesamiento del chatbot
-    setTimeout(() => {
+    programarEnChat(() => {
       input.value = action || itemText;
       window.sendMessage(true); // true = omitir renderizado repetido del mensaje de usuario
     }, 200);
@@ -1647,9 +1685,11 @@ function registrarEventoTelemetria(payload) {
     }
 
     // 2. Consulta en vivo a través del servidor backend protegido
+    const generacion = generacionChat;
     try {
       const resp = await fetch(`/api/chat?action=consultarTicket&ticket=${encodeURIComponent(codLimpio)}`);
       const json = await resp.json();
+      if (generacion !== generacionChat) return;
 
       removerLoading();
 
@@ -1720,6 +1760,7 @@ function registrarEventoTelemetria(payload) {
         addBotMessageWithDelay(`⚠️ No encontramos ninguna solicitud registrada con el ticket <strong>#${escaparHTML(codLimpio)}</strong>.\n\nPor favor, verifica que el código sea correcto o vuelve a intentar escribiendo tu código de ticket. 🏛️`, 400);
       }
     } catch (err) {
+      if (generacion !== generacionChat) return;
       removerLoading();
       console.warn("Fallo en consulta live:", err);
       addBotMessageWithDelay(`⚠️ No logramos conectar con el sistema municipal para consultar el ticket <strong>#${escaparHTML(codLimpio)}</strong> en este momento.\n\nPor favor, vuelve a intentar en unos segundos escribiendo "ticket". 🏛️`, 400);
@@ -2181,6 +2222,16 @@ function registrarEventoTelemetria(payload) {
 
   // Variable global para evitar múltiples indicadores de escritura solapados
   let activeTypingIndicator = null;
+  // Cambia al cerrar o reiniciar, para descartar respuestas pendientes de la conversación anterior
+  let generacionChat = 0;
+
+  // setTimeout que no se ejecuta si entretanto se cerró o reinició la conversación
+  function programarEnChat(accion, espera) {
+    const generacion = generacionChat;
+    return setTimeout(() => {
+      if (generacion === generacionChat) accion();
+    }, espera);
+  }
 
   // Envuelve la respuesta del bot en un indicador de escritura con avatar (con 1 segundo extra de espera)
   function addBotMessageWithDelay(text, delay = 600, sugerencias) {
@@ -2211,6 +2262,7 @@ function registrarEventoTelemetria(payload) {
     }, 50);
 
     const totalDelay = (typeof delay === "number" ? delay : 500) + 150;
+    const generacion = generacionChat;
 
     setTimeout(() => {
       if (wrapper.parentNode) {
@@ -2219,6 +2271,7 @@ function registrarEventoTelemetria(payload) {
       if (activeTypingIndicator === wrapper) {
         activeTypingIndicator = null;
       }
+      if (generacion !== generacionChat) return;
       addMessage(text, "bot", null, sugerencias);
       if (window.chatVoiceEnabled && typeof reproducirTextoVoz === "function") {
         reproducirTextoVoz(text);
@@ -2234,10 +2287,15 @@ async function consultarEstadoCuenta(dni, nombre) {
 
   addMessage("🔎 Consultando estado de cuenta...", "bot");
 
+  const generacion = generacionChat;
   try {
     // 🚀 Consulta a través del servidor backend protegido
     const resp = await fetch(`/api/chat?dni=${encodeURIComponent(dni)}&nombre=${encodeURIComponent(nombre)}`);
     const data = await resp.json();
+    if (generacion !== generacionChat) {
+      cargandoEstadoCuenta = false;
+      return;
+    }
 
     if (data.error) {
       addMessage("❌ No se encontró información del contribuyente.", "bot");
@@ -2271,6 +2329,10 @@ async function consultarEstadoCuenta(dni, nombre) {
     }, 1600);
 
   } catch (e) {
+    if (generacion !== generacionChat) {
+      cargandoEstadoCuenta = false;
+      return;
+    }
     addMessage("❌ Error al consultar el servidor.", "bot");
   }
 
@@ -2379,7 +2441,7 @@ async function consultarEstadoCuenta(dni, nombre) {
       input.setAttribute("pattern", "[0-9]*");
       input.setAttribute("type", "tel");
     }
-    setTimeout(() => {
+    programarEnChat(() => {
       addBotMessageWithDelay("🔐 Ingresa tu DNI para consultar tu estado de cuenta:", 500);
     }, 550);
   }
@@ -2407,7 +2469,7 @@ async function consultarEstadoCuenta(dni, nombre) {
       esperandoTextoLibre = true;
       actualizarBotonAdjuntar(true);
       datosSolicitud.paso = 1;
-      setTimeout(() => {
+      programarEnChat(() => {
         addBotMessageWithDelay("📌 Ingresa tu nombre completo:", 500);
       }, 550);
     }
@@ -2453,7 +2515,7 @@ async function consultarEstadoCuenta(dni, nombre) {
     if (r.despedida && !encuestaOfrecida) {
       encuestaOfrecida = true;
       if (!contextoAtencion.ticket && currentMenu === window.chatMenus.menuAreas) resetearContextoAtencion("menuAreas");
-      setTimeout(() => {
+      programarEnChat(() => {
         addBotMessageWithDelay(window.obtenerHtmlEstrellas("¿Cómo calificarías la atención de hoy?"), 400);
       }, 1200);
     }
@@ -2550,7 +2612,7 @@ window.sendMessage = function (skipUserRender = false) {
   if (window.isSendingMessage) return;
   // Si el asistente aún está escribiendo, el mensaje espera su turno en vez de perderse
   if (activeTypingIndicator) {
-    setTimeout(() => window.sendMessage(skipUserRender), 150);
+    programarEnChat(() => window.sendMessage(skipUserRender), 150);
     return;
   }
 
@@ -2663,7 +2725,7 @@ window.sendMessage = function (skipUserRender = false) {
     input.style.height = "43px";
     setTimeout(() => input.focus(), 50);
     generarPDF(ultimoEstadoCuenta);
-    setTimeout(() => {
+    programarEnChat(() => {
       const csatHtml = window.obtenerHtmlEstrellas("¿Cómo calificarías la descarga de tu estado de cuenta en PDF?");
       addBotMessageWithDelay(csatHtml, 400);
     }, 1500);
@@ -2907,7 +2969,7 @@ window.sendMessage = function (skipUserRender = false) {
 
           addBotMessageWithDelay(ticketMensaje, 500);
 
-          setTimeout(() => {
+          programarEnChat(() => {
             const csatHtml = window.obtenerHtmlEstrellas(`¿Cómo calificarías la atención de tu ticket #${ticketAleatorio}?`);
             addBotMessageWithDelay(csatHtml, 400);
           }, 1400);
@@ -2960,7 +3022,7 @@ window.sendMessage = function (skipUserRender = false) {
           input.setAttribute("pattern", "[0-9]*");
           input.setAttribute("type", "tel");
         }
-        setTimeout(() => {
+        programarEnChat(() => {
           addBotMessageWithDelay("🔐 Ingresa tu DNI para consultar tu estado de cuenta:", 500);
         }, 550);
       }
@@ -2980,7 +3042,7 @@ window.sendMessage = function (skipUserRender = false) {
     datosSolicitud.paso = 0;
 
     // 👇 INICIAR FORMULARIO AUTOMÁTICAMENTE
-    setTimeout(() => {
+    programarEnChat(() => {
       addMessage("📌 Ingresa tu nombre completo:", "bot");
       datosSolicitud.paso = 1;
     }, 300);
@@ -3511,6 +3573,7 @@ doc.autoTable({
 
   // ================= 🏠 BOTÓN VOLVER AL INICIO (RESET A 0) =================
   window.irAlInicioChat = function () {
+    generacionChat++;
     usuarioRealizoAccion = true;
     reiniciarTemporizadorInactividad();
 
@@ -3634,8 +3697,9 @@ doc.autoTable({
         if (window.cerrarModalEmergencia) window.cerrarModalEmergencia();
         return;
       }
-      if (chatAbierto && window.toggleChat) {
-        window.toggleChat();
+      // Escape reduce la ventana; cerrar (y borrar la conversación) solo con la ✕
+      if (chatAbierto && chatWidget.classList.contains("chat-expandido")) {
+        window.toggleTamanoChat();
       }
     }
   });

@@ -3245,8 +3245,60 @@ body.chat-open.chat-pantalla-completa {
 }
 
 #chat-widget.chat-expandido .chat-input {
-  padding: 12px var(--chat-margen) max(18px, env(safe-area-inset-bottom));
-  border-top-color: transparent;
+  align-items: flex-end;
+  gap: 6px;
+  margin: 0 var(--chat-margen) max(18px, env(safe-area-inset-bottom));
+  padding: 7px 8px 7px 12px;
+  border: 1px solid var(--linea-fuerte) !important;
+  border-radius: 28px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#chat-widget.chat-expandido:not(.high-contrast-mode) .chat-input {
+  background: var(--tinta-2) !important;
+}
+
+#chat-widget.chat-expandido .chat-input:focus-within {
+  border-color: var(--verde) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--verde) 25%, transparent);
+}
+
+#chat-widget.chat-expandido.high-contrast-mode .chat-input {
+  border: 2px solid #ffffff !important;
+}
+
+#chat-widget.chat-expandido .textarea-wrapper {
+  background: transparent !important;
+  border: none !important;
+}
+
+#chat-widget.chat-expandido .textarea-wrapper #message {
+  field-sizing: content;
+  height: auto !important;
+  padding-left: 6px !important;
+  font-size: 16px !important;
+  overflow-y: auto !important;
+  scrollbar-width: none;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+#chat-widget.chat-expandido .chat-attach-btn,
+#chat-widget.chat-expandido .chat-location-btn,
+#chat-widget.chat-expandido .chat-mic-btn {
+  width: 30px !important;
+  min-width: 30px !important;
+  margin: 0 0 3px !important;
+}
+
+#chat-widget.chat-expandido:not(.high-contrast-mode) .chat-mic-btn:not(.recording) {
+  color: var(--suave) !important;
+}
+
+#chat-widget.chat-expandido:not(.high-contrast-mode) .chat-mic-btn:not(.recording):hover {
+  color: var(--verde) !important;
 }
 
 #chat-widget.chat-expandido .sheet-panel {
@@ -3257,9 +3309,193 @@ body.chat-open.chat-pantalla-completa {
 
 #chat-widget.chat-expandido .emoji-picker-container {
   right: var(--chat-margen) !important;
-  bottom: 72px !important;
+  bottom: 86px !important;
 }
 
 #chat-widget.chat-expandido .emergency-modal-content {
   max-width: 420px;
+}
+
+/* Texto 2px mayor que el elegido en accesibilidad, para leer cómodo en monitor */
+#chat-widget.chat-expandido .message,
+#chat-widget.chat-expandido .inline-option-btn {
+  font-size: calc(var(--chat-font-size, 14px) + 2px) !important;
+}
+
+/* La hora va debajo del mensaje y no le quita ancho */
+#chat-widget.chat-expandido .message-container.bot {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 0 !important;
+}
+
+#chat-widget.chat-expandido .user-bubble-row {
+  flex-direction: column-reverse !important;
+}
+
+#chat-widget.chat-expandido .message {
+  max-width: 100% !important;
+}
+
+#chat-widget.chat-expandido .message-container.bot .message-footer-outside {
+  align-self: flex-start !important;
+  padding-left: 5px !important;
+}
+
+#chat-widget.chat-expandido .message-time {
+  opacity: 0.75;
+}
+
+/* Nueva conversación: solo a pantalla completa y con una conversación en curso */
+#chat-new-btn {
+  display: none;
+}
+
+#chat-widget.chat-expandido:not(.chat-bienvenida) #chat-new-btn {
+  display: flex;
+  gap: 6px;
+  width: auto;
+  min-width: 28px;
+  padding: 0 10px;
+  font-family: var(--f-texto);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Bienvenida */
+.chat-welcome {
+  display: none;
+}
+
+#chat-widget.chat-expandido.chat-bienvenida .chat-box {
+  display: none;
+}
+
+#chat-widget.chat-expandido.chat-bienvenida .chat-welcome {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px var(--chat-margen);
+}
+
+.chat-welcome-content {
+  width: 100%;
+  margin: auto;
+  text-align: center;
+}
+
+.chat-welcome-logo {
+  width: 76px;
+  height: 76px;
+}
+
+.chat-welcome-title {
+  margin: 16px 0 6px;
+  font-family: var(--f-display);
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+  color: var(--texto);
+}
+
+.chat-welcome-text {
+  margin: 0 0 28px;
+  font-size: calc(var(--chat-font-size, 14px) + 2px);
+  color: var(--suave);
+}
+
+.chat-welcome-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.chat-welcome-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 12px 16px;
+  background: var(--tinta-2);
+  color: var(--texto);
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  font-family: var(--f-texto);
+  font-size: calc(var(--chat-font-size, 14px) + 1px);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.chat-welcome-card:hover {
+  border-color: var(--verde);
+  transform: translateY(-2px);
+}
+
+.chat-welcome-card:focus-visible {
+  outline: 2px solid var(--verde);
+  outline-offset: 2px;
+}
+
+.chat-welcome-icon {
+  flex-shrink: 0;
+  font-size: 24px;
+  line-height: 1;
+}
+
+#chat-widget.high-contrast-mode .chat-welcome,
+#chat-widget.high-contrast-mode .chat-welcome-card {
+  background: #000000;
+}
+
+#chat-widget.high-contrast-mode .chat-welcome-title,
+#chat-widget.high-contrast-mode .chat-welcome-text,
+#chat-widget.high-contrast-mode .chat-welcome-card {
+  color: #ffffff;
+}
+
+#chat-widget.high-contrast-mode .chat-welcome-card {
+  border: 2px solid #ffffff;
+}
+
+@media (max-width: 640px) {
+  .chat-welcome-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .chat-welcome-card {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .chat-new-label {
+    display: none;
+  }
+
+  #chat-widget.chat-expandido:not(.chat-bienvenida) #chat-new-btn {
+    padding: 0;
+  }
+}
+
+/* Celulares muy angostos: foto y ubicación solo ocupan lugar cuando se pueden usar */
+@media (max-width: 380px) {
+  #chat-widget.chat-expandido .chat-attach-btn[disabled],
+  #chat-widget.chat-expandido .chat-location-btn[disabled] {
+    display: none !important;
+  }
+
+  .chat-welcome-card {
+    padding: 10px;
+    gap: 8px;
+    font-size: var(--chat-font-size, 14px);
+  }
+
+  .chat-welcome-icon {
+    font-size: 20px;
+  }
 }

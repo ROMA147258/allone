@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="Diseña interfaz.css?v=3.2.0">
+  <link rel="stylesheet" href="Diseña interfaz.css?v=3.3.0">
 </head>
 <body>
 
@@ -44,6 +44,21 @@
 
     <!-- ACCIONES CABECERA: BOTÓN ÚNICO DE HERRAMIENTAS Y BOTÓN CERRAR -->
     <div class="chat-header-actions">
+      <!-- BOTÓN NUEVA CONVERSACIÓN (solo a pantalla completa) -->
+      <button
+        class="chat-tools-menu-btn"
+        id="chat-new-btn"
+        type="button"
+        onclick="nuevaConversacionChat()"
+        aria-label="Nueva conversación"
+        title="Empezar una nueva conversación"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"></path>
+        </svg>
+        <span class="chat-new-label">Nueva conversación</span>
+      </button>
+
       <!-- BOTÓN ÚNICO DE HERRAMIENTAS CON PANEL FLOTANTE DELGADO -->
       <div class="chat-tools-wrapper" id="chat-tools-wrapper">
         <button
@@ -207,6 +222,16 @@
         <span class="a11y-card-icon">🔊</span>
         <span class="a11y-card-text">Voz</span>
       </button>
+    </div>
+  </div>
+
+  <!-- BIENVENIDA A PANTALLA COMPLETA (las tarjetas salen de menuConfigs.menuAreas) -->
+  <div id="chat-welcome" class="chat-welcome">
+    <div class="chat-welcome-content">
+      <img src="goberna/goberna-isotipo-circular.svg" class="chat-welcome-logo" alt="" />
+      <h2 class="chat-welcome-title">¿En qué puedo ayudarte hoy?</h2>
+      <p class="chat-welcome-text">Elige un área o escribe tu consulta.</p>
+      <div class="chat-welcome-grid" id="chat-welcome-grid"></div>
     </div>
   </div>
 
@@ -375,7 +400,7 @@
 <script src="Muestra opciones.js?v=2.4.1"></script>
 <script src="Palabras clave.js?v=3.1.0"></script>
 <script src="Cerebro.js?v=3.1.0"></script>
-<script src="Controlachat.js?v=3.2.0"></script>
+<script src="Controlachat.js?v=3.3.0"></script>
 
 </body>
 </html>
