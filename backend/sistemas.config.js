@@ -55,6 +55,7 @@ export const SISTEMAS = [
     ],
     entrada: 'server.js',
     botonArriba: true,
+    clicInicial: 'body:has(#chat-widget.chat-hidden) #chat-button',
     rutasBloqueadas: [/^\/(server\.js|package(-lock)?\.json)$/, /\.md$/]
   },
   {
