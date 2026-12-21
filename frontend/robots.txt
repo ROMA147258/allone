@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /acceso
+Disallow: /dashboard/
+Disallow: /dashboard-chat/
+Disallow: /portal/
+
+Sitemap: https://servicios.gobernanzamunicipal.com/sitemap.xml

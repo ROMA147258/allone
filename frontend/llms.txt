@@ -1,0 +1,12 @@
+# Goberna — Portal de Servicios Municipales en Línea
+
+> Plataforma unificada de servicios digitales municipales y gestión interna: inscripción a talleres, reserva de canchas deportivas, asistente virtual ciudadano, centro de comando operativo y control presupuestal.
+
+## Servicios públicos para la comunidad
+- [Portal principal](https://servicios.gobernanzamunicipal.com/): Directorio unificado con acceso directo y buscador general de servicios municipales.
+- [Talleres municipales](https://servicios.gobernanzamunicipal.com/talleres/): Inscripción en línea a talleres deportivos, culturales y de oficios para adultos y menores, con pago digital y constancia QR.
+- [Reserva de canchas](https://servicios.gobernanzamunicipal.com/canchas/): Consulta de disponibilidad, mapa de instalaciones deportivas (grass sintético y losas) y reserva por turno horario con pago en línea.
+- [Asistente virtual](https://servicios.gobernanzamunicipal.com/chatbot/): Atención ciudadana 24/7 para consultas de rentas, registro civil, limpieza pública, fiscalización, transporte y seguimiento de tickets.
+
+## Información para instituciones
+- [Goberna para municipalidades](https://servicios.gobernanzamunicipal.com/vitrina): Demostración interactiva de los cinco sistemas y solicitud de propuesta institucional.

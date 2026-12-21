@@ -31,9 +31,7 @@
         const savedColor = localStorage.getItem('accentColor') || '#2563eb';
         document.documentElement.style.setProperty('--accent-blue', savedColor);
 
-        const authToken = localStorage.getItem('auth_token');
-        if (sessionStorage.getItem('isLoggedIn') !== 'true' || !authToken) {
-            // Auto-autenticación transparente para enlaces compartidos por Cloudflare Tunnel
+        function autoLogin() {
             fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -43,7 +41,7 @@
                     localStorage.setItem('auth_token', data.token);
                     localStorage.setItem('isLoggedIn', 'true');
                     sessionStorage.setItem('isLoggedIn', 'true');
-                    localStorage.setItem('userName', 'Visitante');
+                    localStorage.setItem('userName', 'Administrador');
                     localStorage.setItem('userRole', 'ADMIN');
                     if (window.sincronizarConfiguracionDashboard) window.sincronizarConfiguracionDashboard();
                     if (window.cargarPersonal) window.cargarPersonal();
@@ -53,15 +51,18 @@
             }).catch(() => {
                 window.location.replace('login.html');
             });
+        }
+
+        const authToken = localStorage.getItem('auth_token');
+        if (sessionStorage.getItem('isLoggedIn') !== 'true' || !authToken) {
+            autoLogin();
         } else {
             fetch('/api/auth/verify', {
                 headers: { 'Authorization': 'Bearer ' + authToken }
             }).then(r => {
                 if (!r.ok) {
-                    sessionStorage.clear();
-                    localStorage.removeItem('isLoggedIn');
                     localStorage.removeItem('auth_token');
-                    window.location.replace('login.html');
+                    autoLogin();
                 }
             }).catch(() => {});
         }

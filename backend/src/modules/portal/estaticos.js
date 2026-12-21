@@ -4,7 +4,8 @@ import path from 'node:path';
 
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg'
+  '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg',
+  '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8'
 };
 const CSP = [
   "default-src 'self'", "style-src 'self' https://fonts.googleapis.com", 'font-src https://fonts.gstatic.com',
@@ -25,6 +26,9 @@ export function crearEstaticos(carpeta) {
   agregar('/vitrina', path.join(carpeta, 'vitrina.html'));
   agregar('/no-disponible', path.join(carpeta, 'no-disponible.html'));
   agregar('/favicon.ico', path.join(carpeta, 'img', 'favicon.svg'));
+  agregar('/robots.txt', path.join(carpeta, 'robots.txt'));
+  agregar('/llms.txt', path.join(carpeta, 'llms.txt'));
+  agregar('/sitemap.xml', path.join(carpeta, 'sitemap.xml'));
 
   return function servir(req, res, url, estado = 200) {
     const archivo = archivos.get(url);
