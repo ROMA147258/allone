@@ -3499,3 +3499,18 @@ body.chat-open.chat-pantalla-completa {
     font-size: 20px;
   }
 }
+
+/* Dentro del portal: deja sitio a su barra (Portal / Buscar), pegada al borde izquierdo */
+body:has(#portal-volver) #chat-widget.chat-expandido .chat-header {
+  padding-left: 46px;
+}
+
+#chat-widget.chat-expandido .header-text-group {
+  min-width: 0;
+}
+
+@media (max-width: 380px) {
+  body:has(#portal-volver) #chat-widget.chat-expandido .header-logo {
+    display: none;
+  }
+}
