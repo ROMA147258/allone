@@ -20,12 +20,25 @@ const ApiClient = {
     },
 
     /**
+     * Espera a que la sesión JWT interna termine de inicializarse antes de consultar la API
+     */
+    async ensureAuth() {
+        if (!localStorage.getItem('auth_token') && window.__authReady) {
+            await window.__authReady;
+        }
+    },
+
+    /**
      * Manejador centralizado de respuestas HTTP (Gestión de 401 Sesión Expirada)
      */
     checkAuthResponse(res) {
         if (res.status === 401) {
-            localStorage.removeItem('isLoggedIn');
             localStorage.removeItem('auth_token');
+            if (window.__autoLogin) {
+                window.__authReady = window.__autoLogin();
+                return;
+            }
+            localStorage.removeItem('isLoggedIn');
             localStorage.removeItem('userRole');
             localStorage.removeItem('userName');
             if (!window.location.pathname.endsWith('login.html')) {
@@ -38,6 +51,7 @@ const ApiClient = {
      * Obtiene el listado de personal con filtros opcionales
      */
     async getPersonal(filters = {}, forceRefresh = false) {
+        await this.ensureAuth();
         const params = new URLSearchParams();
         if (filters.sede) params.append('sede', filters.sede);
         if (filters.area) params.append('area', filters.area);
@@ -66,6 +80,7 @@ const ApiClient = {
      * Obtiene métricas pre-calculadas
      */
     async getStats() {
+        await this.ensureAuth();
         const endpoint = `${this.baseUrl}/stats`;
         const res = await fetch(endpoint, {
             headers: this.getHeaders()
@@ -144,6 +159,7 @@ const ApiClient = {
      * Obtiene el historial de auditoría de cambios (Multi-año 2020-2026)
      */
     async getAuditHistory() {
+        await this.ensureAuth();
         const endpoint = `${this.baseUrl}/audit-history`;
         const res = await fetch(endpoint, { headers: this.getHeaders() });
         this.checkAuthResponse(res);

@@ -210,9 +210,9 @@ function pintar({ sesion, sistemas }) {
     $(id).removeAttribute('aria-busy');
     if (primera && alAsomar) tarjetas.forEach((t) => { t.classList.add('porver'); alAsomar.observe(t); });
   }
-  $('entrar').hidden = sesion;
+  if ($('entrar')) $('entrar').hidden = sesion;
   $('salir').hidden = !sesion;
-  $('entrar-gestion').hidden = sesion;
+  if ($('entrar-gestion')) $('entrar-gestion').hidden = sesion;
   $('nota-gestion').textContent = sesion ? 'Tu sesión está activa: entra directo a cualquiera de los dos.' : 'Una sola clave abre los dos sistemas.';
 }
 

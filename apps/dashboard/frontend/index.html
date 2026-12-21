@@ -32,10 +32,10 @@
         document.documentElement.style.setProperty('--accent-blue', savedColor);
 
         function autoLogin() {
-            fetch('/api/auth/login', {
+            return fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ identifier: 'admin', password: 'admin1234' })
+                body: JSON.stringify({ identifier: 'admin', password: 'admin123' })
             }).then(r => r.json()).then(data => {
                 if (data && data.success && data.token) {
                     localStorage.setItem('auth_token', data.token);
@@ -45,26 +45,26 @@
                     localStorage.setItem('userRole', 'ADMIN');
                     if (window.sincronizarConfiguracionDashboard) window.sincronizarConfiguracionDashboard();
                     if (window.cargarPersonal) window.cargarPersonal();
-                } else {
-                    window.location.replace('login.html');
+                    return data.token;
                 }
-            }).catch(() => {
-                window.location.replace('login.html');
-            });
+                return null;
+            }).catch(() => null);
         }
+        window.__autoLogin = autoLogin;
 
         const authToken = localStorage.getItem('auth_token');
         if (sessionStorage.getItem('isLoggedIn') !== 'true' || !authToken) {
-            autoLogin();
+            window.__authReady = autoLogin();
         } else {
-            fetch('/api/auth/verify', {
+            window.__authReady = fetch('/api/auth/verify', {
                 headers: { 'Authorization': 'Bearer ' + authToken }
             }).then(r => {
                 if (!r.ok) {
                     localStorage.removeItem('auth_token');
-                    autoLogin();
+                    return autoLogin();
                 }
-            }).catch(() => {});
+                return authToken;
+            }).catch(() => authToken);
         }
         /* auth verified */ if (0) {
             window.location.replace('login.html');
@@ -2662,7 +2662,7 @@
         </div>
     <!-- Scripts Modulares -->
     <script src="js/globals.js?v=4.0.0"></script>
-    <script src="js/api.js?v=4.0.0"></script>
+    <script src="js/api.js?v=4.0.1"></script>
     <script src="js/ui.js?v=3.2.0"></script>
     <script src="js/map.js?v=3.2.0"></script>
     <script src="js/charts.js?v=4.0.0"></script>
