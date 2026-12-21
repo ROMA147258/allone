@@ -10,6 +10,12 @@
   --display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --cuerpo: "IBM Plex Sans", system-ui, sans-serif;
   --borde: max(1.25rem, calc(50vw - 38rem));
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --t-rapido: 160ms;
+  --t-medio: 260ms;
+  --t-lento: 480ms;
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -49,6 +55,7 @@ footer { padding-block: 1.5rem; border-top: 1px solid var(--linea); color: var(-
 /* ── Portal: cabecera fija ─────────────────────────────────────────────── */
 .portal { overflow-x: clip; }
 .cabecera { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--linea); background: rgb(4 33 60 / .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.cabecera::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ambar); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; opacity: .85; }
 .cabecera .barra { padding-block: .625rem; }
 .atajos { display: flex; gap: .25rem; margin: 0 auto 0 1rem; }
 .atajos a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .875rem; border-radius: 8px; color: var(--suave); font-size: .9375rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
@@ -236,9 +243,10 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 /* ── Tamaños de pantalla ───────────────────────────────────────────────── */
 @media (hover: none) { .busqueda kbd, .flecha { display: none; } }
 @media (hover: hover) {
-  .tarjeta:not(.apagado):hover { border-color: var(--ambar); box-shadow: 0 22px 44px -22px rgb(4 33 60 / .45); transform: translateY(-4px); }
-  .interno .tarjeta:not(.apagado):hover { box-shadow: 0 22px 44px -22px #000; }
+  .tarjeta:not(.apagado):hover { border-color: var(--ambar); transform: translateY(-4px); }
+  .tarjeta:not(.apagado):hover .marco { transform: translateY(-2px); border-color: rgb(245 175 49 / .45); }
   .tarjeta:not(.apagado):hover .figura img { transform: scale(1.03); }
+  .tarjeta:not(.apagado):hover .insignia { transform: translateY(-2px); }
 }
 @media (max-width: 68rem) {
   .atajos a[href="/vitrina"] { display: none; }
@@ -293,44 +301,55 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 @media (prefers-reduced-motion: reduce) { .pausa { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .boton, .tareas a, .busqueda, .icono, .atajos a, .rapidos a, .invitacion, .flecha, .arriba, .pie a { transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s; }
-  .tareas a::after, .invitacion i { transition: transform .2s, color .15s; }
-  .boton:active, .rapidos a:active { transform: scale(.98); }
-  .tarjeta { transition: transform .25s cubic-bezier(.16, 1, .3, 1), box-shadow .25s, border-color .2s, opacity .5s; }
-  .tarjeta.porver { opacity: 0; transform: translateY(24px); }
-  .figura img { transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
-  .flecha { transition-property: opacity, background-color, border-color, color; transition-duration: .2s; }
-  .arriba { animation: sube .3s cubic-bezier(.16, 1, .3, 1) backwards; }
-  .arriba:active, .flecha:active { scale: .94; }
-  .tarjeta:nth-child(2) { transition-delay: .07s; } .tarjeta:nth-child(3) { transition-delay: .14s; }
+  @supports (animation-timeline: scroll()) {
+    .cabecera::after { animation: progreso-pagina linear both; animation-timeline: scroll(root); }
+  }
+  .boton, .tareas a, .busqueda, .icono, .atajos a, .rapidos a, .invitacion, .flecha, .arriba, .pie a {
+    transition: background-color var(--t-rapido) var(--ease-out), border-color var(--t-rapido) var(--ease-out), color var(--t-rapido) var(--ease-out), transform var(--t-rapido) var(--ease-out);
+  }
+  .tareas a::after, .invitacion i, .insignia { transition: transform var(--t-medio) var(--ease-out), color var(--t-rapido) var(--ease-out); }
+  .boton:active, .rapidos a:active, .tareas a:active, .icono:active { transform: scale(.97); transition-duration: 90ms; transition-timing-function: var(--ease-press); }
+  .tarjeta { transition: transform var(--t-medio) var(--ease-out), border-color var(--t-rapido) var(--ease-out), opacity var(--t-lento) var(--ease-out); }
+  .tarjeta.porver { opacity: 0; transform: translateY(20px) scale(.985); }
+  .marco { transition: transform var(--t-medio) var(--ease-out), border-color var(--t-rapido) var(--ease-out); }
+  .figura img { transition: transform 520ms var(--ease-out); }
+  .flecha { transition: opacity var(--t-rapido) var(--ease-out), transform var(--t-medio) var(--ease-out), background-color var(--t-rapido) var(--ease-out), border-color var(--t-rapido) var(--ease-out), color var(--t-rapido) var(--ease-out); }
+  #anterior { transform: translateX(-6px); }
+  #siguiente { transform: translateX(6px); }
+  .escenario:hover .flecha, .flecha:focus-visible { transform: translateX(0); }
+  .arriba { animation: sube var(--t-medio) var(--ease-spring) backwards; }
+  .arriba:active, .flecha:active { scale: .93; }
+  .tarjeta:nth-child(2) { transition-delay: 60ms; } .tarjeta:nth-child(3) { transition-delay: 120ms; }
   .tarjeta:hover { transition-delay: 0s; }
   .enlinea[data-estado="bien"] i { animation: late 2.4s ease-out infinite; }
-  .saludo > * { animation: sube .7s cubic-bezier(.16, 1, .3, 1) backwards; }
-  .saludo > :nth-child(2) { animation-delay: .06s; } .saludo > :nth-child(3) { animation-delay: .12s; }
-  .saludo > :nth-child(4) { animation-delay: .18s; } .saludo > :nth-child(5) { animation-delay: .24s; }
-  .escenario { animation: sube .8s .15s cubic-bezier(.16, 1, .3, 1) backwards; }
-  .lamina { transition: opacity .35s, visibility .35s; }
+  .saludo > * { animation: sube 560ms var(--ease-spring) backwards; }
+  .saludo > :nth-child(2) { animation-delay: 50ms; } .saludo > :nth-child(3) { animation-delay: 100ms; }
+  .saludo > :nth-child(4) { animation-delay: 150ms; } .saludo > :nth-child(5) { animation-delay: 200ms; }
+  .escenario { animation: sube 640ms 120ms var(--ease-spring) backwards; }
+  .lamina { transform: scale(.985); transition: opacity 340ms var(--ease-out), transform 420ms var(--ease-out), visibility 340ms; }
+  .lamina.activa { transform: scale(1); }
   .pestanas [aria-current="true"] i::after { animation: avanza 7s linear; }
   .detenida .pestanas i::after, .portada:has(.escenario:hover, :focus-visible) .pestanas i::after { animation-play-state: paused !important; }
-  .activa :is(.sube, .entra-der, .salta, .crece, .cae, .dibuja, .rueda) { animation: sube .6s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .activa :is(.sube, .entra-der, .salta, .crece, .cae, .dibuja, .rueda) { animation: sube 520ms var(--ease-spring) backwards; }
   .activa .entra-der { animation-name: entra-der; }
   .activa .salta { animation-name: salta; transform-box: fill-box; transform-origin: 50% 50%; }
-  .activa .crece { animation-name: crece; animation-duration: 1s; transform-box: fill-box; transform-origin: 50% 100%; }
+  .activa .crece { animation-name: crece; animation-duration: 850ms; transform-box: fill-box; transform-origin: 50% 100%; }
   .activa .cae { animation-name: cae; }
-  .activa .dibuja { stroke-dasharray: 1; animation-name: dibuja; animation-duration: 1.1s; }
-  .activa .rueda { animation-name: rueda; animation-duration: 1.4s; }
+  .activa .dibuja { stroke-dasharray: 1; animation-name: dibuja; animation-duration: 950ms; }
+  .activa .rueda { animation-name: rueda; animation-duration: 1.2s; }
   .activa .estela { animation: estela 1.2s linear infinite; }
   .activa .onda { transform-box: fill-box; transform-origin: 50% 50%; animation: onda 2.8s ease-out infinite; }
-  .activa .d1 { animation-delay: .1s; } .activa .d2 { animation-delay: .25s; } .activa .d3 { animation-delay: .45s; } .activa .d4 { animation-delay: .7s; }
-  .activa .d5 { animation-delay: 1s; } .activa .d6 { animation-delay: 1.3s; } .activa .d7 { animation-delay: 1.7s; }
+  .activa .d1 { animation-delay: .08s; } .activa .d2 { animation-delay: .2s; } .activa .d3 { animation-delay: .36s; } .activa .d4 { animation-delay: .56s; }
+  .activa .d5 { animation-delay: .8s; } .activa .d6 { animation-delay: 1.05s; } .activa .d7 { animation-delay: 1.35s; }
   .hueco { animation: espera 1.4s ease-in-out infinite alternate; }
-  .sacude { animation: sacude .35s; }
+  .sacude { animation: sacude .32s var(--ease-out); }
+  @keyframes progreso-pagina { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   @keyframes avanza { from { transform: scaleX(0); } }
-  @keyframes sube { from { opacity: 0; transform: translateY(30px); } }
-  @keyframes entra-der { from { opacity: 0; transform: translateX(80px); } }
-  @keyframes salta { from { opacity: 0; transform: scale(.6); } }
+  @keyframes sube { from { opacity: 0; transform: translateY(20px); } }
+  @keyframes entra-der { from { opacity: 0; transform: translateX(56px); } }
+  @keyframes salta { from { opacity: 0; transform: scale(.72); } }
   @keyframes crece { from { transform: scaleY(0); } }
-  @keyframes cae { from { opacity: 0; transform: translateY(-120px); } }
+  @keyframes cae { from { opacity: 0; transform: translateY(-96px); } }
   @keyframes dibuja { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes rueda { from { transform: translate(-234px, 202px); } }
   @keyframes estela { to { stroke-dashoffset: -20; } }
