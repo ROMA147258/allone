@@ -11,14 +11,17 @@ export function crearApp({ env, sistemas, procesos, servirEstatico }) {
   const sesiones = crearSesiones(env);
   const acceso = crearAcceso({ env, sesiones, intentos: crearControlIntentos() });
 
-  function listar(req, res) {
+  async function listar(req, res) {
+    if (procesos.esperarTodos && sistemas.every((s) => procesos.puerto(s.id) === null)) {
+      await procesos.esperarTodos(3500);
+    }
     const lista = sistemas.map(({ id, nombre, descripcion, accion, tareas = [], privado = false }) => (
       { id, nombre, descripcion, accion, tareas, privado, url: `/${id}/`, disponible: procesos.puerto(id) !== null }
     ));
     json(res, 200, { sesion: sesiones.valida(req), sistemas: lista, contacto: CONTACTO });
   }
 
-  function atenderSistema(req, res, { sistema, interna, comparable }, consulta, cliente) {
+  async function atenderSistema(req, res, { sistema, interna, comparable }, consulta, cliente) {
     if (!interna) return redirigir(res, `/${sistema.id}/${consulta}`);
     if (req.method === 'GET' && sistema.loginPropio?.test(comparable)) { // clave única: solo existe el login del portal
       if (sistema.panel && !vieneDe(req, `/${sistema.id}${sistema.panel}`)) return redirigir(res, `/${sistema.id}${sistema.panel}`);
@@ -34,7 +37,7 @@ export function crearApp({ env, sistemas, procesos, servirEstatico }) {
     const alFallar = () => (pidePagina(req)
       ? servirEstatico(req, res, '/no-disponible', 503)
       : json(res, 503, { error: 'Este servicio no está disponible en este momento.' }));
-    const puerto = procesos.puerto(sistema.id);
+    const puerto = procesos.puerto(sistema.id) ?? (procesos.esperar ? await procesos.esperar(sistema.id, 5000) : null);
     if (!puerto) return alFallar();
     return reenviar(req, res, { sistema, puerto, destino: interna + consulta, privado: nivel === 'privado', cliente, alFallar });
   }
@@ -63,10 +66,10 @@ export function crearApp({ env, sistemas, procesos, servirEstatico }) {
       if (!ruta) return json(res, 400, { error: 'Dirección no válida.' });
       const cliente = datosCliente(req, env.confiarEnProxy);
       const hallado = ubicarSistema(sistemas, ruta);
-      if (hallado) return atenderSistema(req, res, hallado, ruta.consulta, cliente);
+      if (hallado) return await atenderSistema(req, res, hallado, ruta.consulta, cliente);
 
       const clave = `${req.method} ${ruta.cruda}`;
-      if (clave === 'GET /portal/sistemas') return listar(req, res);
+      if (clave === 'GET /portal/sistemas') return await listar(req, res);
       if (clave === 'POST /portal/entrar') return await acceso.entrar(req, res, cliente);
       if (clave === 'POST /portal/salir') return acceso.salir(req, res, cliente);
       if (['GET', 'HEAD'].includes(req.method) && servirEstatico(req, res, ruta.cruda)) return undefined;

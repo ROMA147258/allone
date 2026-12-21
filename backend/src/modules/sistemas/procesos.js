@@ -42,8 +42,16 @@ function entornoPara(puerto) {
 }
 
 export function crearProcesos({ sistemas, carpetaApps, registrar = console.log }) {
-  const estados = new Map(sistemas.map((s, i) => [s.id, { puerto: 0, respaldo: 41201 + i, listo: false, hijo: null, espera: 1000 }]));
+  const estados = new Map(sistemas.map((s, i) => [s.id, { puerto: 0, respaldo: 41201 + i, listo: false, hijo: null, espera: 1000, avisos: [] }]));
   let cerrando = false;
+
+  function marcarListo(estado, hijo, puerto) {
+    if (estado.hijo !== hijo || cerrando) return;
+    if (puerto) estado.puerto = puerto;
+    estado.listo = true;
+    estado.avisos.splice(0).forEach((fn) => fn(estado.puerto));
+    setTimeout(() => { if (estado.hijo === hijo) estado.espera = 1000; }, 60_000).unref();
+  }
 
   async function levantar(sistema) {
     const estado = estados.get(sistema.id);
@@ -59,6 +67,7 @@ export function crearProcesos({ sistemas, carpetaApps, registrar = console.log }
     const anotar = (d, fn = registrar) => String(d).split(/\r?\n/).filter((l) => l.trim()).forEach((l) => fn(`[${sistema.id}] ${l}`));
     hijo.stdout.on('data', (d) => anotar(d, registrar));
     hijo.stderr.on('data', (d) => anotar(d, console.error));
+    hijo.on('message', (m) => { if (m?.listo && m.puerto) marcarListo(estado, hijo, m.puerto); });
     hijo.on('error', (e) => console.error(`[${sistema.id}] no se pudo iniciar: ${e.message}`));
     hijo.on('close', (codigo) => {
       estado.listo = false;
@@ -72,19 +81,34 @@ export function crearProcesos({ sistemas, carpetaApps, registrar = console.log }
   }
 
   async function esperarListo(estado, hijo) {
-    for (let i = 0; i < 150 && estado.hijo === hijo && !cerrando; i += 1) {
+    for (let i = 0; i < 150 && estado.hijo === hijo && !estado.listo && !cerrando; i += 1) {
       if (await responde(estado.puerto)) {
-        estado.listo = estado.hijo === hijo;
-        setTimeout(() => { if (estado.hijo === hijo) estado.espera = 1000; }, 60_000).unref();
+        marcarListo(estado, hijo);
         return;
       }
       await new Promise((r) => setTimeout(r, 200));
     }
   }
 
+  function esperar(id, ms = 5000) {
+    const estado = estados.get(id);
+    if (!estado) return Promise.resolve(null);
+    if (estado.listo) return Promise.resolve(estado.puerto);
+    return new Promise((resolve) => {
+      const fin = (p) => { clearTimeout(reloj); resolve(p); };
+      const reloj = setTimeout(() => {
+        estado.avisos = estado.avisos.filter((fn) => fn !== fin);
+        resolve(estado.listo ? estado.puerto : null);
+      }, ms);
+      estado.avisos.push(fin);
+    });
+  }
+
   return {
     iniciar: () => Promise.all(sistemas.map(levantar)),
     puerto: (id) => (estados.get(id)?.listo ? estados.get(id).puerto : null),
+    esperar,
+    esperarTodos: (ms = 3500) => Promise.all(sistemas.map((s) => esperar(s.id, ms))),
     detener() {
       cerrando = true;
       for (const { hijo } of estados.values()) hijo?.kill();
