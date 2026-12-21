@@ -16,6 +16,6 @@
     "instalar": "node scripts/instalar.js",
     "postinstall": "node scripts/instalar.js",
     "build": "node scripts/instalar.js",
-    "test": "node --test backend/test/portal.test.js"
+    "test": "node --test backend/test/portal.test.js backend/test/chatbot.test.js"
   }
 }
