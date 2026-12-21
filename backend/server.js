@@ -19,13 +19,23 @@ async function iniciar() {
     process.exit(1);
   });
 
+  let iniciados = false;
+  const arrancarHijos = () => {
+    if (iniciados) return;
+    iniciados = true;
+    procesos.iniciar();
+  };
+
   servidor.listen(env.puerto, () => {
     console.log(`[portal] Abierto en http://localhost:${env.puerto}`);
     if (env.claveInicial) {
       console.log(`[portal] CLAVE INICIAL (se muestra una sola vez) → usuario: ${env.usuario}  contraseña: ${env.claveInicial}`);
     }
-    procesos.iniciar();
+    arrancarHijos();
   });
+
+  // En LiteSpeed (lsnode.js) el callback de listen() puede no dispararse al interceptar el socket.
+  setTimeout(arrancarHijos, 500).unref();
 
   for (const senal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
     process.on(senal, () => { procesos.detener(); process.exit(0); });

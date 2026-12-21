@@ -8,13 +8,18 @@ import { fileURLToPath } from 'node:url';
 const PRECARGA = path.join(path.dirname(fileURLToPath(import.meta.url)), 'solo-local.cjs');
 const ESPERA_MAX_MS = 30_000;
 
-function puertoLibre() {
-  return new Promise((resolve, reject) => {
+function puertoLibre(respaldo) {
+  return new Promise((resolve) => {
+    let terminado = false;
+    const listo = (p) => { if (!terminado) { terminado = true; resolve(p); } };
     const prueba = net.createServer();
-    prueba.once('error', reject);
+    const reloj = setTimeout(() => { try { prueba.close(); } catch {} listo(respaldo); }, 1500);
+    prueba.once('error', () => { clearTimeout(reloj); listo(respaldo); });
     prueba.listen(0, '127.0.0.1', () => {
-      const { port } = prueba.address();
-      prueba.close(() => resolve(port));
+      clearTimeout(reloj);
+      const dir = prueba.address();
+      const port = dir && typeof dir === 'object' && dir.port ? dir.port : respaldo;
+      prueba.close(() => listo(port));
     });
   });
 }
@@ -31,17 +36,18 @@ function responde(puerto) {
 }
 
 function entornoPara(puerto) {
-  const heredado = Object.entries(process.env).filter(([k]) => !k.startsWith('PORTAL_'));
+  const bloqueadas = /^(PORTAL_|LSAPI_|LSNODE_|LSPHP_|NODE_OPTIONS$)/;
+  const heredado = Object.entries(process.env).filter(([k]) => !bloqueadas.test(k));
   return { ...Object.fromEntries(heredado), PORT: String(puerto), BACKEND_PORT: String(puerto) };
 }
 
 export function crearProcesos({ sistemas, carpetaApps, registrar = console.log }) {
-  const estados = new Map(sistemas.map((s) => [s.id, { puerto: 0, listo: false, hijo: null, espera: 1000 }]));
+  const estados = new Map(sistemas.map((s, i) => [s.id, { puerto: 0, respaldo: 41201 + i, listo: false, hijo: null, espera: 1000 }]));
   let cerrando = false;
 
   async function levantar(sistema) {
     const estado = estados.get(sistema.id);
-    estado.puerto = await puertoLibre();
+    estado.puerto = await puertoLibre(estado.respaldo);
     if (cerrando) return;
     const hijo = spawn(process.execPath, ['--require', PRECARGA, sistema.entrada], {
       cwd: path.join(carpetaApps, sistema.id),
@@ -50,15 +56,15 @@ export function crearProcesos({ sistemas, carpetaApps, registrar = console.log }
       windowsHide: true
     });
     estado.hijo = hijo;
-    const anotar = (d) => String(d).split(/\r?\n/).filter((l) => l.trim()).forEach((l) => registrar(`[${sistema.id}] ${l}`));
-    hijo.stdout.on('data', anotar);
-    hijo.stderr.on('data', anotar);
-    hijo.on('error', (e) => registrar(`[${sistema.id}] no se pudo iniciar: ${e.message}`));
+    const anotar = (d, fn = registrar) => String(d).split(/\r?\n/).filter((l) => l.trim()).forEach((l) => fn(`[${sistema.id}] ${l}`));
+    hijo.stdout.on('data', (d) => anotar(d, registrar));
+    hijo.stderr.on('data', (d) => anotar(d, console.error));
+    hijo.on('error', (e) => console.error(`[${sistema.id}] no se pudo iniciar: ${e.message}`));
     hijo.on('close', (codigo) => {
       estado.listo = false;
       estado.hijo = null;
       if (cerrando) return;
-      registrar(`[${sistema.id}] se detuvo (código ${codigo}). Reintento en ${estado.espera / 1000} s.`);
+      console.error(`[${sistema.id}] se detuvo (código ${codigo}). Reintento en ${estado.espera / 1000} s.`);
       setTimeout(() => levantar(sistema), estado.espera).unref();
       estado.espera = Math.min(estado.espera * 2, ESPERA_MAX_MS);
     });
