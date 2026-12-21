@@ -837,7 +837,6 @@ function registrarEventoTelemetria(payload) {
       btn.title = etiqueta;
     }
     if (alFinal) chatBox.scrollTop = chatBox.scrollHeight;
-    try { sessionStorage.setItem("ichmy_chat_tamano", expandido ? "completo" : "reducido"); } catch (e) {}
   }
 
   window.toggleTamanoChat = function () {
@@ -967,7 +966,6 @@ function registrarEventoTelemetria(payload) {
     try {
       sessionStorage.removeItem("ichmy_chat_historial");
       sessionStorage.removeItem("ichmy_chat_iniciado");
-      sessionStorage.setItem("ichmy_chat_abierto", "false");
     } catch (e) {}
     currentMenu = window.chatMenus ? window.chatMenus.menuAreas : null;
     menuStack = [];
@@ -3622,7 +3620,6 @@ doc.autoTable({
       if (chatBox && chatBox.innerHTML.trim().length > 0) {
         sessionStorage.setItem("ichmy_chat_historial", chatBox.innerHTML);
         sessionStorage.setItem("ichmy_chat_iniciado", iniciado ? "true" : "false");
-        sessionStorage.setItem("ichmy_chat_abierto", chatAbierto ? "true" : "false");
       }
     } catch (e) {}
   };
@@ -3631,7 +3628,6 @@ doc.autoTable({
     try {
       sessionStorage.removeItem("ichmy_chat_historial");
       sessionStorage.removeItem("ichmy_chat_iniciado");
-      sessionStorage.removeItem("ichmy_chat_abierto");
     } catch (e) {}
   };
 
@@ -3639,7 +3635,6 @@ doc.autoTable({
     try {
       const historial = sessionStorage.getItem("ichmy_chat_historial");
       const estabaIniciado = sessionStorage.getItem("ichmy_chat_iniciado") === "true";
-      const estabaAbierto = sessionStorage.getItem("ichmy_chat_abierto") === "true";
 
       if (historial && chatBox) {
         chatBox.innerHTML = historial;
@@ -3648,12 +3643,7 @@ doc.autoTable({
           chatBox.scrollTop = chatBox.scrollHeight;
         }, 120);
       }
-
-      if (estabaAbierto && chatWidget && chatWidget.classList.contains("chat-hidden")) {
-        const estabaReducido = sessionStorage.getItem("ichmy_chat_tamano") === "reducido";
-        window.toggleChat();
-        if (estabaReducido) aplicarTamanoChat(false); // al recargar se respeta el tamaño elegido
-      }
+      // La página siempre empieza con el icono flotante: el chat solo lo abre el vecino
     } catch (e) {}
   };
 
