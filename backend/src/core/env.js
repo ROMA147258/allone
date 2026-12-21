@@ -36,8 +36,9 @@ export async function cargarEnv() {
     Object.assign(valores, nuevos);
   }
 
+  const puertoBruto = valores.PORT ? String(valores.PORT).trim() : '';
   return Object.freeze({
-    puerto: Number(valores.PORT) || 5200,
+    puerto: puertoBruto ? (/^\d+$/.test(puertoBruto) ? Number(puertoBruto) : puertoBruto) : 5200,
     usuario: valores.PORTAL_USUARIO || 'admin',
     claveHash: valores.PORTAL_CLAVE_HASH,
     secreto: valores.PORTAL_SECRETO,
