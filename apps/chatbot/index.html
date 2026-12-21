@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="Diseña interfaz.css?v=3.1.0">
+  <link rel="stylesheet" href="Diseña interfaz.css?v=3.2.0">
 </head>
 <body>
 
@@ -120,6 +120,23 @@
           </button>
         </div>
       </div>
+
+      <!-- BOTÓN REDUCIR / AMPLIAR VENTANA -->
+      <button
+        class="chat-tools-menu-btn"
+        id="chat-size-btn"
+        type="button"
+        onclick="toggleTamanoChat()"
+        aria-label="Reducir tamaño del chat"
+        title="Reducir tamaño del chat"
+      >
+        <svg class="icono-reducir" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"></path>
+        </svg>
+        <svg class="icono-ampliar" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+        </svg>
+      </button>
 
       <button
         class="chat-close"
@@ -358,7 +375,7 @@
 <script src="Muestra opciones.js?v=2.4.1"></script>
 <script src="Palabras clave.js?v=3.1.0"></script>
 <script src="Cerebro.js?v=3.1.0"></script>
-<script src="Controlachat.js?v=3.1.0"></script>
+<script src="Controlachat.js?v=3.2.0"></script>
 
 </body>
 </html>

@@ -822,6 +822,27 @@ function registrarEventoTelemetria(payload) {
     return "📍 " + path.join(" > ");
   }
 
+  // ================= TAMAÑO DEL CHAT (PANTALLA COMPLETA / REDUCIDO) =================
+  function aplicarTamanoChat(expandido) {
+    const alFinal = chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight < 40;
+    chatWidget.classList.toggle("chat-expandido", expandido);
+    document.body.classList.toggle("chat-pantalla-completa", expandido);
+
+    const btn = document.getElementById("chat-size-btn");
+    if (btn) {
+      const etiqueta = expandido ? "Reducir tamaño del chat" : "Ampliar a pantalla completa";
+      btn.setAttribute("aria-label", etiqueta);
+      btn.title = etiqueta;
+    }
+    if (alFinal) chatBox.scrollTop = chatBox.scrollHeight;
+    try { sessionStorage.setItem("ichmy_chat_tamano", expandido ? "completo" : "reducido"); } catch (e) {}
+  }
+
+  window.toggleTamanoChat = function () {
+    aplicarTamanoChat(!chatWidget.classList.contains("chat-expandido"));
+    input.focus();
+  };
+
   // ================= CHAT TOGGLE =================
   window.toggleChat = function () {
     const body = document.body;
@@ -833,6 +854,7 @@ function registrarEventoTelemetria(payload) {
       cerrarChat();
       chatAbierto = false; // vuelve a activar hover
     } else {
+      aplicarTamanoChat(true); // siempre abre a pantalla completa
       chatWidget.classList.remove("chat-hidden");
       body.classList.add("chat-open");
       chatAbierto = true;     // desactiva hover
@@ -3565,7 +3587,9 @@ doc.autoTable({
       }
 
       if (estabaAbierto && chatWidget && chatWidget.classList.contains("chat-hidden")) {
+        const estabaReducido = sessionStorage.getItem("ichmy_chat_tamano") === "reducido";
         window.toggleChat();
+        if (estabaReducido) aplicarTamanoChat(false); // al recargar se respeta el tamaño elegido
       }
     } catch (e) {}
   };
