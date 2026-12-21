@@ -1,12 +1,15 @@
-// Arranca cada sistema en un puerto interno libre y lo vuelve a levantar si se cae.
+// Arranca cada sistema en un socket Unix (Linux) o puerto interno libre (Windows) y lo vuelve a levantar si se cae.
+import fs from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const PRECARGA = path.join(path.dirname(fileURLToPath(import.meta.url)), 'solo-local.cjs');
 const ESPERA_MAX_MS = 30_000;
+const USAR_SOCKET = process.platform !== 'win32';
 
 function puertoLibre(respaldo) {
   return new Promise((resolve) => {
@@ -24,9 +27,10 @@ function puertoLibre(respaldo) {
   });
 }
 
-function responde(puerto) {
+function responde(destino) {
   return new Promise((resolve) => {
-    const req = http.get({ host: '127.0.0.1', port: puerto, path: '/', timeout: 2000 }, (res) => {
+    const red = typeof destino === 'string' ? { socketPath: destino } : { host: '127.0.0.1', port: destino };
+    const req = http.get({ ...red, path: '/', timeout: 2000 }, (res) => {
       res.resume();
       resolve(res.statusCode < 500);
     });
@@ -35,10 +39,11 @@ function responde(puerto) {
   });
 }
 
-function entornoPara(puerto) {
+function entornoPara(puerto, socket) {
   const bloqueadas = /^(PORTAL_|LSAPI_|LSNODE_|LSPHP_|NODE_OPTIONS$)/;
   const heredado = Object.entries(process.env).filter(([k]) => !bloqueadas.test(k));
-  return { ...Object.fromEntries(heredado), PORT: String(puerto), BACKEND_PORT: String(puerto) };
+  const extra = socket ? { PORTAL_SOCKET: socket, PORT: '0', BACKEND_PORT: '0' } : { PORT: String(puerto), BACKEND_PORT: String(puerto) };
+  return { ...Object.fromEntries(heredado), ...extra };
 }
 
 export function crearProcesos({ sistemas, carpetaApps, registrar = console.log }) {
@@ -55,11 +60,13 @@ export function crearProcesos({ sistemas, carpetaApps, registrar = console.log }
 
   async function levantar(sistema) {
     const estado = estados.get(sistema.id);
-    estado.puerto = await puertoLibre(estado.respaldo);
+    const socket = USAR_SOCKET ? path.join(os.tmpdir(), `g-${process.pid}-${sistema.id}.sock`) : '';
+    if (socket) { try { fs.unlinkSync(socket); } catch {} }
+    estado.puerto = socket || await puertoLibre(estado.respaldo);
     if (cerrando) return;
     const hijo = spawn(process.execPath, ['--require', PRECARGA, sistema.entrada], {
       cwd: path.join(carpetaApps, sistema.id),
-      env: entornoPara(estado.puerto),
+      env: entornoPara(estado.puerto, socket),
       stdio: ['ignore', 'pipe', 'pipe', 'ipc'], // el canal ipc avisa al sistema si el portal se cierra
       windowsHide: true
     });
@@ -111,7 +118,10 @@ export function crearProcesos({ sistemas, carpetaApps, registrar = console.log }
     esperarTodos: (ms = 3500) => Promise.all(sistemas.map((s) => esperar(s.id, ms))),
     detener() {
       cerrando = true;
-      for (const { hijo } of estados.values()) hijo?.kill();
+      for (const estado of estados.values()) {
+        estado.hijo?.kill();
+        if (typeof estado.puerto === 'string') { try { fs.unlinkSync(estado.puerto); } catch {} }
+      }
     }
   };
 }

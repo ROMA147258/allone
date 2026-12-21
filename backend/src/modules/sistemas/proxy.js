@@ -52,8 +52,9 @@ function enviarHtml(req, res, respuesta, cabeceras, sistema, privado) {
 
 export function reenviar(req, res, opciones, repetida = false) {
   const { sistema, puerto, destino, privado, cliente, alFallar } = opciones;
+  const red = typeof puerto === 'string' ? { socketPath: puerto } : { host: '127.0.0.1', port: puerto };
   const ida = http.request(
-    { host: '127.0.0.1', port: puerto, method: req.method, path: destino, headers: cabecerasIda(req, cliente), agent: agente, timeout: 120_000 },
+    { ...red, method: req.method, path: destino, headers: cabecerasIda(req, cliente), agent: agente, timeout: 120_000 },
     (respuesta) => {
       const cabeceras = cabecerasVuelta(respuesta, sistema, privado);
       const esHtml = /text\/html/i.test(cabeceras['content-type'] || '') && !cabeceras['content-encoding'];
