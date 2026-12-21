@@ -2,9 +2,13 @@
   "name": "mcdl-portal-unificado",
   "version": "1.0.0",
   "private": true,
+  "main": "backend/server.js",
   "description": "Portal único: Talleres, Canchas, Chatbot, Dashboard Chat y Dashboard bajo un solo enlace",
   "author": "Ricardo Alonso Rodriguez Malaver",
   "engines": { "node": ">=20" },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
   "scripts": {
     "start": "node backend/server.js",
     "dev": "node bin/start.js",
