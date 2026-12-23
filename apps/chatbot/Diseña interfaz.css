@@ -3514,3 +3514,189 @@ body:has(#portal-volver) #chat-widget.chat-expandido .chat-header {
     display: none;
   }
 }
+
+/* ==========================================================================
+   CONVERSACIÓN POR VOZ
+   ========================================================================== */
+.chat-voz,
+#chat-widget:not(.chat-con-voz) .chat-voz-btn,
+#chat-widget:not(.chat-con-voz) .chat-welcome-voz,
+#chat-widget.chat-conversando .chat-welcome-voz {
+  display: none !important;
+}
+
+#chat-widget.chat-conversando .chat-input {
+  display: none !important;
+}
+
+#chat-widget.chat-conversando .chat-voz {
+  display: flex !important;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background: var(--tinta-2);
+  color: var(--texto);
+  border-top: 1px solid var(--linea);
+  font-family: var(--f-texto);
+}
+
+#chat-widget.chat-expandido.chat-conversando .chat-voz {
+  margin: 0 var(--chat-margen) max(18px, env(safe-area-inset-bottom));
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 28px;
+}
+
+.chat-voz-orbe {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  background: var(--verde);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.chat-voz-orbe:focus-visible,
+.chat-voz-salir:focus-visible,
+.chat-welcome-voz:focus-visible {
+  outline: 2px solid var(--verde);
+  outline-offset: 3px;
+}
+
+.chat-voz-orbe span {
+  width: 5px;
+  height: 24px;
+  background: #04213c;
+  border-radius: 3px;
+  transform: scaleY(0.25);
+}
+
+.chat-voz[data-estado="escuchando"] .chat-voz-orbe {
+  animation: vozEscucha 1.6s infinite ease-out;
+}
+
+.chat-voz[data-estado="hablando"] .chat-voz-orbe span {
+  animation: vozHabla 0.9s infinite ease-in-out;
+}
+
+.chat-voz[data-estado="pensando"] .chat-voz-orbe span {
+  animation: vozHabla 1.8s infinite ease-in-out;
+}
+
+.chat-voz-orbe span:nth-child(2) { animation-delay: 0.15s !important; }
+.chat-voz-orbe span:nth-child(3) { animation-delay: 0.3s !important; }
+.chat-voz-orbe span:nth-child(4) { animation-delay: 0.45s !important; }
+
+.chat-voz[data-estado="pausado"] .chat-voz-orbe {
+  background: var(--suave);
+}
+
+@keyframes vozEscucha {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--verde) 55%, transparent); }
+  to { box-shadow: 0 0 0 14px transparent; }
+}
+
+@keyframes vozHabla {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+
+.chat-voz-textos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.chat-voz-textos strong {
+  font-size: 16px;
+}
+
+#chat-voz-ayuda {
+  font-size: 13px;
+  color: var(--suave);
+}
+
+.chat-voz-texto {
+  max-height: 4em;
+  overflow-y: auto;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.chat-voz-texto:not(:empty) {
+  margin-top: 4px;
+}
+
+.chat-voz-salir {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 22px;
+  font: 600 14px var(--f-texto);
+  cursor: pointer;
+}
+
+.chat-voz-salir:hover {
+  border-color: var(--verde);
+}
+
+.chat-welcome-voz {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  margin-top: 22px;
+  padding: 0 22px;
+  background: var(--verde);
+  color: #04213c;
+  border: none;
+  border-radius: 23px;
+  font: 700 15px var(--f-texto);
+  cursor: pointer;
+}
+
+.chat-welcome-voz:hover {
+  filter: brightness(1.08);
+}
+
+#chat-widget.light-mode .chat-voz {
+  background: #ffffff;
+  color: #04213c;
+  border-color: rgba(4, 33, 60, 0.2);
+}
+
+#chat-widget.light-mode #chat-voz-ayuda {
+  color: #475569;
+}
+
+#chat-widget.light-mode .chat-voz-salir {
+  border-color: rgba(4, 33, 60, 0.35);
+}
+
+#chat-widget.high-contrast-mode .chat-voz {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+}
+
+#chat-widget.high-contrast-mode #chat-voz-ayuda {
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-voz-orbe,
+  .chat-voz-orbe span {
+    animation: none !important;
+  }
+}

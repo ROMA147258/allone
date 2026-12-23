@@ -25,3 +25,8 @@ apps/dashboard/frontend/js/auditDataDefault.js
 
 # Capturas de referencia que la página no usa
 apps/dashboard/frontend/images/
+
+# IA local: el motor y el modelo pesan varios GB; se copian con la carpeta o se bajan con ia/instalar_ia.bat
+ia/motor/
+ia/modelos/
+ia/motor.zip

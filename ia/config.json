@@ -1,0 +1,7 @@
+{
+  "activa": true,
+  "modelo": "gemma3:4b",
+  "puerto": 11435,
+  "esperaMaxSegundos": 60,
+  "minutosEnMemoria": 30
+}

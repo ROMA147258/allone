@@ -955,6 +955,8 @@ function registrarEventoTelemetria(payload) {
 
   function cerrarChat() {
     generacionChat++;
+    window.VozChat.terminar();
+    window.VozChat.callar();
     if (temporizadorInactividad) {
       clearTimeout(temporizadorInactividad);
       temporizadorInactividad = null;
@@ -976,6 +978,7 @@ function registrarEventoTelemetria(payload) {
     ultimoEstadoCuenta = null;
     resetearContextoAtencion("cierre");
     cerebro.reiniciar();
+    preguntaAnteriorIA = "";
     encuestaOfrecida = false;
     cerrarBottomSheet();
   }
@@ -1988,9 +1991,9 @@ function registrarEventoTelemetria(payload) {
     const btn = document.getElementById("a11y-voice-btn");
     if (btn) btn.classList.toggle("a11y-active", window.chatVoiceEnabled);
     if (window.chatVoiceEnabled) {
-      reproducirTextoVoz("Lectura en voz alta activada. Ichmy leerá tus respuestas.");
+      window.VozChat.leer("Lectura en voz alta activada. Ichmy leerá tus respuestas.");
     } else {
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      window.VozChat.callar();
     }
   };
 
@@ -2017,27 +2020,8 @@ function registrarEventoTelemetria(payload) {
       btn.classList.remove("a11y-active");
     });
 
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    window.VozChat.callar();
   };
-
-  function reproducirTextoVoz(textoHtml) {
-    if (!window.chatVoiceEnabled || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const div = document.createElement("div");
-      div.innerHTML = textoHtml;
-      const textoPlano = div.textContent || div.innerText || "";
-      if (!textoPlano.trim()) return;
-
-      const utterance = new SpeechSynthesisUtterance(textoPlano.substring(0, 300));
-      utterance.lang = "es-PE";
-      utterance.rate = 1.0;
-      utterance.pitch = 1.05;
-      window.speechSynthesis.speak(utterance);
-    } catch (e) {
-      console.warn("Speech error:", e);
-    }
-  }
 
   function attachOrMoveSeenAvatar(targetFooter) {
     const oldAvatar = document.querySelector(".user-seen-bot-avatar");
@@ -2189,6 +2173,7 @@ function registrarEventoTelemetria(payload) {
             if (s.tema) boton.dataset.tema = s.tema;
             if (s.accion) boton.dataset.accion = s.accion;
             if (s.sobre) boton.dataset.sobre = s.sobre;
+            if (s.ia) boton.dataset.ia = s.ia;
             opciones.appendChild(boton);
           });
           div.appendChild(opciones);
@@ -2210,6 +2195,8 @@ function registrarEventoTelemetria(payload) {
       reproducirSonidoMensaje();
     }
     if (window.guardarHistorialSesion) window.guardarHistorialSesion();
+    // Después del sonido y ya en la página, para leer el texto tal como se ve
+    if (type !== "user") window.VozChat.mensajeDelBot(div, findMenuConfig(content));
 
     setTimeout(() => {
       // Una respuesta larga se muestra desde su inicio, no desde el final
@@ -2233,6 +2220,25 @@ function registrarEventoTelemetria(payload) {
 
   // Envuelve la respuesta del bot en un indicador de escritura con avatar (con 1 segundo extra de espera)
   function addBotMessageWithDelay(text, delay = 600, sugerencias) {
+    const wrapper = mostrarEscribiendo();
+
+    const totalDelay = (typeof delay === "number" ? delay : 500) + 150;
+    const generacion = generacionChat;
+
+    setTimeout(() => {
+      quitarEscribiendo(wrapper);
+      if (generacion !== generacionChat) return;
+      addMessage(text, "bot", null, sugerencias);
+    }, totalDelay);
+  }
+
+  function quitarEscribiendo(wrapper) {
+    wrapper.remove();
+    if (activeTypingIndicator === wrapper) activeTypingIndicator = null;
+  }
+
+  // Los tres puntos de "está escribiendo"
+  function mostrarEscribiendo() {
     if (activeTypingIndicator && activeTypingIndicator.parentNode) {
       activeTypingIndicator.remove();
     }
@@ -2259,22 +2265,7 @@ function registrarEventoTelemetria(payload) {
       chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
     }, 50);
 
-    const totalDelay = (typeof delay === "number" ? delay : 500) + 150;
-    const generacion = generacionChat;
-
-    setTimeout(() => {
-      if (wrapper.parentNode) {
-        wrapper.remove();
-      }
-      if (activeTypingIndicator === wrapper) {
-        activeTypingIndicator = null;
-      }
-      if (generacion !== generacionChat) return;
-      addMessage(text, "bot", null, sugerencias);
-      if (window.chatVoiceEnabled && typeof reproducirTextoVoz === "function") {
-        reproducirTextoVoz(text);
-      }
-    }, totalDelay);
+    return wrapper;
   }
 
 // ================= CONSULTA ESTADO DE CUENTA (GOOGLE SHEET) =================
@@ -2519,6 +2510,47 @@ async function consultarEstadoCuenta(dni, nombre) {
     }
   }
 
+  // ================= IA LOCAL =================
+  // Cuando el cerebro no entiende, contesta al instante como siempre y ofrece un botón para preguntarle a la IA,
+  // que tarda. Si no está instalada, el botón no aparece
+  let iaDisponible = false;
+  let preguntaAnteriorIA = "";
+  let temasIA = new Set(); // palabras de los temas enseñados en ia/conocimiento
+  fetch("/api/ia").then(r => r.json()).then(d => { iaDisponible = d.disponible === true; temasIA = new Set(d.temas); }).catch(() => {});
+
+  function ofrecerIA(texto, respuesta) {
+    if (!iaDisponible) return false;
+    const palabras = window.CerebroChat.normalizar(texto).split(" ");
+    if (respuesta.dudo) return palabras.length > 2;
+    return respuesta.tipo === "texto" && palabras.some(p => temasIA.has(window.CerebroChat.clave(p)));
+  }
+
+  async function responderConIA(pregunta) {
+    const generacion = generacionChat;
+    addMessage("Déjame revisarlo, puedo tardar medio minuto. 🔎", "bot", null, []);
+    const escribiendo = mostrarEscribiendo();
+    let r = null;
+    try {
+      const resp = await fetch("/api/ia", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pregunta: pregunta.slice(0, 400), anterior: preguntaAnteriorIA }),
+        signal: AbortSignal.timeout(75000)
+      });
+      r = await resp.json();
+    } catch (e) { /* se trata igual que no saber */ }
+    quitarEscribiendo(escribiendo);
+    if (generacion !== generacionChat) return;
+    if (!r || !r.ok || !r.texto) {
+      addMessage(`Tampoco encontré eso en la información que tengo, y prefiero no inventarlo. 🙏 Te lo pueden aclarar en la central: 📞 **${window.chatConocimiento.contacto.central}**.`, "bot", null, []);
+      return;
+    }
+    preguntaAnteriorIA = pregunta.slice(0, 200);
+    cerebro.atendidoPorIA();
+    addMessage(r.texto.replace(/[<>]/g, "") + "\n\n🤖 *Respuesta de IA: confirma lo importante en la central.*", "bot", null,
+      (r.tramites || []).map(t => ({ texto: t.nombre, tema: t.id })));
+  }
+
   const PREGUNTA_DEL_PASO = {
     1: "📌 Para seguir con tu solicitud, ingresa tu nombre completo:",
     2: "🏠 Para seguir con tu solicitud, ingresa tu dirección:",
@@ -2581,10 +2613,15 @@ async function consultarEstadoCuenta(dni, nombre) {
       window.calificarAtencion(Number(estrella.dataset.estrellas), e, tarjeta && tarjeta.id);
       return;
     }
-    const boton = e.target.closest && e.target.closest(".inline-option-btn[data-tema], .inline-option-btn[data-accion]");
+    const boton = e.target.closest && e.target.closest(".inline-option-btn[data-tema], .inline-option-btn[data-accion], .inline-option-btn[data-ia]");
     if (!boton || activeTypingIndicator || window.isSendingMessage) return;
     usuarioRealizoAccion = true;
     reiniciarTemporizadorInactividad();
+    if (boton.dataset.ia) {
+      addMessage(boton.innerText.trim(), "user");
+      responderConIA(boton.dataset.ia);
+      return;
+    }
     if (boton.dataset.accion) {
       if (boton.dataset.sobre) cerebro.notarTema(boton.dataset.sobre);
       input.value = boton.dataset.accion;
@@ -2766,7 +2803,9 @@ window.sendMessage = function (skipUserRender = false) {
 
   // 🤖 6️⃣ Conversación
   const respuesta = cerebro.responder(text);
-  if (respuesta) mostrarRespuesta(respuesta);
+  if (respuesta && ofrecerIA(text, respuesta)) {
+    mostrarRespuesta({ ...respuesta, sugerencias: [...(respuesta.sugerencias || []), { texto: "✨ Preguntar a la IA", ia: text }] });
+  } else if (respuesta) mostrarRespuesta(respuesta);
   else processLocalMessage(text);
 };
 
@@ -3572,6 +3611,7 @@ doc.autoTable({
   // ================= 🏠 BOTÓN VOLVER AL INICIO (RESET A 0) =================
   window.irAlInicioChat = function () {
     generacionChat++;
+    window.VozChat.terminar();
     usuarioRealizoAccion = true;
     reiniciarTemporizadorInactividad();
 
@@ -3596,6 +3636,7 @@ doc.autoTable({
     menuStack = [];
     resetearContextoAtencion("inicio");
     cerebro.reiniciar();
+    preguntaAnteriorIA = "";
     encuestaOfrecida = false;
 
     // 3. Poner mensajes de verdad en 0 en la pantalla y en sessionStorage

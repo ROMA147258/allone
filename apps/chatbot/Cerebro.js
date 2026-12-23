@@ -549,6 +549,8 @@
         return r;
       },
       elegir,
+      /** La IA contestó lo que aquí no se entendió. */
+      atendidoPorIA() { fallos = 0; pendiente = null; },
       notarTema(id) { if (porId.has(id)) temaActual = id; },
       reiniciar() { temaActual = null; pendiente = null; porAprender = null; fallos = 0; nombre = ""; ultima = null; ultimosCandidatos = []; fragmento = ""; descartados = new Set(); },
       // Ayudas para los formularios, donde lo escrito es un dato y no una consulta

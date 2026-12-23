@@ -211,3 +211,64 @@ test('en los formularios distingue un dato de una consulta', () => {
   assert.ok(c.quiereCancelar('ya no quiero'));
   assert.ok(!c.quiereCancelar('no pasa el camión'));
 });
+
+// ---------- Conversación por voz ----------
+const voz = requerir(`${CHAT}Voz.js`);
+
+test('la voz lee el texto sin emojis, asteriscos ni enlaces', () => {
+  assert.equal(voz.paraLeer('✔ Has elegido 🧹 **Limpieza**.\n\n• Costo: S/ 20.50\n• Ver https://muni.pe/x'),
+    'Has elegido Limpieza. Costo: 20.50 soles. Ver el enlace que ves en pantalla.');
+  assert.equal(voz.paraLeer('📋 Ticket N° 48'), 'Ticket número 48.');
+});
+
+test('la voz corta las respuestas largas y avisa que siguen en pantalla', () => {
+  const trozos = voz.enTrozos('Esta es una frase de prueba para leer. '.repeat(40).trim());
+  assert.equal(trozos.at(-1), 'El resto lo tienes en pantalla.');
+  assert.ok(voz.enTrozos('palabra '.repeat(60).trim()).every((t) => t.length <= 180));
+  assert.deepEqual(voz.enTrozos(''), []);
+});
+
+test('las opciones se eligen por nombre o por número', () => {
+  const nombres = ['🌳 Poda de árboles', '🍂 Venta de Compost', '↩️ Volver'];
+  assert.equal(voz.elegirOpcion('poda de arboles', nombres), 0);
+  assert.equal(voz.elegirOpcion('la segunda', nombres), 1);
+  assert.equal(voz.elegirOpcion('opción dos', nombres), 1);
+  assert.equal(voz.elegirOpcion('la última', nombres), 2);
+  assert.equal(voz.elegirOpcion('ocho', nombres), -1);
+  assert.equal(voz.elegirOpcion('tengo dos perros', nombres), -1);
+  assert.equal(voz.numeroDicho('cinco estrellas'), 5);
+  assert.equal(voz.numeroDicho('45678912'), null);
+});
+
+test('reconoce cuándo terminar o repetir, sin confundirlo con una consulta', () => {
+  assert.ok(voz.quiereTerminar('Terminar conversación'));
+  assert.ok(!voz.quiereTerminar('terminar mi matrimonio'));
+  assert.ok(voz.quiereRepetir('¿Puedes repetir, por favor?'));
+  assert.ok(!voz.quiereRepetir('otra vez no recogieron la basura'));
+});
+
+// ---------- IA local (sin encender el motor) ----------
+const IA = fileURLToPath(new URL('../../ia/', import.meta.url));
+const ia = requerir(`${IA}asistente.js`);
+const { buscar } = requerir(`${IA}buscador.js`);
+
+test('la IA recibe los textos que tratan de la pregunta', () => {
+  const ids = (q) => buscar(q).map((t) => t.id);
+  assert.equal(ids('puedo casarme si mi pareja es extranjera')[0], 'rcMatrimonioCivil');
+  const dos = ids('mi vecino botó escombros en mi puerta y además debo arbitrios');
+  assert.ok(dos.includes('limpiezaDesmontes') && dos.includes('rentasEstadoCuenta'), dos.join());
+  assert.deepEqual(buscar('quién es el presidente de Francia'), []);
+});
+
+test('se descarta una respuesta de la IA con números o enlaces inventados', () => {
+  const fuente = 'Cuesta 20.00 soles. Ver https://muni.pe/a. Central (01) 719-7100';
+  assert.equal(ia.revisar('Cuesta 20 soles. Llama al (01) 719-7100.', fuente), 'Cuesta 20 soles. Llama al (01) 719-7100.');
+  assert.equal(ia.revisar('Cuesta 50 soles.', fuente), null);
+  assert.equal(ia.revisar('Entra a https://otra.pe/a.', fuente), null);
+  assert.equal(ia.revisar('No_SE\n\nPero llama a la central.', fuente), null);
+  assert.equal(ia.revisar('No se puede hacer por teléfono.', fuente), 'No se puede hacer por teléfono.');
+});
+
+test('la IA no recibe DNI, teléfonos ni correos', () => {
+  assert.equal(ia.taparDatos('DNI 45678912, cel 987 654 321, a@b.pe, año 2026'), 'DNI [número], cel [número], [correo], año 2026');
+});

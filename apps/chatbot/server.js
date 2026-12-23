@@ -49,6 +49,9 @@ const APPS_SCRIPT_URL = process.env.APPS_SCRIPT_URL ||
                        process.env.GOOGLE_APPS_SCRIPT_URL || 
                        process.env.URL_WEB_APP || 
                        'https://script.google.com/macros/s/PON_EL_ID_DE_TU_SCRIPT/exec';
+// El estado de cuenta (consulta por DNI) vive en otro Apps Script, con su propia hoja
+const ESTADO_CUENTA_URL = process.env.ESTADO_CUENTA_URL ||
+                       'https://script.google.com/macros/s/AKfycbzRTnRdfXsHxJsrKWRFsD9H6Z8zFAEeYdMX96SNtGBxOACelA2miawu0En2hUqgJpURYA/exec';
 
 // Tipos MIME soportados
 const mimeTypes = {
@@ -72,6 +75,10 @@ const mimeTypes = {
     '.txt': 'text/plain; charset=utf-8',
     '.md': 'text/markdown; charset=utf-8'
 };
+
+// IA local (carpeta ia/ del proyecto). Es opcional: sin ella el chatbot funciona igual
+let ia = null;
+try { ia = require('../../ia/asistente.js'); } catch (e) { console.warn('[IA] No disponible:', e.message); }
 
 const server = http.createServer(async (req, res) => {
     // Encabezados CORS y Cache para desarrollo y producción local
@@ -112,7 +119,8 @@ const server = http.createServer(async (req, res) => {
         // --- 1. GET /api/chat (Consultas de tickets, estado de cuenta, etc.) ---
         if (req.method === 'GET' || req.method === 'HEAD') {
             try {
-                const targetUrl = new URL(APPS_SCRIPT_URL);
+                const esEstadoCuenta = parsedUrl.searchParams.has('dni') && !parsedUrl.searchParams.has('action');
+                const targetUrl = new URL(esEstadoCuenta ? ESTADO_CUENTA_URL : APPS_SCRIPT_URL);
                 for (const [key, val] of parsedUrl.searchParams.entries()) {
                     targetUrl.searchParams.set(sanitizeString(key), sanitizeString(val));
                 }
@@ -220,6 +228,32 @@ const server = http.createServer(async (req, res) => {
 
         res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ ok: false, error: 'Método no permitido para /api/chat' }));
+        return;
+    }
+
+    // =========================================================================
+    // IA LOCAL: GET dice si está disponible; POST { pregunta, anterior } responde { ok, texto, tramites }
+    // =========================================================================
+    if (parsedUrl.pathname === '/api/ia') {
+        const enviar = (estado, datos) => {
+            res.writeHead(estado, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify(datos));
+        };
+        if (req.method === 'GET') return enviar(200, { ok: true, disponible: Boolean(ia && ia.instalada()), temas: ia && ia.instalada() ? ia.ensenado() : [] });
+        if (req.method !== 'POST') return enviar(405, { ok: false });
+        let cuerpo = '';
+        req.setEncoding('utf8');
+        req.on('data', (c) => {
+            cuerpo += c;
+            if (cuerpo.length > 4000) { enviar(413, { ok: false }); req.destroy(); }
+        });
+        req.on('end', async () => {
+            let datos;
+            try { datos = JSON.parse(cuerpo); } catch (e) { return enviar(400, { ok: false }); }
+            if (!datos || typeof datos.pregunta !== 'string' || !datos.pregunta.trim()) return enviar(400, { ok: false });
+            const r = ia ? await ia.preguntar(datos.pregunta, typeof datos.anterior === 'string' ? datos.anterior : '') : null;
+            enviar(200, r ? { ok: true, ...r } : { ok: false });
+        });
         return;
     }
 
@@ -355,6 +389,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
+    if (ia && ia.instalada()) ia.preparar().then((ok) => console.log(ok ? `[IA] Lista (${ia.config.modelo})` : '[IA] No arrancó: el chatbot responde sin ella'));
     const maskedUrl = APPS_SCRIPT_URL ? (APPS_SCRIPT_URL.substring(0, 35) + '...' + APPS_SCRIPT_URL.slice(-10)) : '(No configurada)';
     console.log('=======================================================');
     console.log('       SERVIDOR CHATBOT MUNICIPAL ICHMY ACTIVO         ');
